@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>තැටි දෙකක් එකට ඇලීම සහ මැටි ගුලිය (Q420–423) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q420–423 · භ්‍රමණ චලිතය</span></div>
+  <h1>තැටි දෙකක් එකට ඇලීම සහ මැටි ගුලිය</h1>
+  <p class="sub">තැටි එකට ඇලෙන විට ඒවා අතර බල <b>අභ්‍යන්තර</b> බල පමණි — එබැවින් <b>මුළු L නියතයි</b>. නමුත් තැටි එකිනෙක මත ලිස්සන තුරු ඝර්ෂණයට එරෙහිව කාර්යය සිදු වන නිසා <b>චාලක ශක්තිය හානි වේ</b> (තාපය). දක්ෂිණාවර්ත දිශාව ධන ලෙස ගනිමු.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button id="mA" class="on">A: තැටි දෙකක්</button>
+        <button id="mB">B: මැටි ගුලිය</button>
+      </div>
+      <div class="onlyA"><label>A තැටිය I<sub>A</sub> = <span class="v" id="IAVal">0.20</span> kg m²</label><input type="range" id="IAS" min="0.05" max="1" step="0.05" value="0.2"></div>
+      <div class="onlyA"><label>ω<sub>A</sub> = <span class="v" id="wAVal">30</span> rad s⁻¹ (දක්ෂිණාවර්ත)</label><input type="range" id="wAS" min="0" max="40" step="1" value="30"></div>
+      <div class="onlyA"><label>B තැටිය I<sub>B</sub> = <span class="v" id="IBVal">0.40</span> kg m²</label><input type="range" id="IBS" min="0.05" max="1" step="0.05" value="0.4"></div>
+      <div class="onlyA"><label>ω<sub>B</sub> = <span class="v" id="wBVal">0</span> rad s⁻¹</label><input type="range" id="wBS" min="0" max="40" step="1" value="0"></div>
+      <div class="btns onlyA">
+        <button id="dSame" class="on">B: දක්ෂිණාවර්ත ↻</button>
+        <button id="dOpp">B: වාමාවර්ත ↺</button>
+      </div>
+      <div class="onlyB hide"><label>තැටියේ I = <span class="v" id="IdVal">0.24</span> kg m²</label><input type="range" id="IdS" min="0.06" max="0.6" step="0.02" value="0.24"></div>
+      <div class="onlyB hide"><label>සංඛ්‍යාතය f₁ = <span class="v" id="fdVal">2.0</span> rev s⁻¹</label><input type="range" id="fdS" min="0.5" max="3" step="0.25" value="2"></div>
+      <div class="onlyB hide"><label>මැටි ස්කන්ධය m = <span class="v" id="mcVal">0.5</span> kg</label><input type="range" id="mcS" min="0.1" max="1.5" step="0.1" value="0.5"></div>
+      <div class="onlyB hide"><label>අක්ෂයේ සිට දුර r = <span class="v" id="rcVal">0.40</span> m</label><input type="range" id="rcS" min="0.1" max="0.5" step="0.05" value="0.4"></div>
+      <div class="btns">
+        <button class="go" id="btnGo">🤝 එකට ඇලෙන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+        <label class="chk"><input type="checkbox" id="slowChk" checked> 🐢 මන්දගාමී (×¼)</label>
+      </div>
+      <div class="btns">
+        <button data-preset="Q420">Q420</button>
+        <button data-preset="Q421">Q421</button>
+        <button data-preset="Q422">Q422–423</button>
+      </div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>මුළු L (නියතයි)</small><span id="stL">–</span></div>
+      <div><small>අවසාන ω / f</small><span id="stWf">–</span></div>
+      <div><small>ආරම්භක E₁</small><span id="stE1">–</span></div>
+      <div><small>අවසාන E₂</small><span id="stE2">–</span></div>
+      <div><small>හානි වූ ශක්තිය (තාපය)</small><span id="stLoss">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dh">ඇලීමෙන් පසු පොදු කෝණික ප්‍රවේගය</div>
+    <div class="l">• බාහිර ව්‍යාවර්තයක් නැත — මුළු L සංස්ථිතිකයි (දක්ෂිණාවර්ත ධන):</div>
+    <div class="l m">I<sub>A</sub>ω<sub>A</sub> + I<sub>B</sub>ω<sub>B</sub> = (I<sub>A</sub> + I<sub>B</sub>)ω <span class="tg">—— (1)</span></div>
+    <div class="l m"><span class="res">ω = <span class="fr"><span>I<sub>A</sub>ω<sub>A</sub> + I<sub>B</sub>ω<sub>B</sub></span><span>I<sub>A</sub> + I<sub>B</sub></span></span></span></div>
+    <div class="note">ω<sub>B</sub> ප්‍රතිවිරුද්ධ දිශාවට නම් එය සෘණ ලෙස ආදේශ කරන්න. චාලක ශක්තිය සෑම විටම අඩු වේ (හෝ වෙනස් නොවේ) — එය තාපය හා ශබ්දය ලෙස හානි වේ.</div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q420</span>0.2 kg m² @ 30 rad s⁻¹ මතට නිශ්චල 0.4 kg m² — පොදු ω සහ හානි වූ ශක්තිය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පොදු කෝණික ප්‍රවේගය</div>
+      <div class="l m">I<sub>A</sub>ω<sub>A</sub> + I<sub>B</sub>ω<sub>B</sub> = (I<sub>A</sub> + I<sub>B</sub>)ω <span class="tg">—— (1)</span></div>
+      <div class="l m">0.2 × 30 + 0 = (0.2 + 0.4)ω</div>
+      <div class="l m">6 = 0.6ω</div>
+      <div class="l m"><span class="res">ω = 10 rad s⁻¹</span></div>
+      <div class="dh">(ii) චාලක ශක්ති</div>
+      <div class="l m">E₁ = ½ × 0.2 × 30²</div>
+      <div class="l m"><span class="res">E₁ = 90 J</span></div>
+      <div class="l m">E₂ = ½ × 0.6 × 10²</div>
+      <div class="l m"><span class="res">E₂ = 30 J</span></div>
+      <div class="l m">හානිය = 90 − 30 = 60 J</div>
+      <div class="l m"><span class="res">හානි වූ භාගය = <span class="fr"><span>60</span><span>90</span></span> = <span class="fr"><span>2</span><span>3</span></span></span></div>
+      <div class="l">තැටි අතර ඝර්ෂණයට එරෙහිව කාර්යය කිරීමේදී එම ශක්තිය තාපය (හා ශබ්දය) ලෙස හානි විය.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q420">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q421</span>A: 0.3 kg m² @ 20 rad s⁻¹ ↻, B: 0.1 kg m² @ 40 rad s⁻¹ ↺ — අවසාන ω</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• දක්ෂිණාවර්ත ධන ලෙස ගෙන L සංස්ථිතිය:</div>
+      <div class="l m">I<sub>A</sub>ω<sub>A</sub> + I<sub>B</sub>ω<sub>B</sub> = (I<sub>A</sub> + I<sub>B</sub>)ω <span class="tg">—— (1)</span></div>
+      <div class="l m">0.3(20) + 0.1(−40) = (0.3 + 0.1)ω</div>
+      <div class="l m">2 = 0.4ω</div>
+      <div class="l m"><span class="res">ω = 5 rad s⁻¹</span> <span class="si">(දක්ෂිණාවර්තව — A හි දිශාවට)</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q421">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q422</span>0.24 kg m² තැටිය, වට 2 s⁻¹, 0.5 kg මැටි ගුලිය 0.4 m දී — නව සංඛ්‍යාතය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">මැටි ගුලිය කෙළින්ම පහළට වැටෙන නිසා (v සිරස්) අක්ෂය වටා එයට කෝණික ගම්‍යතාවක් නැත.</div>
+      <div class="l m">I f₁ = (I + mr²) f₂ <span class="tg">—— (1)</span></div>
+      <div class="l m">0.24 × 2 = (0.24 + 0.5 × 0.4²) f₂</div>
+      <div class="l m">0.48 = (0.24 + 0.08) f₂</div>
+      <div class="l m">f₂ = <span class="fr"><span>0.48</span><span>0.32</span></span></div>
+      <div class="l m"><span class="res">f₂ = 1.5 rev s⁻¹</span></div>
+      <div class="note">ω = 2πf නිසා (1) හි දෙපසම 2π කැපී යයි — f ම භාවිත කළ හැක.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q422">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q423</span>මැටි ගුලිය මත තිරස් බලය කුමක්ද? තැටිය මන්දනය වන්නේ ඇයි?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) මැටි ගුලිය මත තිරස් බලය</div>
+      <div class="l">තැටිය මත පතිත වූ මොහොතේ මැටි ගුලියට තිරස් ප්‍රවේගයක් නැත.</div>
+      <div class="l">එය තැටිය සමඟ චලනය කරවීමට, තැටිය මැටි ගුලිය මත <b>භ්‍රමණ දිශාවට ඝර්ෂණ බලයක්</b> (ස්පර්ශීය) යොදයි.</div>
+      <div class="l">තවද, මැටි ගුලිය වෘත්තාකාර පථයේ රඳවා ගැනීමට <b>කේන්ද්‍රය දෙසටද</b> ඝර්ෂණ බලයක් ක්‍රියා කරයි.</div>
+      <div class="dh">(ii) තැටිය මන්දනය වන්නේ ඇයි?</div>
+      <div class="l">නිව්ටන්ගේ තෙවන නියමයට අනුව මැටි ගුලිය තැටිය මත <b>භ්‍රමණයට ප්‍රතිවිරුද්ධ දිශාවට</b> සමාන ඝර්ෂණ බලයක් යොදයි.</div>
+      <div class="l">එම බලය අක්ෂය වටා මන්දන ව්‍යාවර්තයක් ඇති කරන නිසා තැටිය මන්දනය වේ.</div>
+      <div class="note">L ඇසුරෙන්: මැටි ගුලිය ඇලීමෙන් I වැඩි වන නිසා L = Iω නියතව තබා ගැනීමට ω අඩු වේ. සිමියුලේෂනයේ රතු ඊතලය (තැටිය මත) සහ කොළ ඊතලය (මැටි මත) බලන්න.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q422">▶ ඝර්ෂණ ඊතල බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+// angles/ω: clockwise on screen = positive
+const DEFAULTS = { mode: 'A', IA: 0.2, wA0: 30, IB: 0.4, wB0: 0, opp: false, Id: 0.24, fd: 2, mc: 0.5, rc: 0.4 };
+const S = Object.assign({}, DEFAULTS, { slow: true });
+const JOIN_T = 0.4, DROP_T = 0.5, SLIDE_T = 0.5;          // + 0.15 s to lower B onto A       // seconds (simulation time)
+const TAU = 2 * Math.PI;
+
+function initRun() {
+  Object.assign(S, { phase: 'apart', t: 0, wA: S.wA0, wB: (S.opp ? -1 : 1) * S.wB0, thA: 0, thB: 0.6,
+    wd: TAU * S.fd, thd: 0, wc: 0, thc: Math.PI, drop: 0, heat: 0, lower: 0 });
+}
+function compute() {
+  if (S.mode === 'A') {
+    const wB = (S.opp ? -1 : 1) * S.wB0, L = S.IA * S.wA0 + S.IB * wB, Itot = S.IA + S.IB;
+    const wf = L / Itot, E1 = 0.5 * S.IA * S.wA0 ** 2 + 0.5 * S.IB * wB ** 2, E2 = 0.5 * Itot * wf ** 2;
+    const Enow = 0.5 * S.IA * S.wA ** 2 + 0.5 * S.IB * S.wB ** 2;
+    return { L, wf, E1, E2, loss: E1 - E2, Enow, frac: E1 > 0 ? (E1 - E2) / E1 : 0 };
+  }
+  const w1 = TAU * S.fd, Ic = S.mc * S.rc * S.rc, L = S.Id * w1, wf = L / (S.Id + Ic);
+  const E1 = 0.5 * S.Id * w1 ** 2, E2 = 0.5 * (S.Id + Ic) * wf ** 2;
+  const Enow = 0.5 * S.Id * S.wd ** 2 + (S.phase === 'falling' || S.phase === 'apart' ? 0 : 0.5 * Ic * S.wc ** 2);
+  return { L, wf, f2: wf / TAU, Ic, E1, E2, loss: E1 - E2, Enow, frac: (E1 - E2) / E1 };
+}
+function sub(h) {
+  S.t += h;
+  if (S.mode === 'A') {
+    if (S.phase === 'joining' && S.lower < 1) S.lower = Math.min(1, S.lower + h / 0.15);   // B is lowered onto A first
+    else if (S.phase === 'joining') {
+      // constant kinetic-friction torque between the discs; it acts until they turn together
+      const d = S.wA - S.wB;
+      const tau = Math.abs(S.wA0 - (S.opp ? -1 : 1) * S.wB0) * S.IA * S.IB / (S.IA + S.IB) / JOIN_T;
+      const dA = -Math.sign(d) * tau / S.IA * h, dB = Math.sign(d) * tau / S.IB * h;
+      if (Math.abs(d) <= Math.abs(dA - dB) + 1e-9) { const wf = compute().wf; S.wA = S.wB = wf; S.phase = 'joined'; }
+      else { S.wA += dA; S.wB += dB; }
+    }
+    S.thA += S.wA * h; S.thB += S.wB * h;
+  } else {
+    if (S.phase === 'falling') { S.drop += h / DROP_T; if (S.drop >= 1) { S.drop = 1; S.phase = 'sliding'; } }
+    else if (S.phase === 'sliding') {
+      // friction F on the clay (forward) and on the disc (backward) until the clay moves with the disc
+      const C = compute(), F = C.Ic * (C.wf) / S.rc / SLIDE_T;       // so that sliding lasts SLIDE_T
+      const dwd = -F * S.rc / S.Id * h, dwc = F / (S.mc * S.rc) * h;
+      if (S.wd - S.wc <= dwc - dwd + 1e-9) { S.wd = S.wc = C.wf; S.phase = 'joined'; }
+      else { S.wd += dwd; S.wc += dwc; }
+    }
+    S.thd += S.wd * h;
+    if (S.phase === 'sliding' || S.phase === 'joined') S.thc += S.wc * h;
+  }
+}
+function step(dt) { while (dt > 1e-9) { const h = Math.min(dt, 0.002); sub(h); dt -= h; } }
+function go() { if (S.phase !== 'apart') initRun(); S.phase = S.mode === 'A' ? 'joining' : 'falling'; }
+function reset() { const slow = S.slow; Object.assign(S, DEFAULTS, { slow }); initRun(); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'mode') S.mode = v; else if (p === 'opp') S.opp = !!v; else S[p] = +v;
+  initRun(); syncUI(); return S;
+}
+
+// ===================== drawing =====================
+// left column: ① top view (above) + ② side view (below); right column: L and energy
+const W = 900, H = 600, CX = 240, CY = 168, SIDE_TOP = 515;
+let cS;
+function disc(c, r, th, fill, stroke, mark) {
+  c.save(); c.translate(CX, CY);
+  c.fillStyle = fill; c.strokeStyle = stroke; c.lineWidth = 3;
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke();
+  c.rotate(th);
+  c.strokeStyle = mark; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(r - 6, 0); c.stroke();
+  c.fillStyle = mark; c.beginPath(); c.arc(r - 12, 0, 6, 0, 7); c.fill();
+  c.restore();
+}
+function spinArrow(c, r, w, col) {
+  if (Math.abs(w) < 0.05) return;
+  const a0 = -2.4, a1 = -1.3;
+  w > 0 ? arcArrow(c, CX, CY, r, a0, a1, col, 3.5) : arcArrow(c, CX, CY, r, a1, a0, col, 3.5);
+}
+// a disc seen from the side: top face is an ellipse, with its mark turning (depth = sin θ)
+function slab(c, ytop, rx, ry, thick, th, face, edge, mark) {
+  c.fillStyle = edge; c.beginPath(); c.ellipse(CX, ytop + thick, rx, ry, 0, 0, Math.PI); c.lineTo(CX - rx, ytop); c.ellipse(CX, ytop, rx, ry, 0, Math.PI, 0, true); c.closePath(); c.fill();
+  c.fillStyle = face; c.strokeStyle = edge; c.lineWidth = 2; c.beginPath(); c.ellipse(CX, ytop, rx, ry, 0, 0, 7); c.fill(); c.stroke();
+  c.strokeStyle = mark; c.lineWidth = 4; c.beginPath(); c.moveTo(CX, ytop); c.lineTo(CX + (rx - 6) * Math.cos(th), ytop + (ry - 2) * Math.sin(th)); c.stroke();
+  c.fillStyle = mark; c.beginPath(); c.arc(CX + (rx - 12) * Math.cos(th), ytop + (ry - 4) * Math.sin(th), 5, 0, 7); c.fill();
+}
+function sideFrame(c) {
+  c.strokeStyle = '#dfe6e9'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(10, 330); c.lineTo(480, 330); c.stroke();
+  text(c, '① ඉහළ සිට', 16, 22, '#636e72', 14, 'left', 800);
+  text(c, '② පැත්තෙන්', 16, 350, '#636e72', 14, 'left', 800);
+  c.fillStyle = '#dfe6e9'; c.fillRect(CX - 200, 588, 400, 5);
+  c.fillStyle = '#636e72'; c.fillRect(CX - 5, SIDE_TOP + 10, 10, 588 - SIDE_TOP - 10);
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 1.5; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(CX, 588); c.lineTo(CX, 372); c.stroke(); c.setLineDash([]);
+  text(c, 'අක්ෂය (සුමට)', CX + 10, 376, '#6c5ce7', 12, 'left', 700);
+}
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const C = compute();
+  if (S.mode === 'A') drawA(c, C); else drawB(c, C);
+}
+function drawA(c, C) {
+  const apart = S.phase === 'apart';
+  // ① top view
+  disc(c, 130, S.thA, '#e0e7ff', '#6c5ce7', '#6c5ce7');
+  if (apart) { c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.arc(CX + 8, CY + 10, 85, 0, 7); c.fill(); }
+  disc(c, 85, S.thB, apart ? 'rgba(85,239,196,.85)' : '#55efc4', '#00a383', '#00866b');
+  if (S.phase === 'joining' && S.lower >= 1) {
+    const gr = c.createRadialGradient(CX, CY, 46, CX, CY, 87); gr.addColorStop(0, 'rgba(255,118,117,0)'); gr.addColorStop(1, 'rgba(255,118,117,.45)');
+    c.fillStyle = gr; c.beginPath(); c.arc(CX, CY, 87, 0, 7); c.fill();
+  }
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(CX, CY, 5, 0, 7); c.fill();
+  spinArrow(c, 148, S.wA, '#6c5ce7'); spinArrow(c, 100, S.wB, '#00a383');
+  text(c, `A: ω = ${nf(S.wA, 1)} rad s⁻¹`, 470, 22, '#6c5ce7', 15, 'right', 800);
+  text(c, `B: ω = ${nf(S.wB, 1)} rad s⁻¹`, 470, 44, '#00a383', 15, 'right', 800);
+  text(c, apart ? 'B, A ට ඉහළින් (වෙන්ව)' : S.phase === 'joining' ? (S.lower < 1 ? 'B පහත් කරමින්…' : '🔥 ලිස්සමින් — ශක්තිය තාපය වේ') : '✓ එකම ω න් එකට කැරකේ', CX, 316, apart ? '#636e72' : S.phase === 'joining' ? '#d63031' : '#27ae60', 15, 'center', 800);
+  // ② side view: B is lowered along the axle onto A
+  sideFrame(c);
+  slab(c, SIDE_TOP, 165, 24, 18, S.thA, '#e0e7ff', '#6c5ce7', '#6c5ce7');
+  const yB = SIDE_TOP - 16 - (1 - S.lower) * 80;
+  if (S.lower < 1) { c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.ellipse(CX, SIDE_TOP, 108, 16, 0, 0, 7); c.fill(); arrow(c, CX + 135, yB - 6, CX + 135, SIDE_TOP - 22, '#95a5a6', 2.5); }
+  slab(c, yB, 108, 16, 16, S.thB, '#55efc4', '#00a383', '#00866b');
+  if (S.phase === 'joining' && S.lower >= 1) text(c, '🔥 ස්පර්ශ පෘෂ්ඨයේ ඝර්ෂණය', CX + 175, SIDE_TOP + 4, '#d63031', 13, 'left', 800);
+  text(c, 'A', CX - 182, SIDE_TOP + 10, '#6c5ce7', 16, 'right', 800);
+  text(c, 'B', CX - 122, yB + 8, '#00a383', 16, 'right', 800);
+  // right panel
+  const bx = 510, bw = 370;
+  panel(c);
+  const Lmax = Math.max(Math.abs(S.IA * S.wA0), S.IB * S.wB0, Math.abs(C.L), 0.1);
+  sbar(c, bx, 54, bw, S.IA * S.wA, Lmax, '#6c5ce7', `A: Iω = ${nf(S.IA * S.wA, 2)}`);
+  sbar(c, bx, 108, bw, S.IB * S.wB, Lmax, '#00b894', `B: Iω = ${nf(S.IB * S.wB, 2)}`);
+  sbar(c, bx, 162, bw, S.IA * S.wA + S.IB * S.wB, Lmax, '#2d3436', `මුළු L = ${nf(S.IA * S.wA + S.IB * S.wB, 2)} kg m² s⁻¹ (නියතයි)`);
+  text(c, '← වාමාවර්ත (−)      දක්ෂිණාවර්ත (+) →', bx + bw / 2, 198, '#95a5a6', 12, 'center', 700);
+  energy(c, C, bx, bw, 240);
+}
+function panel(c) { c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.roundRect(494, 10, 400, 580, 10); c.fill(); c.stroke(); }
+function sbar(c, x, y, w, val, max, col, label) {        // signed bar around a centre line
+  const mid = x + w / 2, f = Math.max(-1, Math.min(1, val / max));
+  c.fillStyle = '#eef0f4'; c.fillRect(x, y, w, 16);
+  c.fillStyle = col; f >= 0 ? c.fillRect(mid, y, f * w / 2, 16) : c.fillRect(mid + f * w / 2, y, -f * w / 2, 16);
+  c.strokeStyle = '#636e72'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(mid, y - 3); c.lineTo(mid, y + 19); c.stroke();
+  text(c, label, x, y - 10, '#2c3e50', 13, 'left', 800);
+}
+function energy(c, C, bx, bw, y) {
+  const lost = Math.max(0, C.E1 - C.Enow);
+  bar(c, bx, y + 20, bw, 18, C.Enow / C.E1, '#00b894', 'චාලක ශක්තිය (දැන්)', `${nf(C.Enow, 1)} J`);
+  bar(c, bx, y + 76, bw, 18, lost / C.E1, '#e17055', 'තාපය ලෙස හානි වූ ශක්තිය', `${nf(lost, 1)} J`);
+  text(c, `E₁ = ${nf(C.E1, 2)} J   →   E₂ = ${nf(C.E2, 2)} J`, bx, y + 132, '#2c3e50', 16, 'left', 800);
+  text(c, `හානිය = ${nf(C.loss, 2)} J  (මුල් ශක්තියෙන් ${nf(C.frac * 100, 1)}%)`, bx, y + 160, '#d35400', 15, 'left', 800);
+  if (S.mode === 'A') text(c, `ω = (I_Aω_A + I_Bω_B)/(I_A + I_B) = ${nf(C.wf, 2)} rad s⁻¹`, bx, y + 200, '#6c5ce7', 15, 'left', 800);
+  else text(c, `f₂ = I f₁ / (I + mr²) = ${nf(C.f2, 3)} rev s⁻¹`, bx, y + 200, '#6c5ce7', 15, 'left', 800);
+  text(c, C.wf < 0 ? 'අවසාන දිශාව: වාමාවර්ත ↺' : C.wf > 0 ? 'අවසාන දිශාව: දක්ෂිණාවර්ත ↻' : 'අවසානයේ නිශ්චලයි', bx, y + 228, '#636e72', 14, 'left', 700);
+}
+function drawB(c, C) {
+  const PX = 260, R = 0.5 * PX, rc = S.rc * PX;
+  // ① top view
+  disc(c, R, S.thd, '#e0e7ff', '#6c5ce7', '#6c5ce7');
+  c.strokeStyle = 'rgba(225,112,85,.35)'; c.lineWidth = 1.5; c.setLineDash([5, 6]); c.beginPath(); c.arc(CX, CY, rc, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(CX, CY, 5, 0, 7); c.fill();
+  spinArrow(c, R + 16, S.wd, '#6c5ce7');
+  const a = S.thc, px = CX + rc * Math.cos(a), py = CY + rc * Math.sin(a);
+  const falling = S.phase === 'apart' || S.phase === 'falling';
+  if (falling) {
+    const hgt = 1 - S.drop;
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(px, py, 12 * (1 - 0.4 * hgt), 8 * (1 - 0.4 * hgt), 0, 0, 7); c.fill();
+    c.fillStyle = '#a0522d'; c.strokeStyle = '#6d3a1f'; c.lineWidth = 2;
+    c.beginPath(); c.arc(px, py, 11 + 8 * hgt, 0, 7); c.fill(); c.stroke();
+  } else {
+    c.fillStyle = '#a0522d'; c.strokeStyle = '#6d3a1f'; c.lineWidth = 2; c.beginPath(); c.arc(px, py, 11, 0, 7); c.fill(); c.stroke();
+    const tx = -Math.sin(a), ty = Math.cos(a);          // clockwise tangent
+    if (S.phase === 'sliding') {
+      harrow(c, px, py, px + tx * 62, py + ty * 62, '#00b894', 5);
+      text(c, 'මැටි මත F (ඉදිරියට)', px + tx * 76, py + ty * 76, '#00866b', 13, 'center', 800);
+      harrow(c, px - 4 * ty, py + 4 * tx, px - tx * 62, py - ty * 62, '#d63031', 5);
+      text(c, 'තැටිය මත F (පසුපසට)', px - tx * 76, py - ty * 76, '#d63031', 13, 'center', 800);
+    } else {
+      harrow(c, px, py, px - 36 * Math.cos(a), py - 36 * Math.sin(a), '#00b894', 3);
+      text(c, 'කේන්ද්‍රය දෙසට ඝර්ෂණය', px - 40 * Math.cos(a), py - 40 * Math.sin(a) - 14, '#00866b', 12, 'center', 700);
+    }
+  }
+  text(c, `තැටිය: f = ${nf(S.wd / TAU, 3)} rev s⁻¹`, 470, 22, '#6c5ce7', 15, 'right', 800);
+  text(c, S.phase === 'sliding' ? 'මැටි ලිස්සමින් — තැටිය මන්දනය වේ' : S.phase === 'joined' ? '✓ මැටි ගුලිය තැටිය සමඟ කැරකේ' : '', CX, 316, S.phase === 'sliding' ? '#d63031' : '#27ae60', 15, 'center', 800);
+  // ② side view: the clay falls straight down (no angular momentum about the axle)
+  sideFrame(c);
+  const rx = 165, ry = 24, rcs = S.rc / 0.5 * rx, rcy = S.rc / 0.5 * ry;
+  const behind = Math.sin(a) < 0;
+  const clay = (x, y, r) => { c.fillStyle = '#a0522d'; c.strokeStyle = '#6d3a1f'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); };
+  slab(c, SIDE_TOP, rx, ry, 18, S.thd, '#e0e7ff', '#6c5ce7', '#6c5ce7');
+  const cxs = CX + rcs * Math.cos(a), cys = SIDE_TOP + rcy * Math.sin(a);
+  if (falling) {
+    const yb = cys - 10 - (1 - S.drop) * 140;
+    c.strokeStyle = 'rgba(160,82,45,.35)'; c.lineWidth = 1.5; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(cxs, yb); c.lineTo(cxs, cys); c.stroke(); c.setLineDash([]);
+    clay(cxs, yb, 11);
+    arrow(c, cxs + 22, yb - 18, cxs + 22, yb + 22, '#6d3a1f', 3);
+    text(c, 'v සිරස් ↓ — අක්ෂය වටා L = 0', cxs + 32, yb, '#6d3a1f', 13, 'left', 800);
+  } else {
+    clay(cxs, cys - 8, behind ? 9 : 11);
+  }
+  // right panel
+  panel(c);
+  const bx = 510, bw = 370;
+  text(c, 'අක්ෂය වටා L', bx, 36, '#2c3e50', 15, 'left', 800);
+  const Ld = S.Id * S.wd, Lc = S.phase === 'sliding' || S.phase === 'joined' ? C.Ic * S.wc : 0;
+  bar(c, bx, 72, bw, 16, Ld / C.L, '#6c5ce7', 'තැටිය Iω', nf(Ld, 3));
+  bar(c, bx, 120, bw, 16, Lc / C.L, '#a0522d', 'මැටි mr²ω (වැටීමේදී 0)', nf(Lc, 3));
+  bar(c, bx, 168, bw, 16, (Ld + Lc) / C.L, '#2d3436', 'මුළු L (නියතයි)', nf(Ld + Lc, 3));
+  energy(c, C, bx, bw, 210);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  const A = S.mode === 'A';
+  const sv = (id, v) => { $(id).value = v; };
+  sv('IAS', S.IA); sv('wAS', S.wA0); sv('IBS', S.IB); sv('wBS', S.wB0); sv('IdS', S.Id); sv('fdS', S.fd); sv('mcS', S.mc); sv('rcS', S.rc);
+  show('IAVal', S.IA.toFixed(2)); show('wAVal', S.wA0); show('IBVal', S.IB.toFixed(2)); show('wBVal', S.wB0);
+  show('IdVal', S.Id.toFixed(2)); show('fdVal', S.fd.toFixed(2)); show('mcVal', S.mc.toFixed(1)); show('rcVal', S.rc.toFixed(2));
+  document.querySelectorAll('.onlyA').forEach(e => e.classList.toggle('hide', !A));
+  document.querySelectorAll('.onlyB').forEach(e => e.classList.toggle('hide', A));
+  $('mA').classList.toggle('on', A); $('mB').classList.toggle('on', !A);
+  $('dSame').classList.toggle('on', !S.opp); $('dOpp').classList.toggle('on', S.opp);
+  $('slowChk').checked = S.slow;
+}
+function updateStatus() {
+  const C = compute(), A = S.mode === 'A';
+  const ph = { apart: A ? 'වෙන්ව කැරකේ' : 'මැටි ගුලිය අතේ', joining: 'ලිස්සමින් (ඝර්ෂණය)', falling: 'වැටෙමින්', sliding: 'ලිස්සමින් (ඝර්ෂණය)', joined: 'එකට ✓' }[S.phase];
+  show('stState', ph);
+  show('stL', `${nf(C.L, 3)} kg m² s⁻¹`);
+  show('stWf', A ? `${nf(C.wf, 2)} rad s⁻¹ ${C.wf < 0 ? '↺' : '↻'}` : `${nf(C.f2, 3)} rev s⁻¹`);
+  show('stE1', `${nf(C.E1, 2)} J`); show('stE2', `${nf(C.E2, 2)} J`); show('stLoss', `${nf(C.loss, 2)} J (${nf(C.frac * 100, 1)}%)`);
+  $('btnGo').textContent = S.phase === 'apart' ? (A ? '🤝 එකට ඇලෙන්න' : '⬇ මැටි ගුලිය අතහරින්න') : '↻ නැවත කරන්න';
+}
+function wire() {
+  [['IAS', 'IA'], ['wAS', 'wA0'], ['IBS', 'IB'], ['wBS', 'wB0'], ['IdS', 'Id'], ['fdS', 'fd'], ['mcS', 'mc'], ['rcS', 'rc']]
+    .forEach(([id, k]) => $(id).addEventListener('input', e => set(k, e.target.value)));
+  $('mA').addEventListener('click', () => set('mode', 'A'));
+  $('mB').addEventListener('click', () => set('mode', 'B'));
+  $('dSame').addEventListener('click', () => set('opp', false));
+  $('dOpp').addEventListener('click', () => set('opp', true));
+  $('slowChk').addEventListener('change', e => { S.slow = e.target.checked; });
+  $('btnGo').addEventListener('click', go);
+  $('btnReset').addEventListener('click', reset);
+  const presets = {
+    Q420: () => Object.assign(S, { mode: 'A', IA: 0.2, wA0: 30, IB: 0.4, wB0: 0, opp: false }),
+    Q421: () => Object.assign(S, { mode: 'A', IA: 0.3, wA0: 20, IB: 0.1, wB0: 40, opp: true }),
+    Q422: () => Object.assign(S, { mode: 'B', Id: 0.24, fd: 2, mc: 0.5, rc: 0.4 }),
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    presets[b.dataset.preset](); initRun(); syncUI();
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+initRun(); wire(); syncUI();
+window.sim = { step, state: S, set, reset, go, compute, initRun, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt * (S.slow ? 0.25 : 1)); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

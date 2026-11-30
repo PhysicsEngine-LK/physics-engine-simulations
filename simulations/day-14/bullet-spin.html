@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>උණ්ඩය කරකවා යැවීම — L විශාල නම් අක්ෂය ස්ථායීයි (උණ්ඩය) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">උණ්ඩය · භ්‍රමණ චලිතය</span></div>
+  <h1>උණ්ඩය කරකවා යැවීම — L විශාල නම් අක්ෂය ස්ථායීයි</h1>
+  <p class="sub">තුවක්කු බටයේ සර්පිලාකාර කට්ට (rifling) නිසා උණ්ඩය තම දිග අක්ෂය වටා වේගයෙන් කරකැවේ — ගමන් දිශාව දිගේ <b>විශාල L</b> ක් ලැබේ. වාතයෙන් එකම කුඩා ව්‍යාවර්තය දෙකටම ක්‍රියා කරයි. <b>කරකවා නැති</b> උණ්ඩය පෙරළෙමින් (tumbling) යයි; <b>කරකවා ඇති</b> උණ්ඩය තුඩ ඉදිරියට තබාගෙන ඉලක්කයට වදී.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button class="go" id="btnFire">🔫 වෙඩි තබන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+        <label class="chk"><input type="checkbox" id="slowChk" checked> 🐢 මන්දගාමී</label>
+      </div>
+      <div><label>ඉහළ උණ්ඩයේ කරකැවීම ω<sub>s</sub> = <span class="v" id="wVal">100</span> (ඒකක)</label><input type="range" id="wS" min="0" max="150" step="5" value="100"></div>
+      <div><label>වාතයේ ව්‍යාවර්තය (ප්‍රබලතාව) = <span class="v" id="kVal">60</span></label><input type="range" id="kS" min="20" max="100" step="10" value="60"></div>
+      <div class="btns"><span class="note" style="margin:0">උණ්ඩ දෙකම එකම ලෙස (තුඩ 2° ක් ඉහළට ඇල වී) බටයෙන් පිට වේ. පහළ උණ්ඩය කරකවා නැත (ω<sub>s</sub> = 0). කරකැවීම අඩු කර බලන්න — යම් අගයකට අඩු වූ විට ඉහළ උණ්ඩය ද පෙරළේ.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>කරකවා: අක්ෂය දිගේ L = I<sub>s</sub>ω<sub>s</sub></small><span id="stL">–</span></div>
+      <div><small>කරකවා: අක්ෂයේ උපරිම ඇලවීම</small><span id="stA1">–</span></div>
+      <div><small>කරකවා නැත: උපරිම ඇලවීම</small><span id="stA0">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dh">L විශාල නම් අක්ෂය හැරවීම අපහසු ඇයි?</div>
+    <div class="l">• ව්‍යාවර්තය τ, කාලය t තුළ කෝණික ගම්‍යතාව වෙනස් කරයි:</div>
+    <div class="l m">L හි වෙනස = τ t <span class="tg">—— (1)</span></div>
+    <div class="l">• මෙම වෙනස L ට ලම්බක නම් එය L හි විශාලත්වය නොව <b>දිශාව</b> පමණක් වෙනස් කරයි. අක්ෂය හැරෙන කෝණය:</div>
+    <div class="l m">කෝණය ≈ <span class="fr"><span>L හි වෙනස</span><span>L</span></span> = <span class="fr"><span>τ t</span><span>L</span></span> <span class="tg">—— (2)</span></div>
+    <div class="l">L විශාල නම් එකම τ t මගින් අක්ෂය හැරෙන්නේ ඉතා කුඩා කෝණයකින් — <b>ගයිරොස්කෝපික ස්ථායීතාව</b>.</div>
+    <div class="l">L = 0 නම් (කරකවා නැත) τ = Iα අනුව ව්‍යාවර්තය අක්ෂය දිගටම කරකවයි — උණ්ඩය පෙරළෙයි.</div>
+    <div class="note">“ඉදිරියෙන්” කොටුවේ තිතෙන් පෙන්වන්නේ උණ්ඩයේ තුඩ යොමු වී ඇති දිශාවයි. කරකවා ඇති උණ්ඩයේ තුඩ කුඩා රවුමක් වටා සෙමින් යයි (පුරස්සරණය — precession), නමුත් ඈතට නොයයි. බඹරය නොවැටීම, ධාවනය වන බයිසිකලයේ ස්ථායීතාව සහ Q431 හි සැරසිල්ල ද මෙම අදහසමයි.</div>
+  </div>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+// Symmetric top in flight: L = Is·ωs·n + It·w (w = transverse angular velocity, n = axis).
+// Air torque τ = K (v̂ × n) tends to turn the nose away from the velocity v̂ = x̂ (unstable without spin).
+const IS_ = 1, IT = 5, T_FLIGHT = 1.7, YAW0 = 2 * Math.PI / 180;
+const S = { ws: 100, K: 60, slow: true, t: 0, running: false, b: [] };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = a => { const m = Math.hypot(...a); return [a[0] / m, a[1] / m, a[2] / m]; };
+function init() {
+  S.b = [S.ws, 0].map(ws => ({ ws, n: [Math.cos(YAW0), Math.sin(YAW0), 0], w: [0, 0, 0], y: 0, spin: 0, maxDev: 0, trail: [], tip: [] }));
+  S.t = 0;
+}
+function sub(h) {
+  S.t += h;
+  S.b.forEach(b => {
+    const tau = cross([1, 0, 0], b.n).map(v => v * S.K);
+    // It dw/dt = τ − Is ωs dn/dt,  dn/dt = w × n
+    const dn = cross(b.w, b.n);
+    b.w = add(b.w, add(tau, dn, -IS_ * b.ws), h / IT);
+    b.w = add(b.w, b.n, -dot(b.w, b.n));                  // keep w perpendicular to the axis
+    b.n = norm(add(b.n, cross(b.w, b.n), h));
+    b.y += 1.2 * b.n[1] * h;                               // a tilted bullet drifts towards its nose
+    b.spin += b.ws * h * 0.3;
+    b.maxDev = Math.max(b.maxDev, Math.acos(Math.max(-1, Math.min(1, b.n[0]))));
+  });
+}
+function step(dt) {
+  if (!S.running) return;
+  while (dt > 1e-9 && S.t < T_FLIGHT) { const h = Math.min(dt, 0.0005); sub(h); dt -= h; }
+  if (S.t >= T_FLIGHT) S.running = false;
+}
+function fire() { init(); S.running = true; }
+function dev(b) { return Math.acos(Math.max(-1, Math.min(1, b.n[0]))) * 180 / Math.PI; }
+function reset() { Object.assign(S, { ws: 100, K: 60 }); init(); syncUI(); return S; }
+function set(p, v) { S[p] = +v; init(); S.running = false; syncUI(); return S; }
+
+// ===================== drawing =====================
+const W = 900, H = 520, X0 = 70, X1 = 700;
+let cS;
+function bulletShape(c, x, y, ang, spin, col) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = col; c.strokeStyle = '#2d3436'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(-22, -7); c.lineTo(8, -7); c.quadraticCurveTo(24, -6, 28, 0); c.quadraticCurveTo(24, 6, 8, 7); c.lineTo(-22, 7); c.closePath(); c.fill(); c.stroke();
+  // rifling stripes slide along the body when it spins
+  c.save(); c.beginPath(); c.rect(-22, -7, 30, 14); c.clip();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2;
+  for (let k = -3; k < 6; k++) { const o = ((spin * 6) % 8) + k * 8 - 22; c.beginPath(); c.moveTo(o, -7); c.lineTo(o + 5, 7); c.stroke(); }
+  c.restore(); c.restore();
+}
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const lanes = [{ name: 'කරකවා ඇත (rifling)', col: '#fdcb6e' }, { name: 'කරකවා නැත', col: '#b2bec3' }];
+  S.b.forEach((b, i) => {
+    const top = 10 + i * 255, cy = top + 120;
+    c.fillStyle = i ? '#fbfaff' : '#fff'; c.fillRect(0, top, W, 250);
+    text(c, `${i ? '②' : '①'} ${lanes[i].name}: ω_s = ${b.ws},  L = ${nf(IS_ * b.ws)}`, 16, top + 18, i ? '#636e72' : '#d4a017', 16, 'left', 800);
+    // gun barrel
+    c.fillStyle = '#2d3436'; c.fillRect(0, cy - 9, X0 - 18, 18);
+    // flight line + target
+    c.strokeStyle = '#dfe6e9'; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(X0, cy); c.lineTo(X1 + 30, cy); c.stroke(); c.setLineDash([]);
+    [40, 28, 16, 6].forEach((r, k) => { c.fillStyle = k % 2 ? '#fff' : '#d63031'; c.beginPath(); c.ellipse(X1 + 40, cy, 10, r * 1.6, 0, 0, 7); c.fill(); });
+    const f = S.t / T_FLIGHT, x = X0 + f * (X1 - X0), y = cy - b.y * 100;
+    if (S.running || S.t > 0) b.trail.push([x, y]);
+    c.strokeStyle = 'rgba(99,110,114,.35)'; c.lineWidth = 2; c.beginPath(); b.trail.forEach((p, k) => k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    const ang = Math.atan2(-b.n[1], b.n[0]);
+    bulletShape(c, x, y, ang, b.spin, lanes[i].col);
+    if (b.ws > 0) { const Lp = 20 + 0.5 * b.ws; harrow(c, x, y, x + Lp * b.n[0], y - Lp * b.n[1], '#0984e3', 3); text(c, 'L', x + (Lp + 10) * b.n[0], y - (Lp + 10) * b.n[1] - 10, '#0984e3', 14, 'center', 800); }
+    // air torque hint while flying
+    if (S.running && x < X1 - 80) text(c, "💨 වාතයේ ව්‍යාවර්තය", x, y + 40, '#95a5a6', 12, 'center', 700);
+    const d = dev(b);
+    text(c, `අක්ෂය ගමන් දිශාවෙන් ඇලවීම: ${nf(d, 1)}°`, 16, top + 230, '#2c3e50', 14, 'left', 800);
+    if (S.t >= T_FLIGHT) text(c, d < 10 ? '✓ තුඩින් ඉලක්කයට වදී' : '✗ පෙරළෙමින් — පැත්තෙන් වදී', 690, top + 230, d < 10 ? '#27ae60' : '#d63031', 17, 'right', 800);
+    // front view: where the nose points
+    const fx = 820, fy = top + 120, R = 60;
+    c.fillStyle = '#fff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.arc(fx, fy, R, 0, 7); c.fill(); c.stroke();
+    c.strokeStyle = '#eef0f4'; c.beginPath(); c.moveTo(fx - R, fy); c.lineTo(fx + R, fy); c.moveTo(fx, fy - R); c.lineTo(fx, fy + R); c.stroke();
+    text(c, 'ඉදිරියෙන් (තුඩ)', fx, top + 44, '#636e72', 12, 'center', 700);
+    const sc = R / Math.sin(30 * Math.PI / 180), px = fx + Math.max(-1, Math.min(1, b.n[2] * sc / R)) * R * 0.98, py = fy - Math.max(-1, Math.min(1, b.n[1] * sc / R)) * R * 0.98;
+    if (S.running) b.tip.push([px, py]);
+    c.strokeStyle = 'rgba(225,112,85,.6)'; c.lineWidth = 1.5; c.beginPath(); b.tip.forEach((p, k) => k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.fillStyle = b.n[0] > 0 ? '#e17055' : '#d63031'; c.beginPath(); c.arc(px, py, 5, 0, 7); c.fill();
+    text(c, '(දාරය = 30°)', fx, top + 196, '#95a5a6', 11, 'center', 700);
+  });
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('wS').value = S.ws; $('kS').value = S.K; show('wVal', S.ws); show('kVal', S.K); $('slowChk').checked = S.slow;
+}
+function updateStatus() {
+  const [a, b] = S.b;
+  show('stState', S.running ? 'පියාසර කරමින්…' : S.t >= T_FLIGHT ? 'ඉලක්කයට වැදුණා' : 'සූදානම් — “වෙඩි තබන්න”');
+  show('stL', nf(IS_ * S.ws)); show('stA1', `${nf(a.maxDev * 180 / Math.PI, 1)}°`); show('stA0', `${nf(b.maxDev * 180 / Math.PI, 1)}°`);
+  $('status').className = 'status' + (S.t >= T_FLIGHT ? (a.maxDev < 0.17 ? ' ok' : ' move') : '');
+}
+function wire() {
+  $('wS').addEventListener('input', e => set('ws', e.target.value));
+  $('kS').addEventListener('input', e => set('K', e.target.value));
+  $('slowChk').addEventListener('change', e => { S.slow = e.target.checked; });
+  $('btnFire').addEventListener('click', fire);
+  $('btnReset').addEventListener('click', () => { init(); S.running = false; });
+}
+
+cS = stage($('cv'), W, H);
+init(); wire(); syncUI();
+window.sim = { step, state: S, fire, set, reset, dev, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt * (S.slow ? 0.3 : 1)); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

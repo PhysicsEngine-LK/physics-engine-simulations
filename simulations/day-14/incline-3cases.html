@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ආනත තලයක: ලිස්සීම, ඝර්ෂණය සහ පෙරළීම (Q436, Q438, Q440) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }  .ebar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: #eef0f4; margin: 6px 0 4px; }
+  .ebar > div { height: 100%; }
+  .leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; font-weight: 700; color: #636e72; }
+  .leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q436, Q438, Q440 · භ්‍රමණ චලිතය</span></div>
+  <h1>ආනත තලයක: ලිස්සීම, ඝර්ෂණය සහ පෙරළීම</h1>
+  <p class="sub">එකම උසින් පහළට එන වස්තු තුනක්: <b>(I)</b> සුමට තලයේ ලිස්සයි, <b>(II)</b> ඝර්ෂණය සහිතව ලිස්සයි, <b>(III)</b> ලිස්සීමකින් තොරව පෙරළේ. පෙරළෙන විට <b>mgh</b> කොටසක් <b>½Iω²</b> ලෙස භ්‍රමණයට යන නිසා <b>v² = 2gh/(1 + n)</b> — සුමට තලයට වඩා අඩුයි. නමුත් පෙරළීමේදී ශක්ති හානියක් නැත (ස්ථිතික ඝර්ෂණය කාර්යය නොකරයි).</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button id="mSlope" class="on">ආනත තලය (Q438)</button>
+        <button id="mRamp">වක්‍ර බෑවුම (Q440)</button>
+      </div>
+      <div class="onlyS"><label>උස h = <span class="v" id="hVal">1.2</span> m</label><input type="range" id="hS" min="0.4" max="2" step="0.1" value="1.2"></div>
+      <div class="onlyS"><label>ආනතිය θ = <span class="v" id="thVal">30</span>°</label><input type="range" id="thS" min="10" max="60" step="5" value="30"></div>
+      <div class="onlyS"><label>(II) හි ඝර්ෂණ සංගුණකය μ<sub>k</sub> = <span class="v" id="muVal">0.20</span></label><input type="range" id="muS" min="0.05" max="0.5" step="0.05" value="0.2"></div>
+      <div class="onlyR hide"><label>පහළදී වේගය v₀ = <span class="v" id="v0Val">4.0</span> m s⁻¹</label><input type="range" id="v0S" min="2" max="5" step="0.5" value="4"></div>
+      <div><label>පෙරළෙන වස්තුව (I = nMR²)</label>
+        <div class="btns" id="shapeBtns" style="margin-top:6px">
+          <button data-n="0.4">ඝන ගෝලය ⅖</button>
+          <button data-n="0.5" class="on">ඝන තැටිය ½</button>
+          <button data-n="0.6667">කුහර ගෝලය ⅔</button>
+          <button data-n="1">වළල්ල 1</button>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="go" id="btnGo">▶ මුදා හරින්න</button>
+        <button id="btnReset">↺ නැවත</button>
+        <label class="chk"><input type="checkbox" id="slowChk" checked> 🐢 මන්දගාමී (×½)</label>
+      </div>
+      <div class="btns">
+        <button data-preset="Q438">Q438</button>
+        <button data-preset="Q440">Q440</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">m = 2 kg, g = 10 m s⁻². ස්කන්ධය හා අරය v ට බලපාන්නේ නැත.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small id="l1">–</small><span id="s1">–</span></div>
+      <div><small id="l2">–</small><span id="s2">–</span></div>
+      <div><small id="l3">–</small><span id="s3">–</span></div>
+      <div><small id="l4">–</small><span id="s4">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <div class="rail">
+    <h3>🛞 Q436: තිරස් පෘෂ්ඨයේ පෙරළෙන විට ශක්තිය බෙදී යන හැටි</h3>
+    <div class="controls">
+      <div><label>ස්කන්ධය m = <span class="v" id="qmVal">2.0</span> kg</label><input type="range" id="qmS" min="0.5" max="5" step="0.5" value="2"></div>
+      <div><label>වේගය v = <span class="v" id="qvVal">3.0</span> m s⁻¹</label><input type="range" id="qvS" min="1" max="6" step="0.5" value="3"></div>
+    </div>
+    <div class="ebar"><div id="eLin" style="background:#0984e3"></div><div id="eRot" style="background:#6c5ce7"></div></div>
+    <div class="leg"><span><i style="background:#0984e3"></i>රේඛීය ½mv² = <b id="qLin">9</b> J</span><span><i style="background:#6c5ce7"></i>භ්‍රමණ ½Iω² = <b id="qRot">4.5</b> J</span><span>මුළු = <b id="qTot">13.5</b> J</span><span>භ්‍රමණ භාගය = n/(1 + n) = <b id="qFr">1/3</b></span></div>
+    <div class="note">වස්තුව ඉහත “පෙරළෙන වස්තුව” බොත්තම්වලින් තෝරන්න (Q436 = ඝන සිලින්ඩරය, තැටිය මෙන් n = ½). අරය කැපී යන නිසා භාගය අරය මත රඳා නොපවතී.</div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q436</span>2 kg ඝන සිලින්ඩරය 3 m s⁻¹ න් පෙරළේ — රේඛීය, භ්‍රමණ, මුළු චාලක ශක්ති</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) චාලක ශක්ති</div>
+      <div class="l m">E<sub>රේඛීය</sub> = ½mv² = ½ × 2 × 3²</div>
+      <div class="l m"><span class="res">E<sub>රේඛීය</sub> = 9 J</span></div>
+      <div class="l">• ලිස්සීමකින් තොරව පෙරළෙන නිසා ω = v/r:</div>
+      <div class="l m">E<sub>R</sub> = ½ (½mr²) <span class="fr"><span>v²</span><span>r²</span></span></div>
+      <div class="l m">E<sub>R</sub> = ¼mv² = ¼ × 2 × 3²</div>
+      <div class="l m"><span class="res">E<sub>R</sub> = 4.5 J</span></div>
+      <div class="l m">E<sub>k</sub> = 9 + 4.5</div>
+      <div class="l m"><span class="res">E<sub>k</sub> = 13.5 J</span></div>
+      <div class="dh">(ii) භ්‍රමණ භාගය</div>
+      <div class="l m"><span class="fr"><span>4.5</span><span>13.5</span></span> = <span class="res"><span class="fr"><span>1</span><span>3</span></span></span></div>
+      <div class="l">r කැපී යන නිසා අරය මත රඳා නොපවතී.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q436">▶ ශක්ති බෙදීම බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q438</span>ඝන තැටිය 1.2 m උසින් පෙරළේ — පාමුලදී වේගය; සුමට නම්?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පෙරළෙන විට</div>
+      <div class="l">• ශක්ති සංස්ථිතිය (ස්ථිතික ඝර්ෂණය කාර්යය නොකරයි):</div>
+      <div class="l m">mgh = ½mv² + ½Iω² <span class="tg">—— (1)</span></div>
+      <div class="l">• I = nmr², ω = v/r ආදේශයෙන්:</div>
+      <div class="l m">mgh = ½mv²(1 + n)</div>
+      <div class="l m">v² = <span class="fr"><span>2gh</span><span>1 + n</span></span> = <span class="fr"><span>2 × 10 × 1.2</span><span>1 + ½</span></span></div>
+      <div class="l m">v² = 16</div>
+      <div class="l m"><span class="res">v = 4 m s⁻¹</span></div>
+      <div class="dh">(ii) තලය සුමට නම් (ලිස්සා යයි)</div>
+      <div class="l m">mgh = ½mv² <span class="tg">—— (2)</span></div>
+      <div class="l m">v² = 2 × 10 × 1.2 = 24</div>
+      <div class="l m"><span class="res">v = <span class="sq">√<span>24</span></span> ≈ 4.9 m s⁻¹</span></div>
+      <div class="l">පෙරළෙන විට විභව ශක්තියෙන් කොටසක් (⅓) භ්‍රමණ චාලක ශක්තිය බවට පත් වන නිසා රේඛීය වේගය අඩු ය.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q438">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q440</span>ඝන තැටිය 4 m s⁻¹ න් රළු වක්‍ර බෑවුමක් නගී — උපරිම උස; සුමට නම්?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) රළු බෑවුම — උපරිම උස h</div>
+      <div class="l">ස්පර්ශ ලක්ෂ්‍යය ක්ෂණිකව නිශ්චල නිසා ස්ථිතික ඝර්ෂණයට එරෙහිව ශක්ති හානියක් නැත — යාන්ත්‍රික ශක්තිය සංස්ථිතිකයි.</div>
+      <div class="l">• පහළදී මුළු චාලක ශක්තිය:</div>
+      <div class="l m">E<sub>k</sub> = ½Mv² + ½Iω² <span class="tg">—— (1)</span></div>
+      <div class="l m">E<sub>k</sub> = ½Mv² + ½ (½MR²) <span class="fr"><span>v²</span><span>R²</span></span></div>
+      <div class="l m">E<sub>k</sub> = ½Mv² + ¼Mv² = ¾Mv²</div>
+      <div class="l">• උපරිම උසේදී වේග දෙකම 0:</div>
+      <div class="l m">Mgh = ¾Mv² <span class="tg">—— (2)</span></div>
+      <div class="l m">h = <span class="fr"><span>3v²</span><span>4g</span></span> = <span class="fr"><span>3 × 4²</span><span>4 × 10</span></span> = <span class="fr"><span>48</span><span>40</span></span></div>
+      <div class="l m"><span class="res">h = 1.2 m</span></div>
+      <div class="dh">(ii) බෑවුම සුමට නම් උස අඩු වන්නේ ඇයි?</div>
+      <div class="l">සුමට නම් ඝර්ෂණ බලයක් නැත — ω අඩු කිරීමට ව්‍යාවර්තයක් නැති නිසා තැටිය එම ω න්ම දිගටම කැරකේ.</div>
+      <div class="l">විභව ශක්තිය බවට පත් වන්නේ උත්තාරණ ශක්තිය ½Mv² පමණි; භ්‍රමණ ශක්තිය ¼Mv² ඉතිරි වේ.</div>
+      <div class="l m">Mgh′ = ½Mv² <span class="tg">—— (3)</span></div>
+      <div class="l m">h′ = <span class="fr"><span>v²</span><span>2g</span></span> = <span class="fr"><span>4²</span><span>2 × 10</span></span></div>
+      <div class="l m"><span class="res">h′ = 0.8 m</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q440">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+const g = 10, M = 2;
+const DEFAULTS = { mode: 'slope', h: 1.2, thDeg: 30, mu: 0.2, n: 0.5, v0: 4 };
+const S = Object.assign({}, DEFAULTS, { slow: true, qm: 2, qv: 3 });
+const SHAPES = { 0.4: 'ඝන ගෝලය', 0.5: 'ඝන තැටිය', 0.6667: 'කුහර ගෝලය', 1: 'වළල්ල' };
+const rad = d => d * Math.PI / 180;
+
+// ---- slope: three lanes released together from rest ----
+function lanes() {
+  const th = rad(S.thDeg), Lm = S.h / Math.sin(th);
+  const aII = Math.max(0, g * (Math.sin(th) - S.mu * Math.cos(th)));
+  return [
+    { key: 'smooth', a: g * Math.sin(th), n: 0, mu: 0 },
+    { key: 'kinetic', a: aII, n: 0, mu: S.mu },
+    { key: 'roll', a: g * Math.sin(th) / (1 + S.n), n: S.n, mu: 0 },
+  ].map(L => Object.assign(L, { Lm, vb: Math.sqrt(2 * L.a * Lm), tb: L.a > 0 ? Math.sqrt(2 * Lm / L.a) : Infinity }));
+}
+// state of one lane at time t: distance, speed, energies
+function laneAt(L, t) {
+  const th = rad(S.thDeg), tt = Math.min(t, L.tb), s = 0.5 * L.a * tt * tt, v = L.a * tt;
+  const drop = s * Math.sin(th);
+  return { s, v, done: t >= L.tb, PE: M * g * (S.h - drop), lin: 0.5 * M * v * v, rot: 0.5 * L.n * M * v * v, heat: L.mu * M * g * Math.cos(th) * s, total: M * g * S.h };
+}
+// ---- ramp (Q440): along-path dynamics s'' = −g sinβ/(1 + n_eff), rough: n_eff = n, smooth: 0 ----
+const X0 = 1.5, RHO = 1.5;                         // flat length (m); ramp y = (x − X0)²/(2ρ)
+function yOf(x) { return x <= X0 ? 0 : (x - X0) ** 2 / (2 * RHO); }
+function slopeOf(x) { return x <= X0 ? 0 : (x - X0) / RHO; }      // dy/dx
+function rampInit() {
+  S.rp = [0, 1].map(k => ({ rough: k === 0, x: 0.2, u: S.v0, w: S.v0, phi: 0, hmax: 0, turned: false }));
+  S.t = 0;
+}
+function rampSub(b, h) {
+  const m = slopeOf(b.x), c = 1 / Math.sqrt(1 + m * m), sb = m * c;
+  const ne = b.rough ? S.n : (b.x <= X0 ? S.n : 0);       // the flat run-up is rough in both lanes
+  const acc = -g * sb / (1 + ne);
+  b.u += acc * h; b.x += b.u * c * h;
+  if (b.rough || b.x <= X0) b.w = b.u;            // rolling: ω R = u (we draw ω via u/R)
+  b.phi += b.w * h;
+  b.hmax = Math.max(b.hmax, yOf(b.x));
+  if (b.u < 0) b.turned = true;
+  if (b.x < 0.2 && b.turned) { b.x = 0.2; b.u = 0; b.w = b.rough ? 0 : b.w; }
+}
+function heights() { return { rough: S.v0 * S.v0 * (1 + S.n) / (2 * g), smooth: S.v0 * S.v0 / (2 * g) }; }
+
+function step(dt) {
+  if (!S.running) return;
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.002); dt -= h; S.t += h;
+    if (S.mode === 'ramp') S.rp.forEach(b => rampSub(b, h));
+  }
+  if (S.mode === 'slope' && S.t > Math.max(...lanes().filter(L => isFinite(L.tb)).map(L => L.tb)) + 1.5) S.running = false;
+  if (S.mode === 'ramp' && S.t > 6) S.running = false;
+}
+function go() { S.t = 0; if (S.mode === 'ramp') rampInit(); S.running = true; }
+function reset() { const slow = S.slow; Object.assign(S, DEFAULTS, { slow, running: false, t: 0 }); rampInit(); syncUI(); return S; }
+function set(p, v) { S[p] = p === 'mode' ? v : +v; S.running = false; S.t = 0; rampInit(); syncUI(); return S; }
+
+// ===================== drawing =====================
+const W = 900, H = 560;
+let cS;
+function roller(c, x, y, r, phi, n, col) {
+  c.save(); c.translate(x, y); c.rotate(phi);
+  if (n >= 0.99) { c.strokeStyle = col; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, r - 3, 0, 7); c.stroke(); }
+  else if (n > 0.6) { c.fillStyle = 'rgba(108,92,231,.25)'; c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke(); }
+  else { c.fillStyle = col; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); }
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(r - 4, 0); c.stroke();
+  c.fillStyle = '#fdcb6e'; c.beginPath(); c.arc(r - 7, 0, 4, 0, 7); c.fill();
+  c.restore();
+}
+function stackBar(c, x, y, w, parts, total) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, 24, 5); c.fill();
+  let cx = x;
+  parts.forEach(([v, col]) => { const ww = Math.max(0, v / total * w); if (ww > 0.5) { c.fillStyle = col; c.fillRect(cx, y, ww, 24); cx += ww; } });
+}
+const ECOL = { PE: '#b2bec3', lin: '#0984e3', rot: '#6c5ce7', heat: '#e17055' };
+function drawSlope(c) {
+  const th = rad(S.thDeg), Ls = lanes();
+  const titles = ['(I) සුමට තලය — ලිස්සයි, කැරකෙන්නේ නැත', `(II) ඝර්ෂණය සහිතව ලිස්සයි (μ_k = ${nf(S.mu)})`, `(III) පෙරළේ — ${SHAPES[S.n]} (n = ${nf(S.n, 3)})`];
+  const vform = ['v² = 2gh', 'v² = 2gh(1 − μ_k cot θ)', 'v² = 2gh/(1 + n)'];
+  Ls.forEach((L, i) => {
+    const Ty = 10 + i * 178, st = laneAt(L, S.t);
+    c.fillStyle = i % 2 ? '#fbfaff' : '#fff'; c.fillRect(0, Ty - 4, W, 178);
+    text(c, titles[i], 14, Ty + 10, '#2c3e50', 15, 'left', 800);
+    const Lpx = Math.min(360 / Math.cos(th), 118 / Math.sin(th));
+    const A = [40, Ty + 34], B = [A[0] + Lpx * Math.cos(th), A[1] + Lpx * Math.sin(th)];
+    c.fillStyle = i === 0 ? '#dfe6e9' : '#c8b6a6';
+    c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(A[0], B[1]); c.closePath(); c.fill();
+    c.strokeStyle = i === 0 ? '#74b9ff' : '#8d6e63'; c.lineWidth = 3; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(450, B[1]); c.stroke();
+    text(c, `h = ${nf(S.h)} m`, A[0] + 6, (A[1] + B[1]) / 2 + 10, '#636e72', 12, 'left', 700);
+    const f = st.s / L.Lm, P = [A[0] + f * Lpx * Math.cos(th), A[1] + f * Lpx * Math.sin(th)], nx = Math.sin(th), ny = -Math.cos(th);
+    if (i === 1) {
+      c.save(); c.translate(P[0] + nx * 13, P[1] + ny * 13); c.rotate(th);
+      c.fillStyle = '#e17055'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.roundRect(-18, -13, 36, 26, 4); c.fill(); c.stroke(); c.restore();
+    } else {
+      const r = 16, rollPhi = i === 2 ? st.s / L.Lm * Lpx / r : 0;
+      roller(c, P[0] + nx * r, P[1] + ny * r, r, rollPhi, i === 2 ? S.n : 0.5, i === 0 ? '#74b9ff' : '#6c5ce7');
+    }
+    // energy bar
+    const bx = 480, bw = 400;
+    stackBar(c, bx, Ty + 40, bw, [[st.PE, ECOL.PE], [st.lin, ECOL.lin], [st.rot, ECOL.rot], [st.heat, ECOL.heat]], st.total);
+    text(c, `mgh = ${nf(st.total, 1)} J`, bx + bw, Ty + 28, '#636e72', 12, 'right', 700);
+    text(c, `½mv² ${nf(st.lin, 1)}   ½Iω² ${nf(st.rot, 1)}   ඝර්ෂණ කාර්යය ${nf(st.heat, 1)} J`, bx, Ty + 80, '#2c3e50', 13, 'left', 700);
+    text(c, `v = ${nf(st.v, 2)} m s⁻¹`, bx, Ty + 108, '#0984e3', 18, 'left', 800);
+    text(c, L.a > 0 ? `පාමුලදී: ${vform[i]} ⇒ v = ${nf(L.vb, 2)} m s⁻¹` : 'μ_k ≥ tanθ — චලනය නොවේ', bx, Ty + 136, st.done ? '#27ae60' : '#636e72', 14, 'left', 800);
+    if (st.done && L.a > 0) text(c, `✓ ${nf(L.tb, 2)} s`, bx + bw, Ty + 108, '#27ae60', 18, 'right', 800);
+  });
+  // legend
+  const ly = H - 14; let lx = 14;
+  [['ඉතිරි mgh', ECOL.PE], ['½mv²', ECOL.lin], ['½Iω²', ECOL.rot], ['තාපය (ඝර්ෂණය)', ECOL.heat]].forEach(([n, col]) => {
+    c.fillStyle = col; c.fillRect(lx, ly - 6, 12, 12); text(c, n, lx + 16, ly, '#636e72', 12, 'left', 700); lx += 130;
+  });
+}
+function drawRamp(c) {
+  const Hs = heights(), hDraw = Math.max(1.65, Hs.rough + 0.25), PXM = Math.min(120, 205 / hDraw);
+  S.rp.forEach((b, i) => {
+    const Ty = 14 + i * 272, base = Ty + 236, ox = 30;
+    const X = x => ox + x * PXM, Y = y => base - y * PXM;
+    c.fillStyle = i ? '#fbfaff' : '#fff'; c.fillRect(0, Ty - 6, W, 272);
+    text(c, b.rough ? '(i) රළු බෑවුම — ලිස්සීමකින් තොරව පෙරළේ' : '(ii) සුමට බෑවුම — ඝර්ෂණය නැත, ω වෙනස් නොවේ', 14, Ty + 8, '#2c3e50', 15, 'left', 800);
+    // ramp
+    const xEnd = X0 + Math.sqrt(2 * RHO * hDraw);
+    c.fillStyle = b.rough ? '#c8b6a6' : '#dfe6e9'; c.beginPath(); c.moveTo(X(0), base + 10);
+    for (let k = 0; k <= 80; k++) { const x = xEnd * k / 80; c.lineTo(X(x), Y(yOf(x))); }
+    c.lineTo(X(xEnd), base + 10); c.closePath(); c.fill();
+    c.strokeStyle = b.rough ? '#8d6e63' : '#74b9ff'; c.lineWidth = 3; c.beginPath();
+    for (let k = 0; k <= 80; k++) { const x = xEnd * k / 80; k ? c.lineTo(X(x), Y(yOf(x))) : c.moveTo(X(x), Y(yOf(x))); } c.stroke();
+    // height marks
+    const hT = b.rough ? Hs.rough : Hs.smooth;
+    c.strokeStyle = '#6c5ce7'; c.lineWidth = 1.5; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(X(0), Y(hT)); c.lineTo(X(xEnd), Y(hT)); c.stroke(); c.setLineDash([]);
+    text(c, `${b.rough ? 'h = (1 + n)v₀²/2g' : 'h′ = v₀²/2g'} = ${nf(hT, 2)} m`, X(0) + 4, Y(hT) - 13, '#6c5ce7', 14, 'left', 800);
+    if (b.hmax > 0.01) text(c, `ළඟා වූ උස: ${nf(b.hmax, 2)} m`, X(0) + 4, Y(hT) + 15, '#27ae60', 13, 'left', 800);
+    // disc on the path (offset along the normal)
+    const r = Math.max(12, 0.17 * PXM), m = slopeOf(b.x), cn = 1 / Math.sqrt(1 + m * m);
+    const px = X(b.x) - r * m * cn, py = Y(yOf(b.x)) - r * cn;
+    roller(c, px, py, r, b.phi * PXM / r, S.n, b.rough ? '#6c5ce7' : '#0984e3');
+    // energy bar
+    const E0 = 0.5 * M * S.v0 ** 2 * (1 + S.n), lin = 0.5 * M * b.u * b.u, rot = 0.5 * S.n * M * b.w * b.w, pe = M * g * yOf(b.x);
+    const bx = 610, bw = 270;
+    stackBar(c, bx, Ty + 40, bw, [[pe, '#fdcb6e'], [lin, ECOL.lin], [rot, ECOL.rot]], E0);
+    text(c, `mgy ${nf(pe, 1)}   ½mv² ${nf(lin, 1)}   ½Iω² ${nf(rot, 1)} J`, bx, Ty + 80, '#2c3e50', 12, 'left', 700);
+    text(c, `v = ${nf(Math.abs(b.u), 2)} m s⁻¹   ωR = ${nf(Math.abs(b.w), 2)} m s⁻¹`, bx, Ty + 104, '#0984e3', 14, 'left', 800);
+    if (!b.rough) text(c, 'බෑවුම මත ω වෙනස් නොවේ — ½Iω² ඉතිරි වේ', bx, Ty + 128, '#d35400', 13, 'left', 800);
+    else text(c, 'සියලු චාලක ශක්තිය mgh බවට පත් වේ', bx, Ty + 128, '#27ae60', 13, 'left', 800);
+  });
+  const ly = H - 12; let lx = 14;
+  [['mgy', '#fdcb6e'], ['½mv²', ECOL.lin], ['½Iω²', ECOL.rot]].forEach(([n, col]) => { c.fillStyle = col; c.fillRect(lx, ly - 6, 12, 12); text(c, n, lx + 16, ly, '#636e72', 12, 'left', 700); lx += 90; });
+}
+function draw() { const c = cS.ctx; c.clearRect(0, 0, W, H); S.mode === 'slope' ? drawSlope(c) : drawRamp(c); }
+
+// ===================== UI =====================
+function syncUI() {
+  const sl = S.mode === 'slope';
+  $('hS').value = S.h; $('thS').value = S.thDeg; $('muS').value = S.mu; $('v0S').value = S.v0;
+  show('hVal', nf(S.h)); show('thVal', S.thDeg); show('muVal', S.mu.toFixed(2)); show('v0Val', S.v0.toFixed(1));
+  document.querySelectorAll('.onlyS').forEach(e => e.classList.toggle('hide', !sl));
+  document.querySelectorAll('.onlyR').forEach(e => e.classList.toggle('hide', sl));
+  $('mSlope').classList.toggle('on', sl); $('mRamp').classList.toggle('on', !sl);
+  document.querySelectorAll('#shapeBtns [data-n]').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.n - S.n) < 1e-3));
+  $('slowChk').checked = S.slow;
+  // Q436 rail
+  $('qmS').value = S.qm; $('qvS').value = S.qv; show('qmVal', S.qm.toFixed(1)); show('qvVal', S.qv.toFixed(1));
+  const lin = 0.5 * S.qm * S.qv ** 2, rot = S.n * lin, tot = lin + rot;
+  $('eLin').style.width = (lin / tot * 100) + '%'; $('eRot').style.width = (rot / tot * 100) + '%';
+  show('qLin', nf(lin, 2)); show('qRot', nf(rot, 2)); show('qTot', nf(tot, 2));
+  show('qFr', { 0.4: '2/7', 0.5: '1/3', 0.6667: '2/5', 1: '1/2' }[S.n] || nf(S.n / (1 + S.n), 3));
+}
+function updateStatus() {
+  if (S.mode === 'slope') {
+    const Ls = lanes();
+    show('stState', S.running ? 'පහළට එමින්…' : S.t > 0 ? 'පාමුලට ළඟා විය ✓' : 'සූදානම් — “මුදා හරින්න”');
+    show('l1', '(I) සුමට: v = √(2gh)'); show('s1', `${nf(Ls[0].vb, 2)} m s⁻¹`);
+    show('l2', '(II) ඝර්ෂණය සහිතව'); show('s2', Ls[1].a > 0 ? `${nf(Ls[1].vb, 2)} m s⁻¹` : 'චලනය නොවේ');
+    show('l3', '(III) පෙරළේ: √(2gh/(1 + n))'); show('s3', `${nf(Ls[2].vb, 2)} m s⁻¹`);
+    show('l4', '(III) හි භ්‍රමණ භාගය n/(1 + n)'); show('s4', nf(S.n / (1 + S.n), 3));
+  } else {
+    const Hs = heights();
+    show('stState', S.running ? 'බෑවුම නගිමින්…' : S.t > 0 ? 'අවසන්' : 'සූදානම් — “මුදා හරින්න”');
+    show('l1', 'රළු: h = (1 + n)v₀²/2g'); show('s1', `${nf(Hs.rough, 2)} m`);
+    show('l2', "සුමට: h′ = v₀²/2g"); show('s2', `${nf(Hs.smooth, 2)} m`);
+    show('l3', 'රළු — ළඟා වූ උස'); show('s3', `${nf(S.rp[0].hmax, 2)} m`);
+    show('l4', 'සුමට — ළඟා වූ උස'); show('s4', `${nf(S.rp[1].hmax, 2)} m`);
+  }
+  $('btnGo').textContent = S.running ? '⏸ නවත්වන්න' : '▶ මුදා හරින්න';
+}
+function wire() {
+  [['hS', 'h'], ['thS', 'thDeg'], ['muS', 'mu'], ['v0S', 'v0']].forEach(([id, k]) => $(id).addEventListener('input', e => set(k, e.target.value)));
+  $('qmS').addEventListener('input', e => { S.qm = +e.target.value; syncUI(); });
+  $('qvS').addEventListener('input', e => { S.qv = +e.target.value; syncUI(); });
+  $('mSlope').addEventListener('click', () => set('mode', 'slope'));
+  $('mRamp').addEventListener('click', () => set('mode', 'ramp'));
+  document.querySelectorAll('#shapeBtns [data-n]').forEach(b => b.addEventListener('click', () => set('n', b.dataset.n)));
+  $('slowChk').addEventListener('change', e => { S.slow = e.target.checked; });
+  $('btnGo').addEventListener('click', () => { if (S.running) S.running = false; else go(); });
+  $('btnReset').addEventListener('click', () => { S.running = false; S.t = 0; rampInit(); });
+  const presets = {
+    Q438: () => { Object.assign(S, { mode: 'slope', h: 1.2, thDeg: 30, n: 0.5 }); },
+    Q440: () => { Object.assign(S, { mode: 'ramp', v0: 4, n: 0.5 }); },
+    Q436: () => { Object.assign(S, { n: 0.5, qm: 2, qv: 3 }); },
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.preset; presets[k](); rampInit(); syncUI();
+    if (k !== 'Q436') go();
+    if (b.closest('details')) (k === 'Q436' ? document.querySelector('.rail') : document.body).scrollIntoView({ behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+S.running = false; S.t = 0; rampInit(); wire(); syncUI();
+window.sim = { step, state: S, set, reset, go, lanes, laneAt, heights, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt * (S.slow ? 0.5 : 1)); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

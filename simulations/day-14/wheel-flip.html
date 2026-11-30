@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>කැරකෙන පුටුවේ සිසුවා බයිසිකල් රෝදය උඩු යටිකුරු කරයි (Q430) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q430 · භ්‍රමණ චලිතය</span></div>
+  <h1>කැරකෙන පුටුවේ සිසුවා බයිසිකල් රෝදය උඩු යටිකුරු කරයි</h1>
+  <p class="sub">පුටුවේ අක්ෂය සුමට නිසා සිසුවා + පුටුව + රෝදය මත <b>සිරස් අක්ෂය වටා බාහිර ව්‍යාවර්තයක් නැත</b> — සිරස් L එකතුව <b>L₀</b> ලෙසම පවතී. රෝදය උඩු යටිකුරු කළ විට රෝදයේ L = <b>−L₀</b> වේ. එබැවින් සිසුවා + පුටුවට <b>+2L₀</b> ලැබිය යුතුයි — පුටුව කැරකෙන්නට පටන් ගනී!</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button class="go" id="btnFlip">🔄 රෝදය උඩු යටිකුරු කරන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+      </div>
+      <div><label>රෝදයේ කෝණය β = <span class="v" id="bVal">0</span>° (0 = L ඉහළට)</label><input type="range" id="bS" min="0" max="180" step="1" value="0"></div>
+      <div><label>රෝදයේ L₀ = I<sub>රෝදය</sub>ω<sub>රෝදය</sub> = <span class="v" id="LVal">2.0</span> kg m² s⁻¹</label><input type="range" id="LS" min="0.5" max="4" step="0.5" value="2"></div>
+      <div><label>සිසුවා + පුටුවේ I = <span class="v" id="IVal">4.0</span> kg m²</label><input type="range" id="IS" min="2" max="8" step="0.5" value="4"></div>
+      <div class="btns">
+        <button data-b="90">β = 90° (තිරස්)</button>
+        <button data-b="180">β = 180° (උඩු යටිකුරු)</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">ඉහළ සිට බලන විට වාමාවර්ත භ්‍රමණය = L ඉහළට (+). රෝදයේ වේගය නොවෙනස්; වෙනස් වන්නේ අක්ෂයේ දිශාව පමණි.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>රෝදයේ සිරස් L = L₀ cos β</small><span id="stLw">–</span></div>
+      <div><small>සිසුවා + පුටුවේ L</small><span id="stLc">–</span></div>
+      <div><small>මුළු සිරස් L (නියතයි)</small><span id="stL">–</span></div>
+      <div><small>පුටුවේ ω</small><span id="stW">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q430</span>ඉහළට L₀ ඇති රෝදය උඩු යටිකුරු කළ විට පුටුවට කුමක් සිදු වේද?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">සිසුවා + පුටුව + රෝදය මත සිරස් අක්ෂය වටා බාහිර ව්‍යාවර්තයක් නැත. ඉහළ දිශාව ධන ලෙස ගනිමු.</div>
+      <div class="l">• මුලින් (පුටුව නිශ්චල):</div>
+      <div class="l m">L<sub>මුළු</sub> = L₀ + 0 <span class="tg">—— (1)</span></div>
+      <div class="l">• රෝදය උඩු යටිකුරු කළ පසු:</div>
+      <div class="l m">L<sub>මුළු</sub> = (−L₀) + L<sub>පුටුව</sub> <span class="tg">—— (2)</span></div>
+      <div class="l">(1) = (2):</div>
+      <div class="l m">L₀ = (−L₀) + L<sub>පුටුව</sub></div>
+      <div class="l m"><span class="res">L<sub>පුටුව</sub> = 2L₀</span></div>
+      <div class="l">පුටුව (සිසුවා සමඟ) <b>රෝදයේ මුල් භ්‍රමණ දිශාවට</b> කැරකීම ආරම්භ කරයි.</div>
+      <div class="note">රෝදය අඩක් පමණක් හරවා අක්ෂය තිරස් කළොත් (β = 90°) රෝදයේ සිරස් L = 0, එවිට L<sub>පුටුව</sub> = L₀. රෝදය නැවත ඉහළට හැරවූ විට පුටුව නැවත නවතී.</div>
+      <div class="btns" style="margin-top:6px"><button id="btnDemo">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+// β = tilt of the wheel's axle from straight up (0 → L up, π → L down). Vertical L is conserved.
+const DEFAULTS = { L0: 2, Ic: 4 };
+const S = Object.assign({}, DEFAULTS, { beta: 0, target: 0, thC: 0, thW: 0 });
+function compute(beta = S.beta) {
+  const Lw = S.L0 * Math.cos(beta), Lc = S.L0 - Lw;           // total = L0 (chair starts at rest)
+  return { Lw, Lc, total: Lw + Lc, wc: Lc / S.Ic };
+}
+function step(dt) {
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.01); dt -= h;
+    if (S.beta !== S.target) { const d = S.target - S.beta, m = 1.6 * h; S.beta = Math.abs(d) <= m ? S.target : S.beta + Math.sign(d) * m; }
+    S.thC += compute().wc * h;                                   // chair angle (CCW from above = +)
+    S.thW += 12 * h;                                              // drawn wheel spin
+  }
+}
+function setBeta(deg) { S.beta = S.target = Math.max(0, Math.min(Math.PI, deg * Math.PI / 180)); }
+function reset() { Object.assign(S, DEFAULTS, { beta: 0, target: 0, thC: 0 }); syncUI(); return S; }
+function set(p, v) { S[p] = +v; syncUI(); return S; }
+
+// ===================== drawing =====================
+const W = 900, H = 560, PX0 = 230, FLOOR = 530;
+let cS;
+// side view: a small 3D model (metres) of chair + student + wheel, turned by the chair angle and drawn back to front
+// body frame: x = student's left→right (as seen from the front), y = up, z = forward (the way the student faces)
+const SC3 = 255, ELEV = 14 * Math.PI / 180;
+function view(p, phi) {                     // rotate about the vertical axis (CCW from above = +phi), then project
+  const [x, y, z] = p, X = x * Math.cos(phi) + z * Math.sin(phi), Z = -x * Math.sin(phi) + z * Math.cos(phi);
+  return { sx: PX0 + X * SC3, sy: FLOOR - (y * Math.cos(ELEV) - Z * Math.sin(ELEV)) * SC3, d: Z * Math.cos(ELEV) + y * Math.sin(ELEV) };
+}
+function drawSide(c, C) {
+  text(c, '② පැත්තෙන් (මුළු රූපයම අක්ෂය වටා කැරකේ)', 20, 26, '#636e72', 14, 'left', 800);
+  const phi = S.thC, items = [];
+  const cap = (a, b, w, col) => { const A = view(a, phi), B = view(b, phi); items.push({ d: (A.d + B.d) / 2, f: () => { c.strokeStyle = col; c.lineWidth = w * SC3; c.lineCap = 'round'; c.beginPath(); c.moveTo(A.sx, A.sy); c.lineTo(B.sx, B.sy); c.stroke(); } }); };
+  const ball = (p, r, col, edge) => { const P = view(p, phi); items.push({ d: P.d, f: () => { c.fillStyle = col; c.beginPath(); c.arc(P.sx, P.sy, r * SC3, 0, 7); c.fill(); if (edge) { c.strokeStyle = edge; c.lineWidth = 2; c.stroke(); } } }); };
+  // floor, fixed chair base and pole (they do not turn)
+  c.fillStyle = 'rgba(0,0,0,.07)'; c.beginPath(); c.ellipse(PX0, FLOOR, 170, 170 * Math.sin(ELEV), 0, 0, 7); c.fill();
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 1.5; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(PX0, FLOOR + 6); c.lineTo(PX0, 44); c.stroke(); c.setLineDash([]);
+  for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 + 0.3; cap([0, 0.08, 0], [0.32 * Math.cos(a), 0.02, 0.32 * Math.sin(a)], 0.025, '#636e72'); }
+  // ---- turning parts ----
+  cap([0, 0.08, 0], [0, 0.46, 0], 0.035, '#636e72');                    // gas pole
+  // seat (disc) as a ring of short segments so it sorts correctly
+  for (let k = 0; k < 24; k++) { const a0 = k / 24 * 2 * Math.PI, a1 = (k + 1) / 24 * 2 * Math.PI; cap([0.24 * Math.cos(a0), 0.48, 0.24 * Math.sin(a0)], [0.24 * Math.cos(a1), 0.48, 0.24 * Math.sin(a1)], 0.05, '#b2bec3'); }
+  cap([-0.12, 0.49, 0], [0.12, 0.49, 0], 0.2, '#b2bec3');
+  ball([0, 0.5, 0.22], 0.022, '#e17055');                               // mark on the seat edge
+  // legs: thighs forward, shins down, shoes
+  [-1, 1].forEach(q => {
+    const hip = [0.1 * q, 0.56, 0.02], knee = [0.11 * q, 0.56, 0.42], foot = [0.12 * q, 0.1, 0.46];
+    cap(hip, knee, 0.11, '#2d3436'); cap(knee, foot, 0.095, '#2d3436'); cap(foot, [0.12 * q, 0.06, 0.58], 0.07, '#636e72');
+  });
+  // torso and head (face looks along +z)
+  cap([0, 0.62, -0.03], [0, 1.0, -0.03], 0.32, '#6c5ce7');
+  cap([-0.15, 1.02, -0.02], [0.15, 1.02, -0.02], 0.13, '#6c5ce7');
+  cap([0, 1.06, -0.02], [0, 1.12, -0.02], 0.08, '#fab1a0');               // neck
+  ball([0, 1.22, -0.02], 0.11, '#ffeaa7', '#e17055');
+  ball([0, 1.26, -0.06], 0.1, '#2d3436');                                // hair (behind the face)
+  ball([0, 1.22, 0.085], 0.024, '#e17055');                              // nose
+  [-1, 1].forEach(q => ball([0.045 * q, 1.25, 0.08], 0.013, '#2d3436')); // eyes
+  // wheel held in front of the chest; its axle tilts sideways by β (L up → L down)
+  const Cw = [0, 1.0, 0.5], ax = [-Math.sin(S.beta), Math.cos(S.beta), 0];
+  const u = [Math.cos(S.beta), Math.sin(S.beta), 0], v = [0, 0, 1];     // two directions in the wheel's plane
+  const at = (r, a, h = 0) => [Cw[0] + r * (Math.cos(a) * u[0] + Math.sin(a) * v[0]) + h * ax[0], Cw[1] + r * (Math.cos(a) * u[1] + Math.sin(a) * v[1]) + h * ax[1], Cw[2] + r * (Math.cos(a) * u[2] + Math.sin(a) * v[2]) + h * ax[2]];
+  const RW = 0.3;
+  for (let k = 0; k < 36; k++) cap(at(RW, k / 36 * 2 * Math.PI), at(RW, (k + 1) / 36 * 2 * Math.PI), 0.03, '#2d3436');   // tyre
+  for (let k = 0; k < 6; k++) { const a = S.thW + k * Math.PI / 3; cap(at(0.02, a), at(RW - 0.02, a), 0.008, '#b2bec3'); ball(at(RW, a), 0.018, '#e17055'); }
+  const hA = [Cw[0] + 0.17 * ax[0], Cw[1] + 0.17 * ax[1], Cw[2]], hB = [Cw[0] - 0.17 * ax[0], Cw[1] - 0.17 * ax[1], Cw[2]];
+  cap(hA, hB, 0.03, '#636e72');                                          // axle with handles
+  // arms: shoulder → elbow → hand on each handle (the hand on the student's right takes the lower-right end)
+  const [hR, hL] = hA[0] >= hB[0] ? [hA, hB] : [hB, hA];
+  [[1, hR], [-1, hL]].forEach(([q, hand]) => {
+    const sh = [0.17 * q, 1.0, 0], el = [0.24 * q, (sh[1] + hand[1]) / 2 - 0.08, 0.22];
+    cap(sh, el, 0.08, '#6c5ce7'); cap(el, hand, 0.065, '#fab1a0'); ball(hand, 0.04, '#fab1a0');
+  });
+  items.sort((a, b) => a.d - b.d).forEach(it => it.f());
+  // wheel L arrow along the axle and the chair's L arrow (drawn on top)
+  const Cs = view(Cw, phi), Lp = 0.25 + 0.1 * S.L0, Te = view([Cw[0] + Lp * ax[0], Cw[1] + Lp * ax[1], Cw[2]], phi);
+  harrow(c, Cs.sx, Cs.sy, Te.sx, Te.sy, '#0984e3', 5);
+  text(c, 'L(රෝදය)', Te.sx + 8, Te.sy + (ax[1] >= 0 ? -10 : 12), '#0984e3', 15, 'left', 800);
+  text(c, `β = ${Math.round(S.beta * 180 / Math.PI)}°`, 24, 54, '#2c3e50', 16, 'left', 800);
+  if (C.Lc > 0.02) {
+    const yb = FLOOR - 40;
+    harrow(c, PX0 + 150, yb, PX0 + 150, yb - 26 * C.Lc, '#00b894', 5);
+    text(c, 'L(පුටුව)', PX0 + 160, yb - 26 * C.Lc, '#00866b', 14, 'left', 800);
+    c.strokeStyle = '#00b894'; c.lineWidth = 3; c.beginPath(); c.ellipse(PX0, FLOOR - 0.49 * SC3 * Math.cos(ELEV), 120, 22, 0, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    const ex = PX0 + 120 * Math.cos(0.15 * Math.PI), ey = FLOOR - 0.49 * SC3 * Math.cos(ELEV) + 22 * Math.sin(0.15 * Math.PI);
+    c.fillStyle = '#00b894'; c.beginPath(); c.moveTo(ex + 12, ey - 3); c.lineTo(ex - 3, ey - 9); c.lineTo(ex - 2, ey + 6); c.closePath(); c.fill();
+  }
+}
+function drawTop(c, C) {
+  const ox = 560, oy = 120, r = 70;
+  c.fillStyle = '#fff'; c.strokeStyle = '#dfe6e9'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(470, 14, 420, 230, 10); c.fill(); c.stroke();
+  text(c, '① ඉහළ සිට (පුටුව)', 484, 34, '#636e72', 14, 'left', 800);
+  c.save(); c.translate(ox, oy); c.rotate(-S.thC);
+  c.fillStyle = '#dfe6e9'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  c.fillStyle = '#6c5ce7'; c.beginPath(); c.ellipse(0, 0, 40, 24, 0, 0, 7); c.fill();
+  c.fillStyle = '#ffeaa7'; c.strokeStyle = '#e17055'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = '#e17055'; c.beginPath(); c.arc(0, 18, 5, 0, 7); c.fill();
+  c.restore();
+  if (C.wc > 0.01) arcArrow(c, ox, oy, r + 16, -1.0, -2.2, '#00b894', 4);
+  text(c, C.wc > 0.01 ? `↺ ω = ${nf(C.wc, 2)} rad s⁻¹` : 'පුටුව නිශ්චලයි', 660, 100, C.wc > 0.01 ? '#00866b' : '#636e72', 17, 'left', 800);
+  text(c, 'රෝදයේ මුල් භ්‍රමණ දිශාවට', 660, 128, '#636e72', 13, 'left', 700);
+  text(c, '(ඉහළ සිට වාමාවර්ත)', 660, 150, '#636e72', 13, 'left', 700);
+}
+function sbar(c, x, y, w, val, max, col, label) {
+  const mid = x + w / 2, f = Math.max(-1, Math.min(1, val / max));
+  c.fillStyle = '#eef0f4'; c.fillRect(x, y, w, 18);
+  c.fillStyle = col; f >= 0 ? c.fillRect(mid, y, f * w / 2, 18) : c.fillRect(mid + f * w / 2, y, -f * w / 2, 18);
+  c.strokeStyle = '#636e72'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(mid, y - 3); c.lineTo(mid, y + 21); c.stroke();
+  text(c, label, x, y - 11, '#2c3e50', 14, 'left', 800);
+}
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const C = compute();
+  drawSide(c, C); drawTop(c, C);
+  const bx = 490, bw = 380, m = 2.2 * S.L0;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.roundRect(470, 254, 420, 292, 10); c.fill(); c.stroke();
+  text(c, 'සිරස් අක්ෂය වටා L (ඉහළට = +)', bx, 278, '#2c3e50', 15, 'left', 800);
+  sbar(c, bx, 320, bw, C.Lw, m, '#0984e3', `රෝදය: L₀ cos β = ${nf(C.Lw, 2)}`);
+  sbar(c, bx, 378, bw, C.Lc, m, '#00b894', `සිසුවා + පුටුව = ${nf(C.Lc, 2)}`);
+  sbar(c, bx, 436, bw, C.total, m, '#2d3436', `මුළු L = ${nf(C.total, 2)} = L₀ (නියතයි) ✓`);
+  text(c, '← පහළට (−)                    ඉහළට (+) →', bx + bw / 2, 472, '#95a5a6', 12, 'center', 700);
+  text(c, `L(පුටුව) = L₀ − L₀ cos β  →  β = 180° දී 2L₀ = ${nf(2 * S.L0, 2)}`, bx, 506, '#6c5ce7', 14, 'left', 800);
+  text(c, `පුටුවේ ω = L(පුටුව) / I = ${nf(C.Lc, 2)} / ${nf(S.Ic, 1)} = ${nf(C.wc, 3)} rad s⁻¹`, bx, 530, '#2c3e50', 13, 'left', 700);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('LS').value = S.L0; $('IS').value = S.Ic; show('LVal', S.L0.toFixed(1)); show('IVal', S.Ic.toFixed(1));
+}
+function updateStatus() {
+  const C = compute(), deg = Math.round(S.beta * 180 / Math.PI);
+  show('bVal', deg); if (document.activeElement !== $('bS')) $('bS').value = deg;
+  show('stState', S.beta !== S.target ? 'රෝදය හරවමින්…' : deg === 0 ? 'රෝදය L ඉහළට — පුටුව නිශ්චල' : deg === 180 ? 'උඩු යටිකුරු — පුටුවට 2L₀' : 'අතරමැද');
+  show('stLw', nf(C.Lw, 2)); show('stLc', nf(C.Lc, 2)); show('stL', `${nf(C.total, 2)} (= L₀)`); show('stW', `${nf(C.wc, 3)} rad s⁻¹`);
+  $('btnFlip').textContent = S.target > 1.5 ? '🔄 රෝදය නැවත ඉහළට හරවන්න' : '🔄 රෝදය උඩු යටිකුරු කරන්න';
+}
+function wire() {
+  $('bS').addEventListener('input', e => setBeta(+e.target.value));
+  $('LS').addEventListener('input', e => set('L0', e.target.value));
+  $('IS').addEventListener('input', e => set('Ic', e.target.value));
+  $('btnFlip').addEventListener('click', () => { S.target = S.target > 1.5 ? 0 : Math.PI; });
+  $('btnReset').addEventListener('click', reset);
+  document.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => { S.target = +b.dataset.b * Math.PI / 180; }));
+  $('btnDemo').addEventListener('click', () => { reset(); S.target = Math.PI; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, compute, setBeta, reset, set, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

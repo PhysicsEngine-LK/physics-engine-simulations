@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>කඹය මත ඇවිදින්නා — දිගු රිට උදව් වන්නේ ඇයි? (Q428) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q428 · භ්‍රමණ චලිතය</span></div>
+  <h1>කඹය මත ඇවිදින්නා — දිගු රිට උදව් වන්නේ ඇයි?</h1>
+  <p class="sub">පැත්තකට පෙරළීම යනු <b>කඹය (අක්ෂය) වටා භ්‍රමණයකි</b>. දිගු, බර රිට නිසා ස්කන්ධය අක්ෂයෙන් ඈතට යයි — <b>I = Σmr²</b> ඉතා විශාල වේ. එකම තල්ලුවට (τ) <b>α = τ/I</b> කුඩා නිසා ඔහු <b>සෙමින්</b> ඇල වේ — නැවත සමබර වීමට කාලය ලැබේ. “💨 තල්ලු කරන්න” ඔබා, පසුව “↩ සමබර වන්න” ඔබන්න.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button class="go" id="btnPush">💨 තල්ලු කරන්න</button>
+        <button class="warnb" id="btnRec">↩ සමබර වන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+      </div>
+      <div><label>රිටේ දිග = <span class="v" id="LVal">10</span> m</label><input type="range" id="LS" min="2" max="12" step="1" value="10"></div>
+      <div><label>රිටේ ස්කන්ධය = <span class="v" id="mVal">12</span> kg</label><input type="range" id="mS" min="4" max="20" step="1" value="12"></div>
+      <div><label>තල්ලුවේ ව්‍යාවර්තය τ = <span class="v" id="tauVal">60</span> N m</label><input type="range" id="tauS" min="20" max="150" step="10" value="60"></div>
+      <div class="btns"><label class="chk"><input type="checkbox" id="autoChk"> ⏱ 0.8 s කට පසු ස්වයංක්‍රීයව සමබර වන්න</label></div>
+      <div class="btns"><span class="note" style="margin:0">ඇවිදින්නා 60 kg, ගුරුත්ව කේන්ද්‍රය කඹයට 1.0 m ඉහළින් (I ≈ mh² = 60 kg m² ලෙස සලකමු). රිට අත්වල, කඹයට 1.1 m ඉහළින්. තල්ලුව 0.4 s ක් පවතී. සමබර වීමට ඔහුට යෙදිය හැකි උපරිම ව්‍යාවර්තය 300 N m.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>I (රිට නැතිව)</small><span id="stI0">–</span></div>
+      <div><small>I (රිට සමඟ)</small><span id="stI1">–</span></div>
+      <div><small>α = τ/I (රිට නැතිව)</small><span id="stA0">–</span></div>
+      <div><small>α = τ/I (රිට සමඟ)</small><span id="stA1">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q428</span>භ්‍රමණ අක්ෂය කුමක්ද? දිගු රිට සමබරව සිටීමට උදව් වන්නේ කෙසේද?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) භ්‍රමණ අක්ෂය</div>
+      <div class="l">ඔහු පැත්තකට පෙරළී වැටීම කඹය වටා භ්‍රමණයකි — <b>කඹය</b> යනු භ්‍රමණ අක්ෂයයි.</div>
+      <div class="dh">(ii) I විශාල කර ගැනීම සහ α අඩු කර ගැනීම</div>
+      <div class="l">• අවස්ථිති ඝූර්ණය (r = කඹයේ සිට ස්කන්ධයට දුර):</div>
+      <div class="l m">I = Σmr² <span class="tg">—— (1)</span></div>
+      <div class="l">රිට දිගු වන තරමට r විශාලයි. I රඳා පවතින්නේ r² මත නිසා I අතිවිශාල ලෙස වැඩි වේ.</div>
+      <div class="l">• භ්‍රමණ චලිතය සඳහා:</div>
+      <div class="l m">τ = Iα <span class="tg">—— (2)</span></div>
+      <div class="l m"><span class="res">α = <span class="fr"><span>τ</span><span>I</span></span></span></div>
+      <div class="l">සුළං පහරක් හෝ සුළු ඇලවීමක් නිසා පෙරළීමේ ව්‍යාවර්තයක් (τ) ඇති වේ. I විශාල නිසා α ඉතා කුඩා වේ.</div>
+      <div class="l">α කුඩා වීම යනු ඇලවීම ඉතා සෙමින් (slow motion වගේ) සිදු වීමයි — නැවත කෙළින් වීමට ඔහුට ප්‍රමාණවත් කාලයක් ලැබේ.</div>
+      <div class="l">රිට නැතිව I කුඩා නිසා, පොඩ්ඩක් ඇලවුණු ගමන් α විශාල නිසා ක්ෂණිකව පෙරළී වැටේ.</div>
+      <div class="dh">(iii) අමතර වාසි දෙකක්</div>
+      <div class="l">• <b>ගුරුත්ව කේන්ද්‍රය පහළට:</b> දිගු රිට දෙකෙළවරින් පහළට නැමී ඇති නිසා පද්ධතියේ ගුරුත්ව කේන්ද්‍රය කඹයට ආසන්නව පහළට එයි — ස්ථායීතාව වැඩි වේ.</div>
+      <div class="l">• <b>ප්‍රතික්‍රියා ව්‍යාවර්තය:</b> දකුණට ඇලවෙන්නට ගියහොත් ඔහු රිට දකුණට ක්ෂණිකව කරකවයි; නිව්ටන්ගේ තෙවන නියමයට අනුව ඔහුගේ ශරීරය වමට කෙළින් වේ.</div>
+      <div class="btns" style="margin-top:6px"><button id="btnDemo">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+// φ = lean angle from the vertical (+ = to the right), about the rope
+const g = 10, MP = 60, HG = 1.0, HH = 1.1;          // walker mass, height of G, height of the hands
+const PUSH_T = 0.4, CMAX = 300, FALL = 35 * Math.PI / 180, REACT = 0.8;
+const DEFAULTS = { Lp: 10, mp: 12, tau: 60, auto: false };
+const S = Object.assign({}, DEFAULTS, { t: 0, pushed: false, w: [], recT: null });
+
+function walkers() {
+  const Ip = S.mp * S.Lp * S.Lp / 12 + S.mp * HH * HH;     // pole about the rope: ML²/12 + M d²
+  return [
+    { pole: false, I: MP * HG * HG, Kg: MP * g * HG },
+    { pole: true, I: MP * HG * HG + Ip, Kg: MP * g * HG + S.mp * g * HH, Ip },
+  ];
+}
+function initW() { S.w = walkers().map(() => ({ phi: 0, om: 0, fallen: false, rec: false, ok: false })); S.t = 0; S.pushed = false; S.recT = null; }
+function sub(h) {
+  if (!S.pushed) return;
+  S.t += h;
+  if (S.auto && S.recT === null && S.t >= REACT) S.recT = S.t;
+  const Ws = walkers();
+  S.w.forEach((st, i) => {
+    const P = Ws[i];
+    if (st.fallen) { if (Math.abs(st.phi) < Math.PI / 2) { st.om += Math.sign(st.phi) * 8 * h; st.phi += st.om * h; if (Math.abs(st.phi) > Math.PI / 2) st.phi = Math.sign(st.phi) * Math.PI / 2; } return; }
+    let tq = P.Kg * Math.sin(st.phi);                          // gravity tips him further
+    if (S.t <= PUSH_T) tq += S.tau;                            // the same push for both
+    if (S.recT !== null && S.t >= S.recT) {                   // he corrects with at most CMAX
+      const want = -(1500 * st.phi + 2 * Math.sqrt(1500 * P.I) * st.om);
+      tq += Math.max(-CMAX, Math.min(CMAX, want));
+    }
+    st.om += tq / P.I * h; st.phi += st.om * h;
+    if (Math.abs(st.phi) > FALL) { st.fallen = true; }
+    if (S.recT !== null && Math.abs(st.phi) < 0.01 && Math.abs(st.om) < 0.02) st.ok = true;
+  });
+}
+function step(dt) { while (dt > 1e-9) { const h = Math.min(dt, 0.002); sub(h); dt -= h; } }
+function push() { initW(); S.pushed = true; }
+function recover() { if (S.pushed && S.recT === null) S.recT = S.t; }
+function reset() { Object.assign(S, DEFAULTS); initW(); syncUI(); return S; }
+function set(p, v) { S[p] = p === 'auto' ? !!v : +v; initW(); syncUI(); return S; }
+// time until the lean reaches the falling angle with no correction (for the status)
+function fallTime(i) {
+  const P = walkers()[i]; let phi = 0, om = 0, t = 0;
+  while (t < 20) { const tq = P.Kg * Math.sin(phi) + (t <= PUSH_T ? S.tau : 0); om += tq / P.I * 0.002; phi += om * 0.002; t += 0.002; if (phi > FALL) return t; }
+  return Infinity;
+}
+
+// ===================== drawing =====================
+const W = 900, H = 560, PXM = 70;
+let cS;
+function walker(c, cx, base, phi, P, st) {
+  c.save(); c.translate(cx, base); c.rotate(phi);
+  const k = PXM, col = st.fallen ? '#d63031' : '#6c5ce7';
+  // pole (sagging) with r arrows
+  if (P.pole) {
+    const half = S.Lp / 2 * k, y = -HH * k, sag = Math.min(40, S.Lp * 3);
+    c.strokeStyle = '#8d6e63'; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-half, y + sag); c.quadraticCurveTo(0, y - sag * 0.6, half, y + sag); c.stroke();
+    c.fillStyle = '#5d4037'; [-1, 1].forEach(s => { c.beginPath(); c.arc(s * half, y + sag, 7, 0, 7); c.fill(); });
+  }
+  // legs, body, head
+  c.strokeStyle = '#2d3436'; c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-6, 0); c.lineTo(-10, -0.9 * k); c.moveTo(6, 0); c.lineTo(10, -0.9 * k); c.stroke();
+  c.fillStyle = col; c.beginPath(); c.roundRect(-16, -1.5 * k, 32, 0.66 * k, 10); c.fill();
+  c.strokeStyle = col; c.lineWidth = 7;
+  if (P.pole) { c.beginPath(); c.moveTo(-14, -1.35 * k); c.lineTo(-40, -HH * k); c.moveTo(14, -1.35 * k); c.lineTo(40, -HH * k); c.stroke(); }
+  else { c.beginPath(); c.moveTo(-14, -1.35 * k); c.lineTo(-48, -1.2 * k); c.moveTo(14, -1.35 * k); c.lineTo(48, -1.2 * k); c.stroke(); }
+  c.fillStyle = '#ffeaa7'; c.strokeStyle = '#e17055'; c.lineWidth = 2; c.beginPath(); c.arc(0, -1.72 * k, 14, 0, 7); c.fill(); c.stroke();
+  // G
+  c.fillStyle = '#fff'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.arc(0, -HG * k, 6, 0, 7); c.fill(); c.stroke();
+  c.restore();
+  // rope (axis) seen end-on
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(cx, base, 7, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, base, 2.5, 0, 7); c.fill();
+}
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const Ws = walkers();
+  Ws.forEach((P, i) => {
+    const st = S.w[i], top = i * 280, base = top + 250, cx = 450;
+    c.fillStyle = i ? '#fbfaff' : '#fff'; c.fillRect(0, top, W, 278);
+    c.strokeStyle = '#dfe6e9'; c.lineWidth = 1.5; c.setLineDash([5, 6]);
+    c.beginPath(); c.moveTo(cx, base); c.lineTo(cx, top + 30); c.stroke(); c.setLineDash([]);
+    walker(c, cx, base, st.phi, P, st);
+    if (P.pole && Math.abs(st.phi) < 0.6) {
+      const half = S.Lp / 2 * PXM, y = HH * PXM;
+      [-1, 1].forEach(s => {
+        const ex = cx + s * half * Math.cos(st.phi) + y * Math.sin(st.phi), ey = base + s * half * Math.sin(st.phi) - y * Math.cos(st.phi);
+        arrow(c, cx, base, ex, ey + 14, 'rgba(225,112,85,.7)', 2, [6, 4]);
+      });
+      text(c, 'r', cx + half * 0.5, base - y * 0.5 + 18, '#e17055', 16, 'center', 800);
+    }
+    text(c, P.pole ? `රිට සමඟ: I = 60 + ${nf(P.Ip, 0)} = ${nf(P.I, 0)} kg m²` : 'රිට නැතිව: I ≈ 60 kg m²', 14, top + 22, P.pole ? '#6c5ce7' : '#2c3e50', 17, 'left', 800);
+    text(c, `α = τ/I = ${nf(S.tau, 0)}/${nf(P.I, 0)} = ${nf(S.tau / P.I, 2)} rad s⁻²`, 14, top + 48, '#2c3e50', 15, 'left', 700);
+    if (P.pole) text(c, `රිට: ML²/12 + Md² = ${nf(S.mp * S.Lp * S.Lp / 12, 1)} + ${nf(S.mp * HH * HH, 1)}`, 14, top + 72, '#8d6e63', 13, 'left', 700);
+    const deg = st.phi * 180 / Math.PI;
+    text(c, `ඇලවීම ${nf(Math.abs(deg), 1)}°`, W - 14, top + 22, '#2c3e50', 17, 'right', 800);
+    let msg, col;
+    if (st.fallen) { msg = '✗ වැටුණා!'; col = '#d63031'; }
+    else if (st.ok) { msg = '✓ නැවත සමබර විය'; col = '#27ae60'; }
+    else if (S.pushed && Math.abs(deg) > 0.3) { msg = S.recT !== null ? 'සමබර වෙමින්…' : 'ඇල වෙමින්…'; col = '#d35400'; }
+    else { msg = 'සමබරයි'; col = '#636e72'; }
+    text(c, msg, W - 14, top + 50, col, 22, 'right', 800);
+    if (S.pushed && S.t <= PUSH_T) { harrow(c, cx - 150, top + 150, cx - 70, top + 150, '#0984e3', 5); text(c, '💨 τ', cx - 160, top + 150, '#0984e3', 16, 'right', 800); }
+    text(c, 'කඹය (අක්ෂය) ⊙ — ඉදිරියෙන් දසුන', cx + 14, base + 14, '#95a5a6', 12, 'left', 700);
+  });
+  text(c, `t = ${nf(S.t, 2)} s`, W - 14, H - 12, '#636e72', 14, 'right', 800);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('LS').value = S.Lp; $('mS').value = S.mp; $('tauS').value = S.tau; $('autoChk').checked = S.auto;
+  show('LVal', S.Lp); show('mVal', S.mp); show('tauVal', S.tau);
+}
+function updateStatus() {
+  const Ws = walkers();
+  show('stI0', `${nf(Ws[0].I, 0)} kg m²`); show('stI1', `${nf(Ws[1].I, 0)} kg m²`);
+  show('stA0', `${nf(S.tau / Ws[0].I, 2)} rad s⁻²`); show('stA1', `${nf(S.tau / Ws[1].I, 2)} rad s⁻²`);
+  const [a, b] = S.w;
+  show('stState', !S.pushed ? 'දෙදෙනාම සමබරයි — තල්ලු කරන්න' : a.fallen && !b.fallen ? 'රිට නැති අය වැටුණා; රිට ඇති අය තවමත් ඉන්නවා' : a.fallen && b.fallen ? 'දෙදෙනාම වැටුණා — ඉක්මනින් සමබර වන්න!' : S.recT === null ? 'ඇල වෙමින්… “↩ සමබර වන්න” ඔබන්න' : 'සමබර වෙමින්…');
+  $('status').className = 'status' + (a.fallen || b.fallen ? ' move' : S.pushed ? ' limit' : ' ok');
+}
+function wire() {
+  [['LS', 'Lp'], ['mS', 'mp'], ['tauS', 'tau']].forEach(([id, k]) => $(id).addEventListener('input', e => set(k, e.target.value)));
+  $('autoChk').addEventListener('change', e => set('auto', e.target.checked));
+  $('btnPush').addEventListener('click', push);
+  $('btnRec').addEventListener('click', recover);
+  $('btnReset').addEventListener('click', () => { initW(); });
+  $('btnDemo').addEventListener('click', () => { Object.assign(S, DEFAULTS, { auto: true }); syncUI(); push(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+
+cS = stage($('cv'), W, H);
+initW(); wire(); syncUI();
+window.sim = { step, state: S, walkers, push, recover, reset, set, fallTime, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ඩ්‍රෝන යානයේ අවර පෙති සහ කෝණික ගම්‍යතාව (Q427) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q427 · භ්‍රමණ චලිතය</span></div>
+  <h1>ඩ්‍රෝන යානයේ අවර පෙති සහ කෝණික ගම්‍යතාව</h1>
+  <p class="sub">ඩ්‍රෝනය අහසේ සිටින විට සිරස් අක්ෂය වටා බාහිර ව්‍යාවර්තයක් නැත — එබැවින් <b>මුළු L = 0</b> ලෙසම පවතී. පෙතිවල මුළු L ශුන්‍ය නොවේ නම්, එය අවලංගු කිරීමට <b>කඳ ප්‍රතිවිරුද්ධ දිශාවට කැරකේ</b>. පෙත්තක් මත ක්ලික් කර දිශාව (↻ / ↺) මාරු කරන්න.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button data-r="0">1: ↻</button><button data-r="1">2: ↻</button><button data-r="2">3: ↻</button><button data-r="3">4: ↻</button>
+      </div>
+      <div class="btns">
+        <button class="go" id="btnMotor">⏻ මෝටර නවත්වන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+      </div>
+      <div><label>හැරවීම (yaw): ↻ යුගලය <span class="v" id="yawVal">0</span>% වේගවත්</label><input type="range" id="yawS" min="-30" max="30" step="5" value="0"></div>
+      <div class="btns">
+        <button data-preset="allcw">Q427 (i): සියල්ල ↻</button>
+        <button data-preset="diag">Q427 (ii): විකර්ණ යුගල</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">L ඒකක: එක් පෙත්තක L = I<sub>පෙත්ත</sub>ω<sub>පෙත්ත</sub> = 1 ඒකකයක් ලෙස ගනිමු (↻ = +, ↺ = −). කඳේ I = 8 ඒකක.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>පෙතිවල මුළු L</small><span id="stLr">–</span></div>
+      <div><small>කඳේ L</small><span id="stLb">–</span></div>
+      <div><small>මුළු L</small><span id="stL">–</span></div>
+      <div><small>කඳේ ω</small><span id="stWb">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dh">කඳ කැරකෙන්නේ කොපමණ වේගයෙන්ද?</div>
+    <div class="l">• සිරස් අක්ෂය වටා බාහිර ව්‍යාවර්තයක් නැති නිසා (නිශ්චලතාවයේ සිට පටන් ගත්තොත්):</div>
+    <div class="l m">L<sub>පෙති</sub> + I<sub>කඳ</sub>ω<sub>කඳ</sub> = 0 <span class="tg">—— (1)</span></div>
+    <div class="l m"><span class="res">ω<sub>කඳ</sub> = − <span class="fr"><span>L<sub>පෙති</sub></span><span>I<sub>කඳ</sub></span></span></span></div>
+    <div class="note">ඍණ ලකුණෙන් කියවෙන්නේ කඳ පෙතිවල මුළු භ්‍රමණයට <b>ප්‍රතිවිරුද්ධ</b> දිශාවට කැරකෙන බවයි. විකර්ණ යුගල ප්‍රතිවිරුද්ධව කැරකෙන විට L<sub>පෙති</sub> = 0 නිසා ω<sub>කඳ</sub> = 0. විකර්ණව තබන්නේ එක් එක් පෙත්තෙන් කඳට එන ප්‍රතික්‍රියා ව්‍යාවර්ත කේන්ද්‍රය වටා සමමිතිකව සමබර වීමටයි. ඩ්‍රෝනය හැරවීමට (yaw) ↻ යුගලය ටිකක් වේගවත් කරයි — එවිට කඳ ↺ දිශාවට හැරේ.</div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q427</span>පෙති 4 ම එකම දිශාවට කැරකුණොත්? ඩ්‍රෝනය ස්ථාවරව තබා ගන්නේ කෙසේද?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පෙති 4 ම දක්ෂිණාවර්තව කැරකුණොත්</div>
+      <div class="l">පද්ධතියට බාහිර ව්‍යාවර්තයක් නැති නිසා කෝණික ගම්‍යතා සංස්ථිතියට අනුව මුළු L ශුන්‍ය විය යුතුය:</div>
+      <div class="l m">L<sub>පෙති</sub> + L<sub>කඳ</sub> = 0 <span class="tg">—— (1)</span></div>
+      <div class="l">පෙති 4 ම දක්ෂිණාවර්තව කැරකෙන විට L<sub>පෙති</sub> ≠ 0. එය සමතුලිත කිරීමට ඩ්‍රෝනයේ ප්‍රධාන කඳ <b>වාමාවර්තව</b> කැරකීමට පටන් ගනී!</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="allcw">▶ සිමියුලේෂනයේ බලන්න</button></div>
+      <div class="dh">(ii) ස්ථාවරව රඳවා ගන්නා ආකාරය</div>
+      <div class="l">විකර්ණව ඇති පෙති දෙකක් දක්ෂිණාවර්තවත් (CW), අනෙක් පෙති දෙක වාමාවර්තවත් (CCW) කැරකෙන සේ සකසයි.</div>
+      <div class="l m">(+1) + (+1) + (−1) + (−1) = 0</div>
+      <div class="l">එක් දිශාවේ කෝණික ගම්‍යතාව අනෙක් දිශාවේ කෝණික ගම්‍යතාවෙන් සම්පූර්ණයෙන්ම අවලංගු වේ (මුළු L = 0). එබැවින් කඳ කිසිදු අනවශ්‍ය භ්‍රමණයකින් තොරව සුමටව පාවේ.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="diag">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// curved arrow along a circle from angle a0 to a1 (head at a1); canvas angles (clockwise = increasing)
+function arcArrow(c, x, y, r, a0, a1, col, lw = 3.5) {
+  if (Math.abs(a1 - a0) < 0.05) return;
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(x, y, r, a0, a1, a1 < a0); c.stroke();
+  const d = a1 > a0 ? 1 : -1, ex = x + r * Math.cos(a1), ey = y + r * Math.sin(a1);
+  const tx = -Math.sin(a1) * d, ty = Math.cos(a1) * d;
+  c.fillStyle = col; c.beginPath(); c.moveTo(ex + tx * 11, ey + ty * 11);
+  c.lineTo(ex - ty * 7, ey + tx * 7); c.lineTo(ex + ty * 7, ey - tx * 7); c.closePath(); c.fill();
+}
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// horizontal energy/momentum bar
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+const IB = 8;                                 // body moment of inertia (units where one rotor's L = 1)
+const S = { dir: [1, 1, 1, 1], yaw: 0, on: true, spool: 1, thB: 0, thR: [0, 0, 0, 0] };
+// rotor order: 1 front-left, 2 front-right, 3 back-right, 4 back-left (diagonals: 1–3, 2–4)
+function rotorL() { return S.dir.map(d => d * S.spool * (1 + (d > 0 ? 1 : -1) * S.yaw / 100)); }
+function compute() {
+  const Ls = rotorL(), Lr = Ls.reduce((a, b) => a + b, 0), wB = -Lr / IB;
+  return { Ls, Lr, Lb: IB * wB, wB, total: Lr + IB * wB };
+}
+function step(dt) {
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.01); dt -= h;
+    S.spool += ((S.on ? 1 : 0) - S.spool) * Math.min(1, 2.5 * h);
+    const C = compute();
+    S.thB += C.wB * h;
+    S.thR = S.thR.map((a, i) => a + C.Ls[i] * 30 * h);        // drawn rotor spin (relative to the body)
+  }
+}
+function setDir(i, d) { S.dir[i] = d; syncUI(); }
+function reset() { Object.assign(S, { dir: [1, 1, 1, 1], yaw: 0, on: true, spool: 1, thB: 0 }); syncUI(); return S; }
+function preset(k) {
+  if (k === 'allcw') S.dir = [1, 1, 1, 1];
+  if (k === 'diag') S.dir = [1, -1, 1, -1];
+  S.yaw = 0; S.thB = 0; syncUI();
+}
+
+// ===================== drawing =====================
+const W = 900, H = 500, CX = 260, CY = 250, ARM = 105;
+const POS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+let cS;
+function rotorXY(i) { const [sx, sy] = POS[i], a = S.thB, x = sx * ARM, y = sy * ARM; return [CX + x * Math.cos(a) - y * Math.sin(a), CY + x * Math.sin(a) + y * Math.cos(a)]; }
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const C = compute();
+  // arms + body
+  c.strokeStyle = '#636e72'; c.lineWidth = 12; c.lineCap = 'round';
+  [0, 1].forEach(k => { const a = rotorXY(k), b = rotorXY(k + 2); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
+  c.save(); c.translate(CX, CY); c.rotate(S.thB);
+  c.fillStyle = '#6c5ce7'; c.beginPath(); c.roundRect(-46, -40, 92, 80, 16); c.fill();
+  c.fillStyle = '#fdcb6e'; c.beginPath(); c.moveTo(0, -36); c.lineTo(12, -16); c.lineTo(-12, -16); c.closePath(); c.fill();   // nose = front
+  text(c, 'කඳ', 0, 10, '#fff', 15, 'center', 800);
+  c.restore();
+  // rotors
+  C.Ls.forEach((L, i) => {
+    const [x, y] = rotorXY(i), d = S.dir[i], col = d > 0 ? '#e17055' : '#0984e3';
+    c.fillStyle = d > 0 ? 'rgba(225,112,85,.12)' : 'rgba(9,132,227,.12)'; c.strokeStyle = col; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, 56, 0, 7); c.fill(); c.stroke();
+    c.save(); c.translate(x, y); c.rotate(S.thR[i] + S.thB);
+    c.fillStyle = '#2d3436'; [0, Math.PI].forEach(b => { c.save(); c.rotate(b); c.beginPath(); c.ellipse(26, 0, 26, 7, 0, 0, 7); c.fill(); c.restore(); });
+    c.restore();
+    c.fillStyle = col; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill();
+    d > 0 ? arcArrow(c, x, y, 66, -2.2, -0.9, col, 3) : arcArrow(c, x, y, 66, -0.9, -2.2, col, 3);
+    const ux = (x - CX) / Math.hypot(x - CX, y - CY), uy = (y - CY) / Math.hypot(x - CX, y - CY);
+    text(c, `${i + 1}: ${d > 0 ? '↻ CW' : '↺ CCW'}  L = ${d > 0 ? '+' : '−'}${nf(Math.abs(L), 2)}`, x + ux * 60, y + uy * 78, col, 14, 'center', 800);
+  });
+  // body spin indicator
+  if (Math.abs(C.wB) > 0.005) {
+    C.wB > 0 ? arcArrow(c, CX, CY, 222, -2.0, -1.1, '#6c5ce7', 5) : arcArrow(c, CX, CY, 222, -1.1, -2.0, '#6c5ce7', 5);
+    text(c, `කඳ ${C.wB > 0 ? '↻' : '↺'} කැරකේ!`, CX, 20, '#d63031', 20, 'center', 800);
+  } else text(c, 'කඳ නිශ්චලයි ✓', CX, 20, '#27ae60', 20, 'center', 800);
+  // right panel: L budget
+  const bx = 540, bw = 330;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.roundRect(bx - 16, 14, bw + 32, 470, 10); c.fill(); c.stroke();
+  text(c, 'සිරස් අක්ෂය වටා L (↻ = +)', bx, 40, '#2c3e50', 16, 'left', 800);
+  const rows = [['පෙති (එකතුව)', C.Lr, '#e17055'], ['කඳ (Iω)', C.Lb, '#6c5ce7'], ['මුළු L', C.total, '#2d3436']];
+  rows.forEach(([n, v], k) => {
+    const y = 90 + k * 70, mid = bx + bw / 2, f = Math.max(-1, Math.min(1, v / 4.5));
+    text(c, `${n} = ${v >= 0 ? '+' : '−'}${nf(Math.abs(v), 2)}`, bx, y - 14, rows[k][2], 15, 'left', 800);
+    c.fillStyle = '#eef0f4'; c.fillRect(bx, y, bw, 20);
+    c.fillStyle = rows[k][2]; f >= 0 ? c.fillRect(mid, y, f * bw / 2, 20) : c.fillRect(mid + f * bw / 2, y, -f * bw / 2, 20);
+    c.strokeStyle = '#636e72'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(mid, y - 4); c.lineTo(mid, y + 24); c.stroke();
+  });
+  text(c, '↺ (−)                              ↻ (+)', bx + bw / 2, 300, '#95a5a6', 12, 'center', 700);
+  text(c, `කඳේ ω = −(පෙතිවල L) / (කඳේ I) = ${nf(C.wB, 3)} rad s⁻¹`, bx, 340, '#6c5ce7', 14, 'left', 800);
+  const msg = Math.abs(C.Lr) < 1e-6 ? ['පෙතිවල L එකිනෙක අවලංගු වේ', '⇒ කඳ කැරකීමට අවශ්‍ය නැත ✓'] : ['පෙතිවල L ශුන්‍ය නොවේ', '⇒ මුළු L = 0 තබා ගැනීමට කඳ', '    ප්‍රතිවිරුද්ධ දිශාවට කැරකේ'];
+  msg.forEach((m, k) => text(c, m, bx, 380 + k * 24, Math.abs(C.Lr) < 1e-6 ? '#27ae60' : '#d63031', 15, 'left', 800));
+  text(c, 'ඉහළ සිට (කහ ත්‍රිකෝණය = ඉදිරිපස)', CX, 488, '#95a5a6', 12, 'center', 700);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  document.querySelectorAll('[data-r]').forEach(b => { const i = +b.dataset.r, d = S.dir[i]; b.textContent = `${i + 1}: ${d > 0 ? '↻' : '↺'}`; b.classList.toggle('on', d > 0); });
+  $('yawS').value = S.yaw; show('yawVal', S.yaw);
+  $('btnMotor').textContent = S.on ? '⏻ මෝටර නවත්වන්න' : '⏻ මෝටර පණගන්වන්න';
+}
+function updateStatus() {
+  const C = compute();
+  show('stState', Math.abs(C.Lr) < 1e-6 ? 'ස්ථාවරයි — කඳ කැරකෙන්නේ නැත' : `කඳ ${C.wB > 0 ? 'දක්ෂිණාවර්තව' : 'වාමාවර්තව'} කැරකේ`);
+  show('stLr', nf(C.Lr, 2)); show('stLb', nf(C.Lb, 2)); show('stL', nf(C.total, 2)); show('stWb', `${nf(C.wB, 3)} rad s⁻¹`);
+  $('status').className = 'status ' + (Math.abs(C.Lr) < 1e-6 ? 'ok' : 'move');
+}
+function wire() {
+  document.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => setDir(+b.dataset.r, -S.dir[+b.dataset.r])));
+  $('yawS').addEventListener('input', e => { S.yaw = +e.target.value; syncUI(); });
+  $('btnMotor').addEventListener('click', () => { S.on = !S.on; syncUI(); });
+  $('btnReset').addEventListener('click', reset);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    preset(b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  const cv = $('cv');
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    for (let i = 0; i < 4; i++) { const [px, py] = rotorXY(i); if (Math.hypot(x - px, y - py) < 58) { setDir(i, -S.dir[i]); break; } }
+  });
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, compute, setDir, preset, reset, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
