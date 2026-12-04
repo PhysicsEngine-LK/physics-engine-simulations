@@ -95,7 +95,6 @@
       <div><label>A₁ = <span class="v" id="A1Val">5</span> cm²</label><input type="range" id="A1S" min="1" max="50" step="1" value="5"></div>
       <div><label>A₂ = <span class="v" id="A2Val">500</span> cm²</label><input type="range" id="A2S" min="100" max="1000" step="50" value="500"></div>
       <div><label>රථයේ ස්කන්ධය M = <span class="v" id="MVal">1200</span> kg</label><input type="range" id="MS" min="0" max="2000" step="50" value="1200"></div>
-      <div><label>ලීවර අනුපාතය = <span class="v" id="LVal">5</span> : 1</label><input type="range" id="LS" min="1" max="10" step="1" value="5"></div>
       <div class="btns"><button data-preset="Q467">Q467</button></div>
       <div class="btns"><span class="note" style="margin:0">එක් තෙරපුමකට කුඩා පිස්ටනය 10 cm පහළ බසී. ඉහළ එන විට කපාටයක් (valve) වැසෙන නිසා රථය පහළ නොබසී — තෙරපුම් රාශියකින් රථය එසවේ. පිස්ටනවල ස්කන්ධ නොසලකමු.</span></div>
     </div>
@@ -141,7 +140,7 @@
 
   <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
   <details>
-    <summary><span class="qtag">Q467</span>A₁ = 5 cm², A₂ = 500 cm², 1200 kg රථය — බලය, ලීවරය සහ කාර්යය</summary>
+    <summary><span class="qtag">Q467</span>A₁ = 5 cm², A₂ = 500 cm², 1200 kg රථය — බලය, එසවෙන උස සහ කාර්යය</summary>
     <div class="dbox" style="margin:4px 12px 12px">
       <div class="dh">(i) කුඩා පිස්ටනය මත බලය</div>
       <div class="l">• පැස්කල් මූලධර්මය අනුව පීඩනය සමානයි:</div>
@@ -149,11 +148,7 @@
       <div class="l m">F₂ = Mg = 1200 × 10 = 12 000 N</div>
       <div class="l m">F₁ = <span class="fr"><span>12 000 × 5</span><span>500</span></span></div>
       <div class="l m"><span class="res">F₁ = 120 N</span></div>
-      <div class="dh">(ii) හසුරුව මත බලය</div>
-      <div class="l">• ලීවර අනුපාතය 5 : 1 නිසා හසුරුවේ බලය 5 ගුණයකින් වැඩි වේ:</div>
-      <div class="l m">F = <span class="fr"><span>120</span><span>5</span></span></div>
-      <div class="l m"><span class="res">F = 24 N</span></div>
-      <div class="dh">(iii) රථය ඉහළ යන උස සහ කාර්යය</div>
+      <div class="dh">(ii) රථය ඉහළ යන උස සහ කාර්යය</div>
       <div class="l">• ද්‍රවයේ පරිමාව නියතයි:</div>
       <div class="l m">A₁x₁ = A₂x₂ <span class="tg">—— (2)</span></div>
       <div class="l m">x₂ = <span class="fr"><span>5 × 10</span><span>500</span></span></div>
@@ -304,7 +299,7 @@ const YMIN = 0.05, YMAX = 1.3;                   // heavy: piston height limits 
 const S = {
   mode: 'jack',
   // ① jack
-  A1: 5, A2: 500, M: 1200, lev: 5, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0,
+  A1: 5, A2: 500, M: 1200, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0,
   // ② brake
   F: 300, B1: 2, B2: 8, bubble: false, press: 0, pressT: 0,
   // ③ heavy
@@ -317,7 +312,7 @@ function jack() {
   const F2 = S.M * g, P = F2 / (S.A2 * 1e-4), F1 = P * S.A1 * 1e-4;
   const r = S.A1 / S.A2, x2 = S.x1 * r;
   const lift = Math.min(LIFTMAX, S.base + (S.dir >= 0 ? S.x1 * r : 0));
-  return { F2, P, F1, Fh: F1 / S.lev, r, x2, x2stroke: STROKE * r, lift, W1: F1 * S.x1 / 100, W2: F2 * x2 / 100 };
+  return { F2, P, F1, r, x2, x2stroke: STROKE * r, lift, W1: F1 * S.x1 / 100, W2: F2 * x2 / 100 };
 }
 // ② brake: master moves s; pads bite after Vc; a bubble soaks up volume (Boyle: (P0)(VB0) = (P0 + P)Vb)
 function brake() {
@@ -382,7 +377,7 @@ function pump(n = 1) {
 }
 function startHeavy(y1, y2) { S.y1 = S.y10 = y1; S.y2 = S.y20 = y2; S.V = S.hA1 * y1 + S.hA2 * y2; }
 const PRESETS = {
-  Q467: () => Object.assign(S, { mode: 'jack', A1: 5, A2: 500, M: 1200, lev: 5, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0 }),
+  Q467: () => Object.assign(S, { mode: 'jack', A1: 5, A2: 500, M: 1200, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0 }),
   Q468: () => Object.assign(S, { mode: 'brake', F: 300, B1: 2, B2: 8, bubble: false, press: 0, pressT: 1 }),
   Q469: () => { Object.assign(S, { mode: 'heavy', hA1: 0.01, hA2: 0.1, m1: 0, dm: 0, Fp: 240, m2: 0, W: 2000 }); startHeavy(0.35, 0.85); },
   Q470: () => { Object.assign(S, { mode: 'heavy', hA1: 0.01, hA2: 0.05, m1: 4, dm: 0, Fp: 0, m2: 30, W: 0 }); startHeavy(0.65, 0.4); },
@@ -429,7 +424,6 @@ function drawJack(c) {
   // pistons
   c.fillStyle = STEEL; c.strokeStyle = '#636e72'; c.lineWidth = 2;
   c.fillRect(c1 - w1 / 2 + 2, p1 - 16, w1 - 4, 16); c.strokeRect(c1 - w1 / 2 + 2, p1 - 16, w1 - 4, 16);
-  c.fillRect(c1 - 4, p1 - 70, 8, 54);
   c.fillRect(c2 - w2 / 2 + 2, p2 - 18, w2 - 4, 18); c.strokeRect(c2 - w2 / 2 + 2, p2 - 18, w2 - 4, 18);
   // car on the large piston
   drawCar(c, c2, p2 - 18, Math.min(w2 + 30, 230));
@@ -440,6 +434,7 @@ function drawJack(c) {
   text(c, `P = ${big(J.P)} Pa`, (c1 + c2) / 2 + 10, bot + 70, PB, 16, 'center', 800);
   text(c, 'සියලු නිල් ඊතල සමානයි — පීඩනය සෑම තැනටම සම්ප්‍රේෂණය වේ', (c1 + c2) / 2 + 10, bot + 92, '#636e72', 13, 'center', 700);
   // forces
+  c.fillStyle = STEEL; c.fillRect(c1 - 4, p1 - 70, 8, 54);
   harrow(c, c1, p1 - 140, c1, p1 - 74, '#d63031', 5);
   text(c, `F₁ = ${big(J.F1, 1)} N`, c1 + 14, p1 - 120, '#d63031', 15, 'left', 800);
   text(c, `Mg = ${big(J.F2)} N`, c2, p2 - 108, '#2d3436', 15, 'center', 800);
@@ -453,8 +448,6 @@ function drawJack(c) {
   c.strokeStyle = '#2d3436'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xr, 380); c.lineTo(xr, 380 - LIFTMAX * JS); c.stroke();
   for (let k = 0; k <= LIFTMAX; k += 5) { c.beginPath(); c.moveTo(xr, 380 - k * JS); c.lineTo(xr + 8, 380 - k * JS); c.stroke(); text(c, k + ' cm', xr + 12, 380 - k * JS, '#636e72', 11, 'left', 700); }
   c.fillStyle = '#00b894'; c.beginPath(); c.moveTo(xr - 2, p2); c.lineTo(xr - 12, p2 - 6); c.lineTo(xr - 12, p2 + 6); c.closePath(); c.fill();
-  // lever inset (top-left)
-  drawLever(c, J);
   text(c, `තෙරපුම් ${S.pumps}  ·  රථය එසවූ උස ${nf(J.lift, 2)} cm`, 880, 24, '#00b894', 15, 'right', 800);
   text(c, `එක් තෙරපුමකට x₂ = ${nf(J.x2stroke, 3)} cm`, 880, 46, '#636e72', 13, 'right', 700);
 }
@@ -465,35 +458,18 @@ function drawCar(c, cx, y, w) {
   c.beginPath(); c.moveTo(cx - w * 0.3, y - h * 0.62); c.lineTo(cx - w * 0.18, y - h); c.lineTo(cx + w * 0.2, y - h); c.lineTo(cx + w * 0.32, y - h * 0.62); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#2d3436'; [-0.3, 0.3].forEach(k => { c.beginPath(); c.arc(cx + k * w, y - 10, 10, 0, 7); c.fill(); });
 }
-function drawLever(c, J) {
-  const x0 = 18, y0 = 16, bw = 300, bh = 104;
-  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.roundRect(x0, y0, bw, bh, 10); c.fill(); c.stroke();
-  text(c, `හසුරුව (ලීවර අනුපාතය ${S.lev} : 1)`, x0 + 10, y0 + 14, '#6c5ce7', 13, 'left', 800);
-  const py = y0 + 62, piv = x0 + 26, u = Math.min(24, 230 / (S.lev + 1)), tilt = 0.12 * (S.x1 / STROKE) - 0.06;
-  const at = k => [piv + k * u * Math.cos(tilt), py + k * u * Math.sin(tilt)];
-  c.fillStyle = '#636e72'; c.beginPath(); c.moveTo(piv, py); c.lineTo(piv - 9, py + 16); c.lineTo(piv + 9, py + 16); c.closePath(); c.fill();
-  const [ex, ey] = at(S.lev), [rx, ry] = at(1);
-  c.strokeStyle = '#2d3436'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(piv, py); c.lineTo(ex, ey); c.stroke();
-  harrow(c, ex, ey - 34, ex, ey - 4, '#e17055', 3);
-  text(c, `F = ${nf(J.Fh, 1)} N`, ex + 8, ey - 26, '#e17055', 13, 'left', 800);
-  c.strokeStyle = '#b2bec3'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx, ry + 26); c.stroke();
-  text(c, `F₁ = ${nf(J.F1, 1)} N`, rx - 4, ry + 34, '#d63031', 12, 'left', 800);
-}
 
 // ---------- ② brake ----------
 function drawBrake(c) {
   const B = brake();
   const my = 300, h1 = 14 * Math.sqrt(S.B1), h2 = 12 * Math.sqrt(S.B2);
   const mx0 = 170, mx1 = 340, ps = mx0 + 10 + B.s * 20;      // master piston face (20 px per cm)
-  // pedal
-  const ang = 0.35 * B.s / SMAX;
-  c.save(); c.translate(80, 170); c.rotate(-ang);
-  c.strokeStyle = '#2d3436'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 250); c.stroke();
-  c.fillStyle = '#636e72'; c.fillRect(-26, 246, 52, 14);
-  c.restore();
-  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(80, 170, 7, 0, 7); c.fill();
-  const rodX = 80 + 130 * Math.sin(ang);
+  // foot pushes the rod straight in (no lever)
+  const rodX = ps - 150;
   c.strokeStyle = STEEL; c.lineWidth = 6; c.beginPath(); c.moveTo(rodX, my); c.lineTo(ps - 12, my); c.stroke();
+  c.fillStyle = '#636e72'; c.beginPath(); c.roundRect(rodX - 12, my - 34, 14, 68, 4); c.fill();
+  text(c, '🦶', rodX - 34, my, '#2d3436', 30, 'center', 700);
+  text(c, 'පැඩලය', rodX - 6, my + 50, '#636e72', 12, 'center', 700);
   if (B.Fapp > 0) { harrow(c, rodX + 14, my - 26, rodX + 74, my - 26, '#d63031', 4); text(c, `F = ${nf(B.Fapp, 0)} N`, rodX + 14, my - 48, '#d63031', 14, 'left', 800); }
   if (B.floor) text(c, '⚠ පැඩලය පතුලට!', 30, 470, '#d63031', 16, 'left', 800);
   // fluid path: master → pipe → two wheel cylinders
@@ -595,8 +571,8 @@ function drawHeavy(c) {
 }
 
 // ===================== UI =====================
-const SL = { x1S: 'x1', A1S: 'A1', A2S: 'A2', MS: 'M', LS: 'lev', FbS: 'F', Ab1S: 'B1', Ab2S: 'B2', hA1S: 'hA1', hA2S: 'hA2', m1S: 'm1', dmS: 'dm', FS: 'Fp', m2S: 'm2', WS: 'W' };
-const LBL = { A1S: 'A1Val', A2S: 'A2Val', MS: 'MVal', LS: 'LVal', FbS: 'FbVal', Ab1S: 'Ab1Val', Ab2S: 'Ab2Val', hA1S: 'hA1Val', hA2S: 'hA2Val', m1S: 'm1Val', dmS: 'dmVal', FS: 'FVal', m2S: 'm2Val', WS: 'WVal' };
+const SL = { x1S: 'x1', A1S: 'A1', A2S: 'A2', MS: 'M', FbS: 'F', Ab1S: 'B1', Ab2S: 'B2', hA1S: 'hA1', hA2S: 'hA2', m1S: 'm1', dmS: 'dm', FS: 'Fp', m2S: 'm2', WS: 'W' };
+const LBL = { A1S: 'A1Val', A2S: 'A2Val', MS: 'MVal', FbS: 'FbVal', Ab1S: 'Ab1Val', Ab2S: 'Ab2Val', hA1S: 'hA1Val', hA2S: 'hA2Val', m1S: 'm1Val', dmS: 'dmVal', FS: 'FVal', m2S: 'm2Val', WS: 'WVal' };
 function syncUI() {
   Object.entries(SL).forEach(([id, k]) => { $(id).value = S[k]; if (LBL[id]) show(LBL[id], nf(S[k], 3)); });
   $('bubC').checked = S.bubble;
@@ -612,7 +588,7 @@ function updateStatus() {
     const J = jack();
     show('x1Val', nf(S.x1, 1)); if (document.activeElement !== $('x1S')) $('x1S').value = S.x1;
     show('stState', J.lift >= LIFTMAX ? 'රථය උපරිම උසට' : S.dir > 0 ? 'තෙරපමින් — රථය ඉහළ යයි' : S.dir < 0 ? 'පිස්ටනය ආපසු — කපාටය රථය රඳවයි' : 'සමතුලිතයි');
-    slots([['P = Mg / A₂', `${big(J.P)} Pa`], ['F₁ = PA₁', `${big(J.F1, 1)} N`], ['හසුරුවේ බලය', `${nf(J.Fh, 2)} N`],
+    slots([['P = Mg / A₂', `${big(J.P)} Pa`], ['F₁ = PA₁', `${big(J.F1, 1)} N`], ['F₂ = Mg', `${big(J.F2)} N`],
       ['x₂ = A₁x₁ / A₂', `${nf(J.x2, 3)} cm`], ['F₁x₁  |  F₂x₂', `${nf(J.W1, 2)} J  |  ${nf(J.W2, 2)} J`]]);
     st.classList.add(S.dir ? 'move' : 'ok');
     $('btnPump').disabled = J.lift >= LIFTMAX;
