@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ද්‍රව ජැක්කුව සහ පැස්කල් මූලධර්මය (Q467–470) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q467–470 · ද්‍රවස්ථිතිය</span></div>
+  <h1>ද්‍රව ජැක්කුව, තිරිංග පද්ධතිය සහ පැස්කල් මූලධර්මය</h1>
+  <p class="sub">සංවෘත ද්‍රවයක එක් ලක්ෂ්‍යයකට යොදන පීඩනය <b>ද්‍රවය පුරා සමානව සම්ප්‍රේෂණය වේ</b> (නිල් ඊතල සියල්ල සමාන දිගයි). එබැවින් <b>F₁/A₁ = F₂/A₂</b>. ද්‍රවයේ පරිමාව නියත නිසා <b>A₁x₁ = A₂x₂</b> — කුඩා බලයකට විශාල දුරක් යා යුතුයි, කාර්යය සමානයි. පිස්ටනවලට බරක් ඇති විට ඒවා <b>එකම මට්ටමේ නොරැඳේ</b>.</p>
+  <div class="modes">
+    <button class="mode on" data-mode="jack">① ද්‍රව ජැක්කුව (Q467)</button>
+    <button class="mode" data-mode="brake">② තිරිංග පද්ධතිය (Q468)</button>
+    <button class="mode" data-mode="heavy">③ බර ඇති පිස්ටන (Q469, Q470)</button>
+  </div>
+  <div class="layout">
+   <aside class="side">
+    <!-- ① jack -->
+    <div class="controls" id="ctlJack">
+      <div><label>කුඩා පිස්ටනය පහළට x₁ = <span class="v" id="x1Val">0.0</span> cm</label><input type="range" id="x1S" min="0" max="10" step="0.1" value="0"></div>
+      <div class="btns">
+        <button class="go" id="btnPump">⬇ එක් තෙරපුමක්</button>
+        <button id="btnPump10">⬇ ×10</button>
+        <button id="btnJReset">↺ නැවත</button>
+      </div>
+      <div><label>A₁ = <span class="v" id="A1Val">5</span> cm²</label><input type="range" id="A1S" min="1" max="50" step="1" value="5"></div>
+      <div><label>A₂ = <span class="v" id="A2Val">500</span> cm²</label><input type="range" id="A2S" min="100" max="1000" step="50" value="500"></div>
+      <div><label>රථයේ ස්කන්ධය M = <span class="v" id="MVal">1200</span> kg</label><input type="range" id="MS" min="0" max="2000" step="50" value="1200"></div>
+      <div><label>ලීවර අනුපාතය = <span class="v" id="LVal">5</span> : 1</label><input type="range" id="LS" min="1" max="10" step="1" value="5"></div>
+      <div class="btns"><button data-preset="Q467">Q467</button></div>
+      <div class="btns"><span class="note" style="margin:0">එක් තෙරපුමකට කුඩා පිස්ටනය 10 cm පහළ බසී. ඉහළ එන විට කපාටයක් (valve) වැසෙන නිසා රථය පහළ නොබසී — තෙරපුම් රාශියකින් රථය එසවේ. පිස්ටනවල ස්කන්ධ නොසලකමු.</span></div>
+    </div>
+    <!-- ② brake -->
+    <div class="controls hide" id="ctlBrake">
+      <div class="btns"><button class="go" id="btnPress">🦶 පාගන්න</button><label class="chk warn"><input type="checkbox" id="bubC"> වායු බුබුළක් ඇත</label></div>
+      <div><label>ප්‍රධාන පිස්ටනය මත බලය F = <span class="v" id="FbVal">300</span> N</label><input type="range" id="FbS" min="0" max="500" step="10" value="300"></div>
+      <div><label>ප්‍රධාන සිලින්ඩරය A₁ = <span class="v" id="Ab1Val">2</span> cm²</label><input type="range" id="Ab1S" min="1" max="5" step="0.5" value="2"></div>
+      <div><label>රෝද සිලින්ඩරය A₂ = <span class="v" id="Ab2Val">8</span> cm²</label><input type="range" id="Ab2S" min="2" max="20" step="1" value="8"></div>
+      <div class="btns"><button data-preset="Q468">Q468</button></div>
+      <div class="btns"><span class="note" style="margin:0">රෝද 4 ම එකම නළයට සම්බන්ධයි (රූපයේ 2ක් පෙන්වයි). ප්‍රධාන පිස්ටනයට යා හැකි උපරිම දුර 4 cm. බුබුළේ ආරම්භක පරිමාව 8 cm³ (වායුගෝලීය පීඩනයේ දී).</span></div>
+    </div>
+    <!-- ③ heavy pistons -->
+    <div class="controls hide" id="ctlHeavy">
+      <div><label>A₁ = <span class="v" id="hA1Val">0.01</span> m²</label><input type="range" id="hA1S" min="0.005" max="0.02" step="0.001" value="0.01"></div>
+      <div><label>A₂ = <span class="v" id="hA2Val">0.05</span> m²</label><input type="range" id="hA2S" min="0.02" max="0.1" step="0.005" value="0.05"></div>
+      <div><label>කුඩා පිස්ටනයේ ස්කන්ධය m₁ = <span class="v" id="m1Val">4</span> kg</label><input type="range" id="m1S" min="0" max="10" step="0.5" value="4"></div>
+      <div><label>අමතර ස්කන්ධය m = <span class="v" id="dmVal">0</span> kg</label><input type="range" id="dmS" min="0" max="5" step="0.1" value="0"></div>
+      <div><label>කුඩා පිස්ටනය මත තල්ලුව F = <span class="v" id="FVal">0</span> N</label><input type="range" id="FS" min="0" max="400" step="10" value="0"></div>
+      <div><label>විශාල පිස්ටනයේ ස්කන්ධය m₂ = <span class="v" id="m2Val">30</span> kg</label><input type="range" id="m2S" min="0" max="60" step="1" value="30"></div>
+      <div><label>විශාල පිස්ටනය මත භාරය W = <span class="v" id="WVal">0</span> N</label><input type="range" id="WS" min="0" max="3000" step="100" value="0"></div>
+      <div class="btns">
+        <button data-preset="Q469">Q469</button>
+        <button id="btnF200">Q469: F = 200 N</button>
+        <button data-preset="Q470">Q470</button>
+        <button id="btnAdd2">Q470: + 2 kg</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">තෙල්වල ඝනත්වය ρ = 800 kg m⁻³, g = 10 m s⁻². වායුගෝලීය පීඩනය නොසලකමු (පීඩන යනු පිස්ටන නිසා ඇති පීඩන).</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small id="sl1">–</small><span id="sv1">–</span></div>
+      <div><small id="sl2">–</small><span id="sv2">–</span></div>
+      <div><small id="sl3">–</small><span id="sv3">–</span></div>
+      <div><small id="sl4">–</small><span id="sv4">–</span></div>
+      <div><small id="sl5">–</small><span id="sv5">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene" style="touch-action:none"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q467</span>A₁ = 5 cm², A₂ = 500 cm², 1200 kg රථය — බලය, ලීවරය සහ කාර්යය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) කුඩා පිස්ටනය මත බලය</div>
+      <div class="l">• පැස්කල් මූලධර්මය අනුව පීඩනය සමානයි:</div>
+      <div class="l m"><span class="fr"><span>F₁</span><span>A₁</span></span> = <span class="fr"><span>F₂</span><span>A₂</span></span> <span class="tg">—— (1)</span></div>
+      <div class="l m">F₂ = Mg = 1200 × 10 = 12 000 N</div>
+      <div class="l m">F₁ = <span class="fr"><span>12 000 × 5</span><span>500</span></span></div>
+      <div class="l m"><span class="res">F₁ = 120 N</span></div>
+      <div class="dh">(ii) හසුරුව මත බලය</div>
+      <div class="l">• ලීවර අනුපාතය 5 : 1 නිසා හසුරුවේ බලය 5 ගුණයකින් වැඩි වේ:</div>
+      <div class="l m">F = <span class="fr"><span>120</span><span>5</span></span></div>
+      <div class="l m"><span class="res">F = 24 N</span></div>
+      <div class="dh">(iii) රථය ඉහළ යන උස සහ කාර්යය</div>
+      <div class="l">• ද්‍රවයේ පරිමාව නියතයි:</div>
+      <div class="l m">A₁x₁ = A₂x₂ <span class="tg">—— (2)</span></div>
+      <div class="l m">x₂ = <span class="fr"><span>5 × 10</span><span>500</span></span></div>
+      <div class="l m"><span class="res">x₂ = 0.1 cm</span></div>
+      <div class="l">• පිස්ටන දෙක මත කාර්යය:</div>
+      <div class="l m">F₁x₁ = 120 × 0.10 = 12 J</div>
+      <div class="l m">F₂x₂ = 12 000 × 0.001 = 12 J</div>
+      <div class="l m"><span class="res">F₁x₁ = F₂x₂ = 12 J</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q467">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q468</span>තිරිංග: A₁ = 2 cm², 300 N, රෝද සිලින්ඩර 8 cm² — පීඩනය සහ බලය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) තිරිංග ද්‍රවයේ පීඩනය</div>
+      <div class="l m">P = <span class="fr"><span>F</span><span>A₁</span></span> <span class="tg">—— (1)</span></div>
+      <div class="l m">P = <span class="fr"><span>300</span><span>2 × 10⁻⁴</span></span></div>
+      <div class="l m"><span class="res">P = 1.5 × 10⁶ Pa</span></div>
+      <div class="dh">(ii) එක් රෝද පිස්ටනයක් මත බලය</div>
+      <div class="l">• එම පීඩනයම සෑම රෝද සිලින්ඩරයකටම සම්ප්‍රේෂණය වේ:</div>
+      <div class="l m">F = PA <span class="tg">—— (2)</span></div>
+      <div class="l m">F = 1.5 × 10⁶ × 8 × 10⁻⁴</div>
+      <div class="l m"><span class="res">F = 1200 N</span></div>
+      <div class="dh">(iii) වායු බුබුළු භයානක වන්නේ ඇයි?</div>
+      <div class="l">• වාතය සම්පීඩ්‍ය නිසා පැඩලය තද කළ විට පීඩනය සම්ප්‍රේෂණය නොවී වාතය සම්පීඩනය වේ.</div>
+      <div class="l">• පැස්කල් මූලධර්මය අසම්පීඩ්‍ය තරල සඳහා පමණක් වලංගු වේ.</div>
+      <div class="l">• සිමියුලේෂනයේ “වායු බුබුළක් ඇත” තෝරා පාගන්න: පැඩලය පතුලට ගියත් පීඩනය 1.5 × 10⁶ Pa දක්වා නොනගී.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q468">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q469</span>විශාල පිස්ටනය 0.5 m ඉහළින්, භාරය 2000 N, තෙල් 800 kg m⁻³</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) විශාල පිස්ටනයට යටින් පීඩනය</div>
+      <div class="l m">P₂ = <span class="fr"><span>2000</span><span>0.1</span></span></div>
+      <div class="l m"><span class="res">P₂ = 20 000 Pa</span></div>
+      <div class="dh">(ii) කුඩා පිස්ටනයට යටින් පීඩනය</div>
+      <div class="l">• කුඩා පිස්ටනය 0.5 m පහළින් ඇති නිසා:</div>
+      <div class="l m">P₁ = P₂ + hρg <span class="tg">—— (1)</span></div>
+      <div class="l m">P₁ = 20 000 + 0.5 × 800 × 10</div>
+      <div class="l m"><span class="res">P₁ = 24 000 Pa</span></div>
+      <div class="dh">(iii) කුඩා පිස්ටනය මත බලය</div>
+      <div class="l m">F₁ = P₁A₁ <span class="tg">—— (2)</span></div>
+      <div class="l m">F₁ = 24 000 × 0.01</div>
+      <div class="l m"><span class="res">F₁ = 240 N</span></div>
+      <div class="l">• පිස්ටන එකම මට්ටමේ නම්:</div>
+      <div class="l m">F₁ = 20 000 × 0.01</div>
+      <div class="l m"><span class="res">F₁ = 200 N</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q469">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q470</span>බර පිස්ටන (4 kg, 30 kg): උස වෙනස h සහ එකම මට්ටමට ගැනීම</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පිස්ටනවලට යටින් පීඩන</div>
+      <div class="l m">P₁ = <span class="fr"><span>m₁g</span><span>A₁</span></span> = <span class="fr"><span>4 × 10</span><span>0.01</span></span></div>
+      <div class="l m"><span class="res">P₁ = 4000 Pa</span></div>
+      <div class="l m">P₂ = <span class="fr"><span>m₂g</span><span>A₂</span></span> = <span class="fr"><span>30 × 10</span><span>0.05</span></span></div>
+      <div class="l m"><span class="res">P₂ = 6000 Pa</span></div>
+      <div class="dh">(ii) උස වෙනස h</div>
+      <div class="l">• P₂ &gt; P₁ වේ. ද්‍රවයක පහළ මට්ටමක පීඩනය වැඩි නිසා විශාල පිස්ටනය පහළින් පිහිටයි.</div>
+      <div class="l">• විශාල පිස්ටනයේ මට්ටමේ දී:</div>
+      <div class="l m">P₂ = P₁ + hρg <span class="tg">—— (1)</span></div>
+      <div class="l m">6000 = 4000 + h × 800 × 10</div>
+      <div class="l m"><span class="res">h = 0.25 m</span></div>
+      <div class="dh">(iii) එකම මට්ටමට ගැනීමට අමතර ස්කන්ධය</div>
+      <div class="l">• එකම මට්ටමේ දී පීඩන සමාන විය යුතුයි:</div>
+      <div class="l m"><span class="fr"><span>(4 + m) × 10</span><span>0.01</span></span> = 6000 <span class="tg">—— (2)</span></div>
+      <div class="l m"><span class="res">m = 2 kg</span></div>
+      <div class="dh">(iv) පිස්ටන චලනය වන දුර</div>
+      <div class="l">• කුඩා පිස්ටනය x₁ පහළට ද, විශාල පිස්ටනය x₂ ඉහළට ද යයි නම්, ද්‍රවයේ පරිමාව නියත නිසා:</div>
+      <div class="l m">A₁x₁ = A₂x₂ ⇒ x₂ = <span class="fr"><span>x₁</span><span>5</span></span> <span class="tg">—— (3)</span></div>
+      <div class="l">• උස වෙනස 0.25 m ඉවත් විය යුතු නිසා:</div>
+      <div class="l m">x₁ + x₂ = 0.25 <span class="tg">—— (4)</span></div>
+      <div class="l">• (3), (4) න්:</div>
+      <div class="l m"><span class="res">x₁ = 0.208 m ≈ 20.8 cm</span></div>
+      <div class="l m"><span class="res">x₂ = 0.042 m ≈ 4.2 cm</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q470">▶ සිමියුලේෂනයේ බලන්න</button><button data-preset="Q470add">▶ + 2 kg තබන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+const g = 10, RHO = 800;                         // oil density (kg m⁻³)
+const STROKE = 10, LIFTMAX = 20;                 // jack: cm per stroke, max car lift (cm)
+const SMAX = 4, CLR = 0.05, NW = 4, VB0 = 8, PATM = 1e5;   // brake: master travel (cm), pad gap (cm), wheels, bubble (cm³)
+const YMIN = 0.05, YMAX = 1.3;                   // heavy: piston height limits (m)
+const S = {
+  mode: 'jack',
+  // ① jack
+  A1: 5, A2: 500, M: 1200, lev: 5, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0,
+  // ② brake
+  F: 300, B1: 2, B2: 8, bubble: false, press: 0, pressT: 0,
+  // ③ heavy
+  hA1: 0.01, hA2: 0.05, m1: 4, dm: 0, Fp: 0, m2: 30, W: 0, y1: 0.65, y2: 0.4, V: 0, y10: 0.65, y20: 0.4,
+};
+S.V = S.hA1 * S.y1 + S.hA2 * S.y2;
+
+// ① jack: F₂ = Mg, P = F₂/A₂, F₁ = PA₁, x₂ = x₁A₁/A₂
+function jack() {
+  const F2 = S.M * g, P = F2 / (S.A2 * 1e-4), F1 = P * S.A1 * 1e-4;
+  const r = S.A1 / S.A2, x2 = S.x1 * r;
+  const lift = Math.min(LIFTMAX, S.base + (S.dir >= 0 ? S.x1 * r : 0));
+  return { F2, P, F1, Fh: F1 / S.lev, r, x2, x2stroke: STROKE * r, lift, W1: F1 * S.x1 / 100, W2: F2 * x2 / 100 };
+}
+// ② brake: master moves s; pads bite after Vc; a bubble soaks up volume (Boyle: (P0)(VB0) = (P0 + P)Vb)
+function brake() {
+  const Fapp = S.F * S.press, A1 = S.B1, A2 = S.B2, Vc = NW * A2 * CLR;
+  const Pt = Fapp / (A1 * 1e-4);                          // the pressure the pedal force asks for
+  const bub = P => S.bubble ? VB0 - VB0 * PATM / (PATM + P) : 0;
+  const need = P => (P > 0 ? Vc + bub(P) : 0);
+  let P = Pt, s, floor = false;
+  if (Pt <= 0) { s = need(0) / A1; P = 0; }
+  else {
+    s = need(Pt) / A1;
+    if (s > SMAX) {                                       // pedal on the floor
+      floor = true; s = SMAX;
+      const left = A1 * SMAX - Vc;                        // volume left for the bubble
+      if (S.bubble && left > 0 && left < VB0) P = PATM * VB0 / (VB0 - left) - PATM; else P = Pt;
+      P = Math.min(P, Pt);
+    }
+  }
+  const Vb = S.bubble ? VB0 * PATM / (PATM + P) : 0;
+  return { Fapp, Pt, P, s, floor, Fw: P * A2 * 1e-4, Fw_t: Pt * A2 * 1e-4, gap: P > 0 ? 0 : 1, Vb };
+}
+// ③ heavy: P₁ = (m₁+m)g/A₁ + F/A₁, P₂ = (m₂g + W)/A₂; level: P₁ + ρg(y₁ − y₂) = P₂
+function heavyEq() {
+  const P1 = ((S.m1 + S.dm) * g + S.Fp) / S.hA1, P2 = (S.m2 * g + S.W) / S.hA2;
+  const D = (P2 - P1) / (RHO * g);                      // y₁ − y₂ in equilibrium
+  let y1 = (D * S.hA2 + S.V) / (S.hA1 + S.hA2), stop = '';
+  if (y1 < YMIN) { y1 = YMIN; stop = 'small-low'; }
+  if (y1 > YMAX) { y1 = YMAX; stop = 'small-high'; }
+  let y2 = (S.V - S.hA1 * y1) / S.hA2;
+  if (y2 < YMIN) { y2 = YMIN; y1 = (S.V - S.hA2 * y2) / S.hA1; stop = 'large-low'; }
+  if (y2 > YMAX) { y2 = YMAX; y1 = (S.V - S.hA2 * y2) / S.hA1; stop = 'large-high'; }
+  return { P1, P2, D, y1, y2, stop };
+}
+function heavy() {
+  const E = heavyEq();
+  return Object.assign(E, { h: S.y1 - S.y2, x1: S.y10 - S.y1, x2: S.y2 - S.y20, settled: Math.abs(S.y1 - E.y1) < 5e-4 });
+}
+function compute() { return S.mode === 'jack' ? jack() : S.mode === 'brake' ? brake() : heavy(); }
+
+function step(dt) {
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.01); dt -= h;
+    // ① pumping: down 10 cm in 0.7 s, back up in 0.4 s (valve holds the car)
+    if (S.dir > 0) {
+      S.x1 += STROKE / 0.7 * h;
+      if (S.x1 >= STROKE) { S.x1 = STROKE; S.base = Math.min(LIFTMAX, S.base + STROKE * S.A1 / S.A2); S.dir = -1; S.pumps++; }
+    } else if (S.dir < 0) {
+      S.x1 -= STROKE / 0.4 * h;
+      if (S.x1 <= 0) { S.x1 = 0; S.dir = 0; if (S.queue > 0 && S.base < LIFTMAX) { S.queue--; S.dir = 1; } else S.queue = 0; }
+    }
+    // ② pedal
+    S.press += Math.sign(S.pressT - S.press) * Math.min(Math.abs(S.pressT - S.press), 1.6 * h);
+    // ③ settle towards equilibrium (volume kept: y₂ follows y₁)
+    const E = heavyEq();
+    S.y1 += (E.y1 - S.y1) * Math.min(1, 3 * h);
+    S.y2 = (S.V - S.hA1 * S.y1) / S.hA2;
+  }
+}
+function pump(n = 1) {
+  if (S.base >= LIFTMAX) return;
+  if (S.dir === 0) { S.dir = 1; S.queue += n - 1; } else S.queue += n;
+}
+function startHeavy(y1, y2) { S.y1 = S.y10 = y1; S.y2 = S.y20 = y2; S.V = S.hA1 * y1 + S.hA2 * y2; }
+const PRESETS = {
+  Q467: () => Object.assign(S, { mode: 'jack', A1: 5, A2: 500, M: 1200, lev: 5, x1: 0, base: 0, dir: 0, pumps: 0, queue: 0 }),
+  Q468: () => Object.assign(S, { mode: 'brake', F: 300, B1: 2, B2: 8, bubble: false, press: 0, pressT: 1 }),
+  Q469: () => { Object.assign(S, { mode: 'heavy', hA1: 0.01, hA2: 0.1, m1: 0, dm: 0, Fp: 240, m2: 0, W: 2000 }); startHeavy(0.35, 0.85); },
+  Q470: () => { Object.assign(S, { mode: 'heavy', hA1: 0.01, hA2: 0.05, m1: 4, dm: 0, Fp: 0, m2: 30, W: 0 }); startHeavy(0.65, 0.4); },
+  Q470add: () => { PRESETS.Q470(); S.dm = 2; },
+};
+function reset() { PRESETS.Q467(); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'mode') S.mode = v;
+  else if (p === 'preset') PRESETS[v]();
+  else if (p === 'bubble') S.bubble = !!v;
+  else if (p === 'hA1' || p === 'hA2') { S[p] = +v; startHeavy(S.y1, S.y2); }
+  else if (p in S) { S[p] = +v; if (p === 'A1' || p === 'A2') { S.base = 0; S.pumps = 0; S.x1 = 0; S.dir = 0; S.queue = 0; } }
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+
+// ===================== drawing =====================
+const W = 900, H = 600;
+let cS;
+const OIL = '#ffeaa7', OILS = '#e1b12c', PB = '#0984e3', STEEL = '#b2bec3';
+function pArrows(c, pts, len = 26) { pts.forEach(([x, y, dx, dy]) => harrow(c, x, y, x + dx * len, y + dy * len, PB, 3)); }
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  if (S.mode === 'jack') drawJack(c); else if (S.mode === 'brake') drawBrake(c); else drawHeavy(c);
+}
+
+// ---------- ① jack ----------
+const JS = 8;                               // px per cm (same for both pistons — honest)
+function drawJack(c) {
+  const J = jack();
+  const c1 = 230, c2 = 610, w1 = Math.max(22, 12 * Math.sqrt(S.A1)), w2 = 12 * Math.sqrt(S.A2);
+  const top = 160, bot = 500, p1 = 230 + S.x1 * JS, p2 = 380 - J.lift * JS;
+  // oil body
+  c.fillStyle = OIL;
+  c.fillRect(c1 - w1 / 2, p1, w1, bot - p1); c.fillRect(c2 - w2 / 2, p2, w2, bot - p2);
+  c.fillRect(c1 - w1 / 2, bot, c2 + w2 / 2 - (c1 - w1 / 2), 34);
+  // walls
+  c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(c1 - w1 / 2, top); c.lineTo(c1 - w1 / 2, bot + 34); c.lineTo(c2 + w2 / 2, bot + 34); c.lineTo(c2 + w2 / 2, top + 40);
+  c.moveTo(c1 + w1 / 2, top); c.lineTo(c1 + w1 / 2, bot); c.lineTo(c2 - w2 / 2, bot); c.lineTo(c2 - w2 / 2, top + 40); c.stroke();
+  // valve
+  c.fillStyle = S.dir < 0 ? '#e17055' : '#00b894'; c.beginPath(); c.arc(c1 + w1 / 2 + 50, bot + 17, 8, 0, 7); c.fill();
+  text(c, S.dir < 0 ? 'කපාටය වැසී' : 'කපාටය', c1 + w1 / 2 + 50, bot + 50, '#636e72', 12, 'center', 700);
+  // pistons
+  c.fillStyle = STEEL; c.strokeStyle = '#636e72'; c.lineWidth = 2;
+  c.fillRect(c1 - w1 / 2 + 2, p1 - 16, w1 - 4, 16); c.strokeRect(c1 - w1 / 2 + 2, p1 - 16, w1 - 4, 16);
+  c.fillRect(c1 - 4, p1 - 70, 8, 54);
+  c.fillRect(c2 - w2 / 2 + 2, p2 - 18, w2 - 4, 18); c.strokeRect(c2 - w2 / 2 + 2, p2 - 18, w2 - 4, 18);
+  // car on the large piston
+  drawCar(c, c2, p2 - 18, Math.min(w2 + 30, 230));
+  // pressure arrows — all equal (Pascal)
+  const pts = [[c1, p1 + 34, 0, -1], [c2 - w2 / 4, p2 + 34, 0, -1], [c2 + w2 / 4, p2 + 34, 0, -1], [c2, p2 + 34, 0, -1],
+    [c2 - w2 / 2 + 30, 450, -1, 0], [c2 + w2 / 2 - 30, 450, 1, 0], [c1 + w1 / 2 - 4, 420, 1, 0], [c1 + 120, bot + 6, 0, 1], [c1 + 230, bot + 6, 0, 1]];
+  pArrows(c, pts, 24);
+  text(c, `P = ${big(J.P)} Pa`, (c1 + c2) / 2 + 10, bot + 70, PB, 16, 'center', 800);
+  text(c, 'සියලු නිල් ඊතල සමානයි — පීඩනය සෑම තැනටම සම්ප්‍රේෂණය වේ', (c1 + c2) / 2 + 10, bot + 92, '#636e72', 13, 'center', 700);
+  // forces
+  harrow(c, c1, p1 - 140, c1, p1 - 74, '#d63031', 5);
+  text(c, `F₁ = ${big(J.F1, 1)} N`, c1 + 14, p1 - 120, '#d63031', 15, 'left', 800);
+  text(c, `Mg = ${big(J.F2)} N`, c2, p2 - 108, '#2d3436', 15, 'center', 800);
+  // stroke ruler
+  c.strokeStyle = '#a29bfe'; c.lineWidth = 2; c.setLineDash([5, 5]);
+  c.beginPath(); c.moveTo(c1 - w1 / 2 - 40, 230); c.lineTo(c1 - w1 / 2 - 4, 230); c.moveTo(c1 - w1 / 2 - 40, 230 + STROKE * JS); c.lineTo(c1 - w1 / 2 - 4, 230 + STROKE * JS); c.stroke(); c.setLineDash([]);
+  if (S.x1 > 0.3) { arrow(c, c1 - w1 / 2 - 28, 230, c1 - w1 / 2 - 28, p1, '#6c5ce7', 2.5); }
+  text(c, `x₁ = ${nf(S.x1, 1)} cm`, c1 - w1 / 2 - 10, 230 + STROKE * JS + 18, '#6c5ce7', 14, 'right', 800);
+  // car lift ruler
+  const xr = c2 + w2 / 2 + 26;
+  c.strokeStyle = '#2d3436'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xr, 380); c.lineTo(xr, 380 - LIFTMAX * JS); c.stroke();
+  for (let k = 0; k <= LIFTMAX; k += 5) { c.beginPath(); c.moveTo(xr, 380 - k * JS); c.lineTo(xr + 8, 380 - k * JS); c.stroke(); text(c, k + ' cm', xr + 12, 380 - k * JS, '#636e72', 11, 'left', 700); }
+  c.fillStyle = '#00b894'; c.beginPath(); c.moveTo(xr - 2, p2); c.lineTo(xr - 12, p2 - 6); c.lineTo(xr - 12, p2 + 6); c.closePath(); c.fill();
+  // lever inset (top-left)
+  drawLever(c, J);
+  text(c, `තෙරපුම් ${S.pumps}  ·  රථය එසවූ උස ${nf(J.lift, 2)} cm`, 880, 24, '#00b894', 15, 'right', 800);
+  text(c, `එක් තෙරපුමකට x₂ = ${nf(J.x2stroke, 3)} cm`, 880, 46, '#636e72', 13, 'right', 700);
+}
+function drawCar(c, cx, y, w) {
+  const h = 46;
+  c.fillStyle = '#74b9ff'; c.strokeStyle = '#0984e3'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(cx - w / 2, y - h * 0.62, w, h * 0.5, 6); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(cx - w * 0.3, y - h * 0.62); c.lineTo(cx - w * 0.18, y - h); c.lineTo(cx + w * 0.2, y - h); c.lineTo(cx + w * 0.32, y - h * 0.62); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#2d3436'; [-0.3, 0.3].forEach(k => { c.beginPath(); c.arc(cx + k * w, y - 10, 10, 0, 7); c.fill(); });
+}
+function drawLever(c, J) {
+  const x0 = 18, y0 = 16, bw = 300, bh = 104;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.roundRect(x0, y0, bw, bh, 10); c.fill(); c.stroke();
+  text(c, `හසුරුව (ලීවර අනුපාතය ${S.lev} : 1)`, x0 + 10, y0 + 14, '#6c5ce7', 13, 'left', 800);
+  const py = y0 + 62, piv = x0 + 26, u = Math.min(24, 230 / (S.lev + 1)), tilt = 0.12 * (S.x1 / STROKE) - 0.06;
+  const at = k => [piv + k * u * Math.cos(tilt), py + k * u * Math.sin(tilt)];
+  c.fillStyle = '#636e72'; c.beginPath(); c.moveTo(piv, py); c.lineTo(piv - 9, py + 16); c.lineTo(piv + 9, py + 16); c.closePath(); c.fill();
+  const [ex, ey] = at(S.lev), [rx, ry] = at(1);
+  c.strokeStyle = '#2d3436'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(piv, py); c.lineTo(ex, ey); c.stroke();
+  harrow(c, ex, ey - 34, ex, ey - 4, '#e17055', 3);
+  text(c, `F = ${nf(J.Fh, 1)} N`, ex + 8, ey - 26, '#e17055', 13, 'left', 800);
+  c.strokeStyle = '#b2bec3'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx, ry + 26); c.stroke();
+  text(c, `F₁ = ${nf(J.F1, 1)} N`, rx - 4, ry + 34, '#d63031', 12, 'left', 800);
+}
+
+// ---------- ② brake ----------
+function drawBrake(c) {
+  const B = brake();
+  const my = 300, h1 = 14 * Math.sqrt(S.B1), h2 = 12 * Math.sqrt(S.B2);
+  const mx0 = 170, mx1 = 340, ps = mx0 + 10 + B.s * 20;      // master piston face (20 px per cm)
+  // pedal
+  const ang = 0.35 * B.s / SMAX;
+  c.save(); c.translate(80, 170); c.rotate(-ang);
+  c.strokeStyle = '#2d3436'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 250); c.stroke();
+  c.fillStyle = '#636e72'; c.fillRect(-26, 246, 52, 14);
+  c.restore();
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(80, 170, 7, 0, 7); c.fill();
+  const rodX = 80 + 130 * Math.sin(ang);
+  c.strokeStyle = STEEL; c.lineWidth = 6; c.beginPath(); c.moveTo(rodX, my); c.lineTo(ps - 12, my); c.stroke();
+  if (B.Fapp > 0) { harrow(c, rodX + 14, my - 26, rodX + 74, my - 26, '#d63031', 4); text(c, `F = ${nf(B.Fapp, 0)} N`, rodX + 14, my - 48, '#d63031', 14, 'left', 800); }
+  if (B.floor) text(c, '⚠ පැඩලය පතුලට!', 30, 470, '#d63031', 16, 'left', 800);
+  // fluid path: master → pipe → two wheel cylinders
+  const jx = 520, wy = [170, 430], wx0 = 600, wx1 = 700;
+  c.fillStyle = OIL;
+  c.fillRect(ps, my - h1 / 2, mx1 - ps, h1);
+  c.fillRect(mx1, my - 5, jx - mx1, 10); c.fillRect(jx - 5, wy[0], 10, wy[1] - wy[0]);
+  const pw = wx0 + 14 + (1 - B.gap) * 16;          // wheel piston face
+  wy.forEach(y => { c.fillRect(jx, y - 5, wx0 - jx, 10); c.fillRect(wx0, y - h2 / 2, pw - wx0, h2); });
+  // master cylinder walls + piston
+  c.strokeStyle = '#2d3436'; c.lineWidth = 3;
+  c.strokeRect(mx0, my - h1 / 2 - 2, mx1 - mx0, h1 + 4);
+  c.fillStyle = STEEL; c.fillRect(ps - 12, my - h1 / 2, 12, h1);
+  text(c, 'ප්‍රධාන සිලින්ඩරය', (mx0 + mx1) / 2, my + h1 / 2 + 22, '#636e72', 13, 'center', 800);
+  text(c, `A₁ = ${nf(S.B1)} cm²`, (mx0 + mx1) / 2, my + h1 / 2 + 42, '#636e72', 13, 'center', 700);
+  // wheel cylinders, pads, discs
+  wy.forEach((y, i) => {
+    c.strokeStyle = '#2d3436'; c.lineWidth = 3; c.strokeRect(wx0, y - h2 / 2 - 2, wx1 - wx0 - 30, h2 + 4);
+    c.fillStyle = STEEL; c.fillRect(pw, y - h2 / 2, 14, h2);
+    c.fillStyle = '#e17055'; c.fillRect(pw + 14, y - 30, 12, 60);                 // pad
+    const dx = wx0 + 14 + 16 + 14 + 12 + 2;
+    c.fillStyle = '#b2bec3'; c.strokeStyle = '#636e72'; c.lineWidth = 2; c.beginPath(); c.roundRect(dx, y - 70, 18, 140, 4); c.fill(); c.stroke();
+    text(c, 'තැටිය', dx + 30, y - 58, '#636e72', 12, 'left', 700);
+    if (B.Fw > 1) { harrow(c, pw + 30, y + 46, pw + 70, y + 46, '#00b894', 4); text(c, `${big(B.Fw, 0)} N`, pw + 76, y + 46, '#00b894', 14, 'left', 800); }
+    text(c, `A₂ = ${nf(S.B2)} cm²`, wx0 - 8, y - h2 / 2 - 16, '#636e72', 12, 'right', 700);
+    pArrows(c, [[pw - 6, y, 1, 0]], Math.min(26, 6 + B.P / 1.5e6 * 20));
+  });
+  text(c, 'රෝද සිලින්ඩර (×4)', wx0 + 30, 300, '#636e72', 13, 'center', 800);
+  // bubble
+  if (S.bubble) {
+    const r = 7 * Math.cbrt(B.Vb);
+    c.fillStyle = 'rgba(255,255,255,.95)'; c.strokeStyle = '#74b9ff'; c.lineWidth = 2;
+    c.beginPath(); c.arc(430, my, Math.max(3, r), 0, 7); c.fill(); c.stroke();
+    text(c, `වායු බුබුළ ${nf(B.Vb, 1)} cm³`, 430, my - 34, '#0984e3', 13, 'center', 800);
+  }
+  // pressure arrows in the master cylinder (back on the piston) — same length as at the wheels
+  pArrows(c, [[ps + 30, my, -1, 0]], Math.min(26, 6 + B.P / 1.5e6 * 20));
+  text(c, `P = ${big(B.P)} Pa`, 380, 520, PB, 18, 'left', 800);
+  text(c, S.bubble ? 'වාතය සම්පීඩනය වේ — පීඩනය සම්ප්‍රේෂණය නොවේ' : 'තෙල් අසම්පීඩ්‍යයි — එකම පීඩනය සෑම රෝදයකටම', 380, 548, '#636e72', 14, 'left', 700);
+  // pedal travel bar
+  bar(c, 30, 560, 280, 14, B.s / SMAX, B.floor ? '#d63031' : '#6c5ce7', 'පැඩල ගමන', `${nf(B.s, 2)} cm / ${SMAX} cm`);
+}
+
+// ---------- ③ heavy pistons ----------
+const HS = 300, HB = 540;                       // px per metre, y = 0 line
+const hy = y => HB - y * HS;
+function drawHeavy(c) {
+  const E = heavy();
+  const c1 = 250, c2 = 600, w1 = 600 * Math.sqrt(S.hA1), w2 = 600 * Math.sqrt(S.hA2);
+  const y1 = hy(S.y1), y2 = hy(S.y2), top = hy(YMAX + 0.12);
+  // oil
+  c.fillStyle = OIL; c.fillRect(c1 - w1 / 2, y1, w1, HB - y1); c.fillRect(c2 - w2 / 2, y2, w2, HB - y2);
+  c.fillRect(c1 - w1 / 2, HB, c2 + w2 / 2 - (c1 - w1 / 2), 30);
+  c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(c1 - w1 / 2, top); c.lineTo(c1 - w1 / 2, HB + 30); c.lineTo(c2 + w2 / 2, HB + 30); c.lineTo(c2 + w2 / 2, top);
+  c.moveTo(c1 + w1 / 2, top); c.lineTo(c1 + w1 / 2, HB); c.lineTo(c2 - w2 / 2, HB); c.lineTo(c2 - w2 / 2, top); c.stroke();
+  // pistons (thickness drawn; their bottom face is at y)
+  c.fillStyle = STEEL; c.strokeStyle = '#636e72'; c.lineWidth = 2;
+  c.fillRect(c1 - w1 / 2 + 2, y1 - 14, w1 - 4, 14); c.strokeRect(c1 - w1 / 2 + 2, y1 - 14, w1 - 4, 14);
+  c.fillRect(c2 - w2 / 2 + 2, y2 - 16, w2 - 4, 16); c.strokeRect(c2 - w2 / 2 + 2, y2 - 16, w2 - 4, 16);
+  text(c, `m₁ = ${nf(S.m1)} kg`, c1 - w1 / 2 - 8, y1 - 8, '#636e72', 12, 'right', 800);
+  text(c, `m₂ = ${nf(S.m2)} kg`, c2 + w2 / 2 + 8, y2 - 8, '#636e72', 12, 'left', 800);
+  // extra mass / push / load
+  let t1 = y1 - 14;
+  if (S.dm > 0) { const bh = 12 + 6 * S.dm; c.fillStyle = '#fdcb6e'; c.strokeStyle = '#e17055'; c.fillRect(c1 - 16, t1 - bh, 32, bh); c.strokeRect(c1 - 16, t1 - bh, 32, bh); text(c, `${nf(S.dm, 1)} kg`, c1 + 22, t1 - bh / 2, '#d35400', 13, 'left', 800); t1 -= bh; }
+  if (S.Fp > 0) { harrow(c, c1, t1 - 62, c1, t1 - 4, '#d63031', 5); text(c, `F = ${nf(S.Fp)} N`, c1 + 10, t1 - 52, '#d63031', 14, 'left', 800); }
+  if (S.W > 0) { const bw = Math.min(w2 - 10, 120); c.fillStyle = '#a29bfe'; c.strokeStyle = '#6c5ce7'; c.fillRect(c2 - bw / 2, y2 - 16 - 40, bw, 40); c.strokeRect(c2 - bw / 2, y2 - 16 - 40, bw, 40); text(c, `W = ${nf(S.W)} N`, c2, y2 - 36, '#fff', 14, 'center', 800); }
+  // same-level line through the lower piston face
+  const low = Math.min(S.y1, S.y2), yl = hy(low), xL = c1 - w1 / 2 - 10, xR = c2 + w2 / 2 + 10;
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(xL, yl); c.lineTo(xR, yl); c.stroke(); c.setLineDash([]);
+  // pressure arrows under each piston (length ∝ P) and at the same level in the other arm
+  const sc = 26 / 25000, Pl = Math.max(E.P1, E.P2);
+  const len = P => Math.max(8, Math.min(60, P * sc * 1.0 + 8));
+  harrow(c, c1, y1 + 10 + len(E.P1), c1, y1 + 8, PB, 3);
+  harrow(c, c2, y2 + 10 + len(E.P2), c2, y2 + 8, PB, 3);
+  text(c, `P₁ = ${big(E.P1, 0)} Pa`, c1 + w1 / 2 + 8, y1 + 22, PB, 14, 'left', 800);
+  text(c, `P₂ = ${big(E.P2, 0)} Pa`, c2 - w2 / 2 - 8, y2 + 22, PB, 14, 'right', 800);
+  const dh = Math.abs(S.y1 - S.y2);
+  if (dh > 0.01) {
+    const upperIsSmall = S.y1 > S.y2, xo = upperIsSmall ? c1 : c2;
+    const Pup = upperIsSmall ? E.P1 : E.P2, Pthere = Pup + dh * RHO * g;
+    harrow(c, xo + (upperIsSmall ? 0 : 0), yl + 8 + len(Pthere), xo, yl + 6, '#6c5ce7', 3);
+    text(c, `${big(Pup, 0)} + hρg = ${big(Pthere, 0)} Pa`, (c1 + c2) / 2, HB + 50, '#6c5ce7', 14, 'center', 800);
+    // h dimension
+    const xd = upperIsSmall ? c1 - w1 / 2 - 40 : c2 + w2 / 2 + 40, ya = hy(Math.max(S.y1, S.y2));
+    c.strokeStyle = '#6c5ce7'; c.setLineDash([4, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(upperIsSmall ? c1 - w1 / 2 : c2 + w2 / 2, ya); c.lineTo(xd, ya); c.stroke(); c.setLineDash([]);
+    arrow(c, xd, ya + 2, xd, yl - 2, '#6c5ce7', 2.5); arrow(c, xd, yl - 2, xd, ya + 2, '#6c5ce7', 2.5);
+    text(c, `h = ${nf(dh, 3)} m`, xd + (upperIsSmall ? -8 : 8), (ya + yl) / 2, '#6c5ce7', 15, upperIsSmall ? 'right' : 'left', 800);
+  }
+  text(c, 'එකම මට්ටම → පීඩනය සමානයි', (c1 + w1 / 2 + c2 - w2 / 2) / 2, yl - 12, '#6c5ce7', 13, 'center', 800);
+  // start marks (for x₁, x₂)
+  [[c1, w1, S.y10], [c2, w2, S.y20]].forEach(([cx, w, y0]) => {
+    c.strokeStyle = 'rgba(0,184,148,.8)'; c.lineWidth = 2; c.setLineDash([3, 4]);
+    c.beginPath(); c.moveTo(cx - w / 2 - 14, hy(y0)); c.lineTo(cx - w / 2, hy(y0)); c.moveTo(cx + w / 2, hy(y0)); c.lineTo(cx + w / 2 + 14, hy(y0)); c.stroke(); c.setLineDash([]);
+  });
+  text(c, `x₁ = ${nf(E.x1, 3)} m (පහළට)   x₂ = ${nf(E.x2, 3)} m (ඉහළට)`, 880, 24, '#00b894', 14, 'right', 800);
+  text(c, 'කොළ ඉරි = ආරම්භක මට්ටම්', 880, 46, '#636e72', 12, 'right', 700);
+  text(c, `ρ = ${RHO} kg m⁻³`, (c1 + c2) / 2, HB + 15, '#636e72', 12, 'center', 700);
+}
+
+// ===================== UI =====================
+const SL = { x1S: 'x1', A1S: 'A1', A2S: 'A2', MS: 'M', LS: 'lev', FbS: 'F', Ab1S: 'B1', Ab2S: 'B2', hA1S: 'hA1', hA2S: 'hA2', m1S: 'm1', dmS: 'dm', FS: 'Fp', m2S: 'm2', WS: 'W' };
+const LBL = { A1S: 'A1Val', A2S: 'A2Val', MS: 'MVal', LS: 'LVal', FbS: 'FbVal', Ab1S: 'Ab1Val', Ab2S: 'Ab2Val', hA1S: 'hA1Val', hA2S: 'hA2Val', m1S: 'm1Val', dmS: 'dmVal', FS: 'FVal', m2S: 'm2Val', WS: 'WVal' };
+function syncUI() {
+  Object.entries(SL).forEach(([id, k]) => { $(id).value = S[k]; if (LBL[id]) show(LBL[id], nf(S[k], 3)); });
+  $('bubC').checked = S.bubble;
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  $('ctlJack').classList.toggle('hide', S.mode !== 'jack');
+  $('ctlBrake').classList.toggle('hide', S.mode !== 'brake');
+  $('ctlHeavy').classList.toggle('hide', S.mode !== 'heavy');
+}
+function slots(rows) { rows.forEach(([l, v], i) => { show('sl' + (i + 1), l); show('sv' + (i + 1), v); }); }
+function updateStatus() {
+  const st = $('status'); st.classList.remove('ok', 'limit', 'move');
+  if (S.mode === 'jack') {
+    const J = jack();
+    show('x1Val', nf(S.x1, 1)); if (document.activeElement !== $('x1S')) $('x1S').value = S.x1;
+    show('stState', J.lift >= LIFTMAX ? 'රථය උපරිම උසට' : S.dir > 0 ? 'තෙරපමින් — රථය ඉහළ යයි' : S.dir < 0 ? 'පිස්ටනය ආපසු — කපාටය රථය රඳවයි' : 'සමතුලිතයි');
+    slots([['P = Mg / A₂', `${big(J.P)} Pa`], ['F₁ = PA₁', `${big(J.F1, 1)} N`], ['හසුරුවේ බලය', `${nf(J.Fh, 2)} N`],
+      ['x₂ = A₁x₁ / A₂', `${nf(J.x2, 3)} cm`], ['F₁x₁  |  F₂x₂', `${nf(J.W1, 2)} J  |  ${nf(J.W2, 2)} J`]]);
+    st.classList.add(S.dir ? 'move' : 'ok');
+    $('btnPump').disabled = J.lift >= LIFTMAX;
+  } else if (S.mode === 'brake') {
+    const B = brake();
+    show('stState', S.press < 0.01 ? 'පැඩලය නිදහස්' : B.floor ? (S.bubble ? 'පැඩලය පතුලට — වාතය සම්පීඩනය විය!' : 'පැඩලය පතුලට') : S.press < 0.99 && S.pressT > 0 ? 'පාගමින්…' : 'තිරිංග තද කර ඇත');
+    slots([['P = F / A₁ (ඉලක්කය)', `${big(B.Pt)} Pa`], ['ද්‍රවයේ ඇති P', `${big(B.P)} Pa`], ['එක් රෝද පිස්ටනයක බලය', `${big(B.Fw, 0)} N`],
+      ['බුබුළ නැතිනම්', `${big(B.Fw_t, 0)} N`], ['පැඩල ගමන', `${nf(B.s, 2)} cm`]]);
+    st.classList.add(B.floor && S.bubble ? 'move' : S.press > 0.99 ? 'ok' : 'limit');
+    $('btnPress').textContent = S.pressT ? '↑ අත්හරින්න' : '🦶 පාගන්න';
+  } else {
+    const E = heavy();
+    show('stState', E.stop ? 'පිස්ටනයක් නැවතුමට වැදී ඇත — සමතුලිත නොවේ' : E.settled ? (Math.abs(E.D) < 1e-6 ? 'සමතුලිතයි — එකම මට්ටමේ' : 'සමතුලිතයි') : 'චලනය වෙමින්…');
+    slots([['P₁ = ((m₁+m)g + F) / A₁', `${big(E.P1, 1)} Pa`], ['P₂ = (m₂g + W) / A₂', `${big(E.P2, 1)} Pa`],
+      ['h = (P₂ − P₁) / ρg', `${nf(E.D, 3)} m ${E.D > 1e-6 ? '(කුඩා එක ඉහළින්)' : E.D < -1e-6 ? '(විශාල එක ඉහළින්)' : ''}`],
+      ['x₁ (පහළට)', `${nf(E.x1, 3)} m`], ['x₂ (ඉහළට)', `${nf(E.x2, 3)} m`]]);
+    st.classList.add(E.stop ? 'limit' : E.settled ? 'ok' : 'move');
+  }
+}
+function wire() {
+  Object.entries(SL).forEach(([id, k]) => $(id).addEventListener('input', e => {
+    if (k === 'x1') { if (S.dir === 0) { S.x1 = +e.target.value; } return; }
+    set(k, e.target.value);
+  }));
+  $('bubC').addEventListener('change', e => set('bubble', e.target.checked));
+  $('btnPump').addEventListener('click', () => pump(1));
+  $('btnPump10').addEventListener('click', () => pump(10));
+  $('btnJReset').addEventListener('click', () => { Object.assign(S, { x1: 0, base: 0, dir: 0, pumps: 0, queue: 0 }); syncUI(); });
+  $('btnPress').addEventListener('click', () => { S.pressT = S.pressT ? 0 : 1; });
+  $('btnF200').addEventListener('click', () => { if (S.hA2 !== 0.1 || S.W !== 2000) PRESETS.Q469(); S.Fp = 200; syncUI(); });
+  $('btnAdd2').addEventListener('click', () => { if (S.m1 !== 4 || S.m2 !== 30) PRESETS.Q470(); S.dm = 2; syncUI(); });
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => set('mode', b.dataset.mode)));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    PRESETS[b.dataset.preset](); syncUI();
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  // drag the small piston down (jack mode)
+  const cv = $('cv'); let drag = false;
+  const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    if (S.mode !== 'jack' || S.dir) return;
+    const [x, y] = toLocal(e), p1 = 230 + S.x1 * JS;
+    if (Math.abs(x - 230) < 40 && y > p1 - 90 && y < p1 + 10) { drag = true; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const [, y] = toLocal(e), nx = Math.max(0, Math.min(STROKE, (y - 230 + 8) / JS));
+    if (nx >= STROKE) { S.x1 = STROKE; S.base = Math.min(LIFTMAX, S.base + STROKE * S.A1 / S.A2); S.pumps++; S.dir = -1; drag = false; return; }
+    S.x1 = nx;
+  });
+  cv.addEventListener('pointerup', () => { drag = false; });
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
