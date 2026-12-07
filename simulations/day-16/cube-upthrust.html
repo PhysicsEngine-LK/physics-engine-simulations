@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ගිලුණු ඝනකයක් මත බල සහ උඩුකුරු තෙරපුම (Q471, Q473) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; font-weight: 700; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .rail .opts { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 8px 0; font-size: 15px; }
+  .rail .opt { padding: 5px 10px; border-radius: 6px; border: 1px solid #e3e0ff; background: #fff; }
+  .rail .opt.right { border: 2px solid #27ae60; background: #eafaf1; font-weight: 800; }
+  .rail .live { font-weight: 700; font-size: 15px; line-height: 1.8; }
+  .up { color: #00a884; } .same { color: #6c5ce7; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q471 · Q473 · ද්‍රවස්ථිතිය</span></div>
+  <h1>ගිලුණු ඝනකයක් මත බල — උඩුකුරු තෙරපුම ගැඹුර මත රඳා නොපවතී</h1>
+  <p class="sub">තන්තුවකින් එල්ලූ ඝනකය ජලයේ ගැඹුරට පහත් කරන්න. ඉහළ මුහුණත මත <b>F₂ (පහළට)</b> සහ පහළ මුහුණත මත <b>F₁ (ඉහළට)</b> යන බල දෙකම ගැඹුර සමඟ වැඩි වේ. නමුත් ඒවායේ <b>වෙනස U = F₁ − F₂ = Vρg</b> නොවෙනස්ව පවතී. එබැවින් තන්තුවේ ආතතිය <b>T = mg − U</b> ද නොවෙනස්. U වෙනස් වන්නේ <b>ද්‍රවයේ ඝනත්වය ρ</b> වෙනස් කළ විට පමණි.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div><label>ඉහළ මුහුණතේ ගැඹුර h₁ = <span class="v" id="hVal">0.20</span> m</label><input type="range" id="hS" min="0.05" max="1.5" step="0.01" value="0.2"></div>
+      <div class="btns">
+        <button class="go" id="btnGo">⬇ ගැඹුරට පහත් කරන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+      </div>
+      <div class="btns"><label class="chk"><input type="checkbox" id="p0C" checked> වායුගෝලීය පීඩනය ඇතුළත් කරන්න</label></div>
+      <div class="btns">
+        <button class="liq on" data-liq="water">ජලය (1000)</button>
+        <button class="liq" data-liq="oil">තෙල් (800)</button>
+        <button class="liq" data-liq="salt">ලුණු ජලය (1030)</button>
+      </div>
+      <div class="btns">
+        <button data-preset="Q471">Q471: h₁ = 0.2 m</button>
+        <button data-preset="Q471iv">Q471 (iv): h₁ = 1.2 m</button>
+        <button data-preset="Q473">Q473: පහත් කරන්න</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">ඝනකයේ පැත්ත a = 0.1 m (A = 0.01 m², V = 10⁻³ m³), ස්කන්ධය m = 2.7 kg, P₀ = 1.0 × 10⁵ Pa, g = 10 m s⁻². P₀ ඇතුළත් කළ විට ඊතලවල P₀A = 1000 N කොටස කඩනයකින් (≈) කෙටි කර ඇත.</span></div>
+    </div>
+    <div class="status ok" id="status">
+      <div><small>ඝනකය ඇත්තේ</small><span id="stState">–</span></div>
+      <div><small>F₂ = (P₀ + h₁ρg)A ↓</small><span id="stF2">–</span></div>
+      <div><small>F₁ = (P₀ + (h₁+a)ρg)A ↑</small><span id="stF1">–</span></div>
+      <div><small>U = F₁ − F₂</small><span id="stU">–</span></div>
+      <div><small>Vρg</small><span id="stV">–</span></div>
+      <div><small>T = mg − U</small><span id="stT">–</span></div>
+      <div><small>බර mg</small><span id="stW">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene" style="touch-action:none"></canvas></div>
+    <div class="rail">
+      <h3>Q473 — ගල් කැටය තවත් ගැඹුරට පහත් කරන විට U සහ F₁ ට කුමක් වේ ද?</h3>
+      <div class="opts">
+        <div class="opt">(1) U වැඩි වේ; F₁ වැඩි වේ.</div>
+        <div class="opt right">(2) U නොවෙනස්; F₁ වැඩි වේ. ✓</div>
+        <div class="opt">(3) U නොවෙනස්; F₁ නොවෙනස්.</div>
+        <div class="opt">(4) U වැඩි වේ; F₁ නොවෙනස්.</div>
+        <div class="opt">(5) U අඩු වේ; F₁ වැඩි වේ.</div>
+      </div>
+      <div class="live" id="q473live">–</div>
+      <div class="note">ගැඹුර වැඩි වන විට ඉහළ හා පහළ මුහුණත් දෙකේම පීඩනය එකම ප්‍රමාණයකින් (Δhρg) වැඩි වේ. එබැවින් F₁ සහ F₂ දෙකම වැඩි වුවත් ඒවායේ වෙනස F₁ − F₂ = Vρg නොවෙනස්.</div>
+    </div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q471</span>a = 0.1 m, m = 2.7 kg ඝනකය ජලයේ — මුහුණත් මත බල, U, T සහ 1 m ගැඹුරට ගෙන යාම</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) ඉහළ හා පහළ මුහුණත් මත බල</div>
+      <div class="l">• එක් මුහුණතක වර්ගඵලය:</div>
+      <div class="l m">A = a² = 0.1 × 0.1 = 0.01 m²</div>
+      <div class="l">• ඉහළ මුහුණත h₁ = 0.2 m ගැඹුරේ ඇත. එය මත බලය පහළට:</div>
+      <div class="l m">F₂ = (P₀ + h₁ρg)A <span class="tg">—— (1)</span></div>
+      <div class="l m">F₂ = (1.0 × 10⁵ + 0.2 × 1000 × 10) × 0.01</div>
+      <div class="l m"><span class="res">F₂ = 1020 N (↓)</span></div>
+      <div class="l">• පහළ මුහුණත h₁ + a = 0.3 m ගැඹුරේ ඇත. එය මත බලය ඉහළට:</div>
+      <div class="l m">F₁ = (P₀ + (h₁ + a)ρg)A <span class="tg">—— (2)</span></div>
+      <div class="l m">F₁ = (1.0 × 10⁵ + 0.3 × 1000 × 10) × 0.01</div>
+      <div class="l m"><span class="res">F₁ = 1030 N (↑)</span></div>
+      <div class="dh">(ii) සම්ප්‍රයුක්ත උඩුකුරු බලය</div>
+      <div class="l">• පැති මුහුණත් මත බල සමාන හා ප්‍රතිවිරුද්ධ නිසා කැපී යයි.</div>
+      <div class="l m">U = F₁ − F₂ <span class="tg">—— (3)</span></div>
+      <div class="l m">U = 1030 − 1020</div>
+      <div class="l m"><span class="res">U = 10 N</span></div>
+      <div class="l m">Vρg = 10⁻³ × 1000 × 10</div>
+      <div class="l m"><span class="res">Vρg = 10 N = U ✓</span></div>
+      <div class="dh">(iii) තන්තුවේ ආතතිය</div>
+      <div class="l">• ඝනකය නිශ්චල නිසා ඉහළට බල = පහළට බල:</div>
+      <div class="l m">T + U = mg <span class="tg">—— (4)</span></div>
+      <div class="l m">T = 2.7 × 10 − 10</div>
+      <div class="l m"><span class="res">T = 17 N</span></div>
+      <div class="dh">(iv) තවත් 1 m ගැඹුරට (h₁ = 1.2 m)</div>
+      <div class="l m">F₂ = (1.0 × 10⁵ + 1.2 × 1000 × 10) × 0.01</div>
+      <div class="l m"><span class="res">F₂ = 1120 N (↓)</span></div>
+      <div class="l m">F₁ = (1.0 × 10⁵ + 1.3 × 1000 × 10) × 0.01</div>
+      <div class="l m"><span class="res">F₁ = 1130 N (↑)</span></div>
+      <div class="l m">U = 1130 − 1120</div>
+      <div class="l m"><span class="res">U = 10 N</span></div>
+      <div class="l m">T = 27 − 10</div>
+      <div class="l m"><span class="res">T = 17 N</span></div>
+      <div class="l">• <b>මුහුණත් මත බල දෙකම 100 N කින් වැඩි වේ</b> (1 × 1000 × 10 × 0.01 = 100 N).</div>
+      <div class="l">• <b>උඩුකුරු තෙරපුම සහ ආතතිය වෙනස් නොවේ.</b></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q471">▶ h₁ = 0.2 m</button><button data-preset="Q471iv">▶ h₁ = 1.2 m</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q473</span>ගල් කැටය ගැඹුරට පහත් කරන විට U සහ F₁</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">ගැඹුර Δh කින් වැඩි කළ විට</div>
+      <div class="l">• ඉහළ හා පහළ මුහුණත් දෙකේම පීඩනය Δhρg කින් වැඩි වේ:</div>
+      <div class="l m">F₁ = (P₀ + (h₁ + a)ρg)A <span class="tg">—— (1)</span></div>
+      <div class="l m">F₂ = (P₀ + h₁ρg)A <span class="tg">—— (2)</span></div>
+      <div class="l">• h₁ වැඩි වන විට F₁ වැඩි වේ. නමුත් (1) − (2):</div>
+      <div class="l m">U = F₁ − F₂ = aρgA</div>
+      <div class="l m">U = Vρg <span class="si">(h₁ අඩංගු නොවේ)</span></div>
+      <div class="l">• එබැවින් U නොවෙනස්; F₁ වැඩි වේ.</div>
+      <div class="l m"><span class="res">නිවැරදි පිළිතුර: (2)</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q473">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function hatch(c, x, y, w, h) {
+  c.fillStyle = '#b2bec3'; c.fillRect(x, y, w, h);
+  c.strokeStyle = 'rgba(99,110,114,.45)'; c.lineWidth = 1.5;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.beginPath(); for (let i = -h; i < w; i += 10) { c.moveTo(x + i, y + h); c.lineTo(x + i + h, y); } c.stroke();
+  c.restore();
+  c.strokeStyle = '#636e72'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + h); c.lineTo(x + w, y + h); c.stroke();
+}
+// axis-break mark (≈) across a vertical or horizontal arrow shaft at (x, y)
+function brk(c, x, y, vertical) {
+  c.save(); c.translate(x, y); if (!vertical) c.rotate(Math.PI / 2);
+  c.fillStyle = '#fff'; c.fillRect(-9, -4, 18, 8);
+  c.strokeStyle = '#2d3436'; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(-9, -1); c.lineTo(9, -7); c.moveTo(-9, 7); c.lineTo(9, 1); c.stroke();
+  c.restore();
+}
+
+// ===================== physics core (no DOM) =====================
+const G = 10, P0 = 1.0e5, A_SIDE = 0.1, AREA = A_SIDE * A_SIDE, VOL = AREA * A_SIDE;
+const LIQ = {
+  water: { rho: 1000, name: 'ජලය', fill: '#bfe0ff', edge: '#4a90d9' },
+  oil:   { rho: 800,  name: 'තෙල්', fill: '#fde9a9', edge: '#e1b12c' },
+  salt:  { rho: 1030, name: 'ලුණු ජලය', fill: '#b5e3d8', edge: '#16a085' }
+};
+const HMIN = 0.05, HMAX = 1.5;
+const DEFAULTS = { h1: 0.2, liq: 'water', p0on: true, m: 2.7, go: 0, ref: 0.2 };
+const S = Object.assign({}, DEFAULTS);
+
+function compute(h1 = S.h1) {
+  const rho = LIQ[S.liq].rho, p0 = S.p0on ? P0 : 0;
+  const F2 = (p0 + h1 * rho * G) * AREA;                   // top face, downward
+  const F1 = (p0 + (h1 + A_SIDE) * rho * G) * AREA;        // bottom face, upward
+  const Fs = (p0 + (h1 + A_SIDE / 2) * rho * G) * AREA;    // each side face (mean pressure), cancels in pairs
+  const U = F1 - F2, Vrg = VOL * rho * G, W = S.m * G, T = W - U;
+  return { h1, rho, p0, F1, F2, Fs, U, Vrg, W, T, liq1: (h1 + A_SIDE) * rho * G * AREA, liq2: h1 * rho * G * AREA, liqS: (h1 + A_SIDE / 2) * rho * G * AREA };
+}
+function step(dt) {
+  if (!S.go) return;
+  S.h1 += S.go * 0.3 * dt;
+  if (S.h1 >= HMAX) { S.h1 = HMAX; S.go = 0; }
+  if (S.h1 <= HMIN) { S.h1 = HMIN; S.go = 0; }
+}
+const clampH = () => { S.h1 = Math.max(HMIN, Math.min(HMAX, S.h1)); };
+const PRESETS = {
+  Q471:   { h1: 0.2, liq: 'water', p0on: true, go: 0, ref: 0.2 },
+  Q471iv: { h1: 1.2, liq: 'water', p0on: true, go: 0, ref: 0.2 },
+  Q473:   { h1: 0.2, liq: 'water', p0on: true, go: 1, ref: 0.2 }
+};
+function reset() { Object.assign(S, DEFAULTS); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'preset') Object.assign(S, PRESETS[v]);
+  else if (p === 'h1') { S.h1 = +v; S.go = 0; }
+  else if (p === 'liq') { if (!LIQ[v]) throw new Error('unknown liquid ' + v); S.liq = v; }
+  else if (p === 'p0on') S.p0on = !!v;
+  else if (p === 'go') S.go = +v;
+  else throw new Error('unknown param ' + p);
+  clampH(); syncUI(); return S;
+}
+
+// ===================== drawing =====================
+const W = 980, H = 600;
+const TX = 70, TW = 190, SY = 110, BOT = 578, DMAX = 1.68;   // tank interior; surface at SY
+const PXM = (BOT - SY) / DMAX, CX = 125;                      // px per metre, cube centre x
+const COLF2 = '#d63031', COLF1 = '#00a884', COLU = '#6c5ce7', COLT = '#e17055';
+let cS;
+
+// arrow length for a face force: optional fixed P₀A stub + liquid part to scale
+const KF = 0.9;
+const faceLen = liq => (S.p0on ? 34 : 0) + 14 + KF * liq;
+const sideLen = liq => (S.p0on ? 14 : 0) + 12 + 0.22 * liq;
+
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const C = compute(), L = LIQ[S.liq];
+  drawTank(c, C, L);
+  drawZoom(c, C, L);
+  drawGraphs(c, C);
+}
+
+function drawTank(c, C, L) {
+  // fixed support above the tank
+  hatch(c, CX - 50, 22, 100, 12);
+  text(c, S.p0on ? 'වාතය: P₀' : 'P₀ නොසලකමු', TX + TW - 6, 80, '#636e72', 12, 'right', 700);
+  // liquid
+  c.fillStyle = L.fill; c.fillRect(TX, SY, TW, BOT - SY);
+  c.strokeStyle = L.edge; c.lineWidth = 2.5; c.beginPath(); c.moveTo(TX, SY); c.lineTo(TX + TW, SY); c.stroke();
+  text(c, `${L.name}, ρ = ${L.rho} kg m⁻³`, TX + TW / 2, 593, '#2c3e50', 12, 'center', 800);
+  // tank walls
+  c.strokeStyle = '#2d3436'; c.lineWidth = 5; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(TX - 3, 60); c.lineTo(TX - 3, BOT + 3); c.lineTo(TX + TW + 3, BOT + 3); c.lineTo(TX + TW + 3, 60); c.stroke();
+  // depth scale (left)
+  c.strokeStyle = '#636e72'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(TX - 22, SY); c.lineTo(TX - 22, SY + 1.5 * PXM); c.stroke();
+  for (let h = 0; h <= 1.5 + 1e-9; h += 0.25) {
+    const yy = SY + h * PXM; c.beginPath(); c.moveTo(TX - 28, yy); c.lineTo(TX - 16, yy); c.stroke();
+    text(c, nf(h), TX - 31, yy, '#636e72', 11, 'right', 600);
+  }
+  text(c, 'h / m', TX - 22, SY - 16, '#636e72', 12, 'center', 700);
+  // cube geometry (to scale)
+  const top = SY + C.h1 * PXM, s = A_SIDE * PXM;
+  // string: drawn after the liquid so it shows under water
+  c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.moveTo(CX, 34); c.lineTo(CX, top); c.stroke();
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(CX, 34, 3, 0, 7); c.fill();
+  // cube
+  c.fillStyle = '#95a5a6'; c.strokeStyle = '#2d3436'; c.lineWidth = 2;
+  c.fillRect(CX - s / 2, top, s, s); c.strokeRect(CX - s / 2, top, s, s);
+  // magnifier box
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 1.5; c.setLineDash([4, 3]);
+  c.strokeRect(CX - s / 2 - 6, top - 6, s + 12, s + 12); c.setLineDash([]);
+  // h₁ dimension (right side, inside the tank)
+  const ax = TX + TW - 16;
+  c.strokeStyle = '#d35400'; c.lineWidth = 1.2; c.setLineDash([4, 4]);
+  c.beginPath(); c.moveTo(CX + s / 2 + 8, top); c.lineTo(ax + 6, top); c.stroke(); c.setLineDash([]);
+  if (top - SY > 16) { arrow(c, ax, (SY + top) / 2, ax, SY + 1, '#d35400', 1.6); arrow(c, ax, (SY + top) / 2, ax, top - 1, '#d35400', 1.6); }
+  const ly = top - SY > 34 ? (SY + top) / 2 : top + 16;
+  text(c, `h₁ = ${C.h1.toFixed(2)} m`, ax - 4, ly, '#d35400', 13, 'right', 800);
+}
+
+function drawZoom(c, C, L) {
+  const x0 = 282, x1 = 622, y0 = 14, y1 = 588;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, 10); c.fill(); c.stroke();
+  text(c, 'ඝනකය මත බල (විශාලනය කර)', x0 + 14, 34, '#6c5ce7', 15, 'left', 800);
+  // liquid around the magnified cube
+  c.save(); c.globalAlpha = 0.45; c.fillStyle = L.fill; c.fillRect(x0 + 2, 50, x1 - x0 - 4, y1 - 52); c.restore();
+  const ZX = 420, ZY = 300, hs = 45, top = ZY - hs, bot = ZY + hs, lf = ZX - hs, rt = ZX + hs;
+  // string (after liquid)
+  c.strokeStyle = '#2d3436'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ZX, 50); c.lineTo(ZX, top); c.stroke();
+  // cube
+  c.fillStyle = '#95a5a6'; c.strokeStyle = '#2d3436'; c.lineWidth = 2.5;
+  c.fillRect(lf, top, 2 * hs, 2 * hs); c.strokeRect(lf, top, 2 * hs, 2 * hs);
+  text(c, 'a = 0.1 m', ZX, ZY, '#2d3436', 12, 'center', 800);
+  // F₂ on the top face (down)
+  const l2 = faceLen(C.liq2);
+  [ZX - 28, ZX + 28].forEach(x => {
+    harrow(c, x, top - 4 - l2, x, top - 4, COLF2, 4);
+    if (S.p0on) brk(c, x, top - 4 - l2 + 17, true);
+  });
+  text(c, `F₂ = ${nf(C.F2, 1)} N`, ZX - 38, top - 4 - l2 / 2, COLF2, 14, 'right', 800);
+  // F₁ on the bottom face (up)
+  const l1 = faceLen(C.liq1);
+  [ZX - 28, ZX + 28].forEach(x => {
+    harrow(c, x, bot + 4 + l1, x, bot + 4, COLF1, 4);
+    if (S.p0on) brk(c, x, bot + 4 + l1 - 17, true);
+  });
+  text(c, `F₁ = ${nf(C.F1, 1)} N`, ZX + 38, bot + 4 + l1 / 2, COLF1, 14, 'left', 800);
+  // side faces: equal and opposite
+  const ls = sideLen(C.liqS);
+  [ZY - 20, ZY + 20].forEach(y => {
+    harrow(c, lf - 4 - ls, y, lf - 4, y, '#0984e3', 2.5);
+    harrow(c, rt + 4 + ls, y, rt + 4, y, '#0984e3', 2.5);
+    if (S.p0on) { brk(c, lf - 4 - ls + 7, y, false); brk(c, rt + 4 + ls - 7, y, false); }
+  });
+  text(c, 'පැති බල සමානයි', lf - 40, bot + 24, '#0984e3', 12, 'center', 800);
+  text(c, '→ කැපී යයි', lf - 40, bot + 40, '#0984e3', 12, 'center', 800);
+  // free-body summary (upper right): T + U = mg
+  const fx = 572, fy = 170, k = 3;
+  text(c, 'සමතුලිතතාව', fx, 72, '#2c3e50', 13, 'center', 800);
+  c.fillStyle = '#2d3436'; c.fillRect(fx - 26, fy - 2, 52, 4);
+  harrow(c, fx - 18, fy, fx - 18, fy - k * C.T, COLT, 3.5);
+  harrow(c, fx + 18, fy, fx + 18, fy - k * C.U, COLU, 3.5);
+  harrow(c, fx, fy + 2, fx, fy + 2 + k * C.W, '#2d3436', 3.5);
+  text(c, 'T', fx - 18, fy - k * C.T - 10, COLT, 14, 'center', 800);
+  text(c, 'U', fx + 18, fy - k * C.U - 10, COLU, 14, 'center', 800);
+  text(c, 'mg', fx + 8, fy + 2 + k * C.W - 6, '#2d3436', 13, 'left', 800);
+  // notes at the bottom of the panel
+  if (S.p0on) text(c, '≈ : P₀A = 1000 N කොටස කෙටි කර ඇත', x0 + 14, y1 - 16, '#636e72', 12, 'left', 700);
+  else text(c, 'ද්‍රවය නිසා ඇති බල පමණි (P₀ නොසලකමු)', x0 + 14, y1 - 16, '#636e72', 12, 'left', 700);
+}
+
+function drawGraphs(c, C) {
+  const px0 = 636, px1 = 972;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(px0, 14, px1 - px0, 574, 10); c.fill(); c.stroke();
+  const gx = 694, gw = 236, X = h => gx + h / HMAX * gw;
+  const xAxis = (gy, gh) => {
+    c.strokeStyle = '#2d3436'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx, gy + gh); c.lineTo(gx + gw, gy + gh); c.stroke();
+    for (let h = 0; h <= HMAX + 1e-9; h += 0.5) text(c, nf(h), X(h), gy + gh + 12, '#636e72', 11, 'center', 600);
+    text(c, 'h₁ / m', gx + gw, gy + gh + 28, '#636e72', 12, 'right', 700);
+    c.strokeStyle = '#e17055'; c.lineWidth = 1.2; c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(X(S.h1), gy); c.lineTo(X(S.h1), gy + gh); c.stroke(); c.setLineDash([]);
+  };
+  const line = (f, Y, col, lw = 3, dash) => {
+    c.strokeStyle = col; c.lineWidth = lw; if (dash) c.setLineDash(dash);
+    c.beginPath(); for (let i = 0; i <= 40; i++) { const h = HMIN + (HMAX - HMIN) * i / 40; const y = Y(f(compute(h))); i ? c.lineTo(X(h), y) : c.moveTo(X(h), y); }
+    c.stroke(); c.setLineDash([]);
+  };
+  // ---- graph 1: F₁, F₂ vs h₁
+  const off = S.p0on ? 1000 : 0, gy = 66, gh = 210;
+  const Y1 = F => gy + gh - (F - off) / 180 * gh;
+  text(c, 'F₁ සහ F₂ — ගැඹුර සමඟ වැඩි වේ', px0 + 12, 34, '#6c5ce7', 15, 'left', 800);
+  for (let F = off; F <= off + 180 + 1e-9; F += 30) {
+    c.strokeStyle = '#eef0f4'; c.lineWidth = 1; c.beginPath(); c.moveTo(gx, Y1(F)); c.lineTo(gx + gw, Y1(F)); c.stroke();
+    text(c, String(F), gx - 7, Y1(F), '#636e72', 11, 'right', 600);
+  }
+  xAxis(gy, gh);
+  if (S.p0on) brk(c, gx, gy + gh - 14, true);
+  text(c, 'F / N', gx + 6, gy - 10, '#636e72', 12, 'left', 700);
+  line(R => R.F2, Y1, COLF2); line(R => R.F1, Y1, COLF1);
+  const eF1 = compute(HMAX);
+  text(c, 'F₁', gx + gw + 9, Y1(eF1.F1) - 7, COLF1, 13, 'left', 800);
+  text(c, 'F₂', gx + gw + 9, Y1(eF1.F2) + 7, COLF2, 13, 'left', 800);
+  // the gap between them = U
+  const xc = X(S.h1), yA = Y1(C.F1), yB = Y1(C.F2);
+  c.fillStyle = COLF1; c.beginPath(); c.arc(xc, yA, 5, 0, 7); c.fill();
+  c.fillStyle = COLF2; c.beginPath(); c.arc(xc, yB, 5, 0, 7); c.fill();
+  const right = S.h1 < 0.9, bx = xc + (right ? 10 : -10);
+  c.strokeStyle = COLU; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, yA); c.lineTo(bx, yB); c.stroke();
+  text(c, `U = ${nf(C.U, 2)} N`, bx + (right ? 6 : -6), (yA + yB) / 2 + (right ? 16 : -16), COLU, 13, right ? 'left' : 'right', 800);
+  // ---- graph 2: U, T, mg vs h₁
+  const g2 = 360, h2 = 170, Y2 = F => g2 + h2 - F / 30 * h2;
+  text(c, 'U සහ T — ගැඹුර සමඟ නොවෙනස්', px0 + 12, 330, '#6c5ce7', 15, 'left', 800);
+  for (let F = 0; F <= 30; F += 5) {
+    c.strokeStyle = '#eef0f4'; c.lineWidth = 1; c.beginPath(); c.moveTo(gx, Y2(F)); c.lineTo(gx + gw, Y2(F)); c.stroke();
+    text(c, String(F), gx - 7, Y2(F), '#636e72', 11, 'right', 600);
+  }
+  xAxis(g2, h2);
+  text(c, 'F / N', gx + 6, g2 - 10, '#636e72', 12, 'left', 700);
+  line(R => R.W, Y2, '#636e72', 2, [6, 5]); line(R => R.T, Y2, COLT); line(R => R.U, Y2, COLU);
+  text(c, 'mg', gx + gw + 9, Y2(C.W), '#636e72', 12, 'left', 800);
+  text(c, 'T', gx + gw + 9, Y2(C.T), COLT, 13, 'left', 800);
+  text(c, 'U', gx + gw + 9, Y2(C.U), COLU, 13, 'left', 800);
+  c.fillStyle = COLT; c.beginPath(); c.arc(xc, Y2(C.T), 5, 0, 7); c.fill();
+  c.fillStyle = COLU; c.beginPath(); c.arc(xc, Y2(C.U), 5, 0, 7); c.fill();
+  text(c, `U = Vρg = ${nf(C.U, 2)} N,  T = ${nf(C.T, 2)} N`, px0 + 12, 572, '#2c3e50', 13, 'left', 800);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('hS').value = S.h1; show('hVal', S.h1.toFixed(2));
+  $('p0C').checked = S.p0on;
+  document.querySelectorAll('.liq').forEach(b => b.classList.toggle('on', b.dataset.liq === S.liq));
+}
+function updateStatus() {
+  const C = compute();
+  show('hVal', S.h1.toFixed(2));
+  if (document.activeElement !== $('hS')) $('hS').value = S.h1;
+  show('stState', `${LIQ[S.liq].name} තුළ, h₁ = ${S.h1.toFixed(2)} m`);
+  show('stF2', `${nf(C.F2, 1)} N`);
+  show('stF1', `${nf(C.F1, 1)} N`);
+  show('stU', `${nf(C.U, 2)} N`);
+  show('stV', `${nf(C.Vrg, 2)} N`);
+  show('stT', `${nf(C.T, 2)} N`);
+  show('stW', `${nf(C.W, 2)} N`);
+  const R = compute(S.ref), dF = C.F1 - R.F1, dU = C.U - R.U;
+  $('q473live').innerHTML =
+    `h₁ = ${nf(S.ref)} m දී: F₁ = ${nf(R.F1, 1)} N, U = ${nf(R.U, 2)} N<br>` +
+    `h₁ = ${S.h1.toFixed(2)} m දී: F₁ = ${nf(C.F1, 1)} N, U = ${nf(C.U, 2)} N<br>` +
+    `F₁ වෙනස = <span class="up">${dF >= 0 ? '+' : ''}${nf(dF, 1)} N</span> &nbsp;|&nbsp; U වෙනස = <span class="same">${nf(Math.abs(dU) < 1e-9 ? 0 : dU, 2)} N</span> ⇒ <b>පිළිතුර (2)</b>`;
+  $('btnGo').textContent = S.go ? '⏸ නවතින්න' : S.h1 >= HMAX - 0.005 ? '⬆ ඉහළට ගන්න' : '⬇ ගැඹුරට පහත් කරන්න';
+}
+function wire() {
+  $('hS').addEventListener('input', e => set('h1', e.target.value));
+  $('p0C').addEventListener('change', e => set('p0on', e.target.checked));
+  document.querySelectorAll('.liq').forEach(b => b.addEventListener('click', () => set('liq', b.dataset.liq)));
+  $('btnGo').addEventListener('click', () => { S.go = S.go ? 0 : (S.h1 >= HMAX - 0.005 ? -1 : 1); });
+  $('btnReset').addEventListener('click', reset);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    set('preset', b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  // drag the cube up and down in the tank
+  const cv = $('cv'); let drag = false;
+  const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  const toH = y => (y - SY) / PXM - A_SIDE / 2;
+  cv.addEventListener('pointerdown', e => { const [x, y] = toLocal(e); if (x > TX && x < TX + TW && y > SY - 10 && y < BOT) { drag = true; S.go = 0; cv.setPointerCapture(e.pointerId); S.h1 = toH(y); clampH(); } });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const [, y] = toLocal(e); S.h1 = toH(y); clampH(); });
+  cv.addEventListener('pointerup', () => { drag = false; });
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

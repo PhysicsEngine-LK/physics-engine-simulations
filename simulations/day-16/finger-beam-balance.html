@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>දණ්ඩ තරාදිය සහ ජලයේ ගිල්වූ ඇඟිල්ල (Q479) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; font-weight: 700; }
+  .mcq { margin-top: 14px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .mcq h3 { margin: 0 0 10px; font-size: 18px; }
+  .opt { border-radius: 8px; padding: 8px 12px; margin: 6px 0; line-height: 1.55; font-size: 15px; border: 1px solid #dfe6e9; background: #fff; }
+  .opt b.k { display: inline-block; min-width: 34px; }
+  .opt.right { border: 2px solid #27ae60; background: #eafaf1; }
+  .opt.wrong { border-left: 5px solid #e17055; }
+  .opt .why { display: block; color: #636e72; font-size: 14px; margin-top: 3px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q479 · උඩුකුරු තෙරපුම · නිව්ටන් III</span></div>
+  <h1>දණ්ඩ තරාදිය සහ ජලයේ ගිල්වූ ඇඟිල්ල</h1>
+  <p class="sub">ඇඟිල්ල බඳුන ස්පර්ශ නොකළත්, ජලය ඇඟිල්ල මත <b>U උඩුකුරු තෙරපුමක්</b> යොදයි. නිව්ටන්ගේ තුන්වන නියමය අනුව ඇඟිල්ල ජලය මත <b>U යටිකුරු බලයක්</b> යොදයි; එය බඳුන හරහා තැටියට යයි. එබැවින් <b>බඳුන ඇති තැටිය පහළ යයි</b>. ජල මට්ටම ඉහළ යන නිසා <b>පතුලේ පීඩනය ද වැඩි වේ</b>.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div><label>ඇඟිලි තුඩ, මුල් ජල මට්ටමට පහළින් = <span class="v" id="sVal">−3.0</span> cm</label><input type="range" id="sS" min="-3" max="7" step="0.1" value="-3"></div>
+      <div class="btns">
+        <button class="go" id="btnGo">⬇ ඇඟිල්ල ගිල්වන්න</button>
+        <button id="btnReset">↺ නැවත</button>
+      </div>
+      <div><label>ඇඟිල්ලේ විෂ්කම්භය = <span class="v" id="dVal">2.0</span> cm</label><input type="range" id="dS" min="1" max="3" step="0.1" value="2"></div>
+      <div class="btns">
+        <button data-preset="Q479">Q479</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">බඳුන 10 cm × 10 cm, ජලය 8 cm (8 N) + බඳුන 2 N = 10 N; අනෙක් තැටියේ 10 N. ρ = 1000 kg m⁻³, g = 10 m s⁻². ඇඟිල්ල අවකාශයේ අචලව තබා ඇත; තැටිය පහළ යන විට ගිලෙන කොටස මඳක් අඩු වේ. ජලයේ ප්‍රතිරෝධය නිසා තරාදිය මඳ දෝලනයකින් නතර වේ.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>ගිලුණු පරිමාව</small><span id="stV">–</span></div>
+      <div><small>ඇඟිල්ල මත U = Vρg</small><span id="stU">–</span></div>
+      <div><small>බඳුන් තැටිය මත බලය</small><span id="stFL">–</span></div>
+      <div><small>අනෙක් තැටිය</small><span id="stFR">–</span></div>
+      <div><small>පතුලේ පීඩනය (ජලය නිසා)</small><span id="stP">–</span></div>
+      <div><small>ΔP × A</small><span id="stPA">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+    <div class="mcq">
+      <h3>Q479 — පිළිතුරු විග්‍රහය</h3>
+      <div class="opt wrong"><b class="k">(1)</b> තරාදිය තුලිතව පවතී; ඇඟිල්ල බඳුන ස්පර්ශ නොකරයි. <b style="color:#d35400">✘</b>
+        <span class="why">ස්පර්ශයක් නැතත් ජලය හරහා බලයක් සම්ප්‍රේෂණය වේ. ඇඟිල්ල ජලය මත U පහළට තල්ලු කරයි; එබැවින් තරාදිය තුලනයෙන් ඉවත් වේ.</span></div>
+      <div class="opt right"><b class="k">(2)</b> බඳුන ඇති තැටිය පහළ යයි. <b style="color:#27ae60">✔ නිවැරදියි</b>
+        <span class="why">ජලය ඇඟිල්ල මත U ඉහළට ⇒ ඇඟිල්ල ජලය මත U පහළට (නිව්ටන් III). බඳුන් තැටිය මත බලය 10 N සිට 10 N + U දක්වා වැඩි වේ.</span></div>
+      <div class="opt wrong"><b class="k">(3)</b> බඳුන ඇති තැටිය ඉහළ යයි. <b style="color:#d35400">✘</b>
+        <span class="why">ඉහළට U ක්‍රියා කරන්නේ ඇඟිල්ල මත ය; එය තැටියට නොඑයි. බඳුන මතට එන අමතර බලය පහළට ය.</span></div>
+      <div class="opt wrong"><b class="k">(4)</b> ජල මට්ටම ඉහළ ගිය ද පතුලේ පීඩනය වෙනස් නොවේ. <b style="color:#d35400">✘</b>
+        <span class="why">P = hρg. h වැඩි වූ විට පීඩනය ΔP = Δhρg කින් වැඩි වේ. පතුලේ අමතර බලය ΔP × A = U වේ.</span></div>
+      <div class="opt wrong"><b class="k">(5)</b> ඇඟිල්ල මත උඩුකුරු තෙරපුමක් නැත. <b style="color:#d35400">✘</b>
+        <span class="why">තරලයක ගිල්වූ ඕනෑම වස්තුවක් මත, විස්ථාපිත තරලයේ බරට සමාන උඩුකුරු තෙරපුමක් (U = Vρg) ක්‍රියා කරයි. ඇඟිල්ල ද එයට අයත් ය.</span></div>
+    </div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q479</span>තුලිත දණ්ඩ තරාදියක ජල බඳුනට ඇඟිල්ල ගිල්වයි — කුමක් සිදු වේ ද?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">ඇඟිල්ල මත බලය</div>
+      <div class="l">• ඇඟිල්ලේ V පරිමාවක් ගිලුණු විට ජලය ඇඟිල්ල මත ඉහළට තල්ලු කරයි:</div>
+      <div class="l m">U = Vρg <span class="tg">—— (1)</span></div>
+      <div class="dh">ජලය මත බලය</div>
+      <div class="l">• නිව්ටන්ගේ තුන්වන නියමය අනුව ඇඟිල්ල ජලය මත සමාන, ප්‍රතිවිරුද්ධ බලයක් යොදයි:</div>
+      <div class="l m">ජලය මත බලය = U <span class="si">(පහළට)</span> <span class="tg">—— (2)</span></div>
+      <div class="l">• එය බඳුන හරහා තැටියට සම්ප්‍රේෂණය වේ:</div>
+      <div class="l m">F<sub>බඳුන් තැටිය</sub> = 10 + U &gt; 10 <span class="tg">—— (3)</span></div>
+      <div class="dh">පතුලේ පීඩනය</div>
+      <div class="l">• ජල මට්ටම Δh කින් ඉහළ යයි:</div>
+      <div class="l m">ΔP = Δhρg <span class="tg">—— (4)</span></div>
+      <div class="l m">ΔP × A = U</div>
+      <div class="dh">සංඛ්‍යාත්මක උදාහරණය (සිමියුලේෂනය)</div>
+      <div class="l">• ඇඟිල්ලේ 15 cm³ ක් ගිලුණු විට:</div>
+      <div class="l m">U = 15 × 10⁻⁶ × 1000 × 10</div>
+      <div class="l m">U = 0.15 N</div>
+      <div class="l m">Δh = <span class="fr"><span>15 cm³</span><span>100 cm²</span></span> = 0.15 cm</div>
+      <div class="l m">ΔP = 0.0015 × 1000 × 10 = 15 Pa</div>
+      <div class="l m">ΔP × A = 15 × 0.01 = 0.15 N = U</div>
+      <div class="l m"><span class="res">නිවැරදි පිළිතුර: (2) — බඳුන ඇති තැටිය පහළ යයි</span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="Q479">▶ සිමියුලේෂනයේ බලන්න</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+const sg = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(1);
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+
+// ===================== physics core (no DOM) =====================
+const G = 10, RHO = 1000;
+const AC = 0.01;            // container inner cross-section (m²): 10 cm × 10 cm
+const H0 = 0.08;            // water depth (m) → water 8 N
+const FL0 = 10, FR0 = 10;   // container + water (N) and the weights on the other pan (N)
+const L = 0.25;             // arm length (m)
+const K = 0.5;              // restoring torque K·sinθ (N m) — centre of mass below the pivot
+const I = 0.025;            // moment of inertia (kg m²) → period ≈ 1.4 s
+const C_DAMP = 0.034;       // mild damping (≈ 0.15 of critical)
+const TMAX = 10 * Math.PI / 180;   // stops
+const DEFAULTS = { s: -0.03, d: 0.02, th: 0, om: 0, go: 0 };
+const S = Object.assign({}, DEFAULTS);
+
+const AF = () => Math.PI * S.d * S.d / 4;
+// θ > 0 : the container side goes down by δ = L sinθ; the finger stays fixed in space
+function physics(th = S.th) {
+  const af = AF(), r = af / AC, drop = L * Math.sin(th);
+  const x = Math.max(0, (S.s - drop) / (1 - r));      // submerged length (water rises as the finger goes in)
+  const Vsub = af * x, U = Vsub * RHO * G;
+  const dh = Vsub / AC, h = H0 + dh;
+  const P = h * RHO * G, dP = dh * RHO * G;
+  const FL = FL0 + U, FR = FR0;
+  return { x, Vsub, U, dh, h, P, dP, dPA: dP * AC, FL, FR, drop, tip: H0 - S.s + drop };
+}
+function torque(th, om) { const p = physics(th); return (p.FL - p.FR) * L * Math.cos(th) - K * Math.sin(th) - C_DAMP * om; }
+function compute() {
+  const p = physics();
+  return Object.assign(p, { th: S.th, deg: S.th * 180 / Math.PI, settled: Math.abs(S.om) < 2e-3 && Math.abs(torque(S.th, 0)) < 2e-4 });
+}
+function step(dt) {
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.004); dt -= h;
+    if (S.go) {
+      S.s += S.go * 0.025 * h;
+      if (S.s >= 0.06) { S.s = 0.06; S.go = 0; }
+      if (S.s <= -0.03) { S.s = -0.03; S.go = 0; }
+    }
+    S.om += torque(S.th, S.om) / I * h;
+    S.th += S.om * h;
+    if (S.th > TMAX) { S.th = TMAX; S.om = 0; }
+    if (S.th < -TMAX) { S.th = -TMAX; S.om = 0; }
+  }
+}
+// run until still (for testing without animation frames)
+function settle() { let n = 0; while (n++ < 20000) { step(0.01); if (!S.go && compute().settled) break; } return compute(); }
+const PRESETS = { Q479: { s: -0.03, d: 0.02, th: 0, om: 0, go: 1 } };
+function reset() { Object.assign(S, DEFAULTS); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'preset') Object.assign(S, PRESETS[v]);
+  else if (p === 's') { S.s = Math.max(-0.03, Math.min(0.07, +v)); S.go = 0; }
+  else if (p === 'd') S.d = +v;
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+
+// ===================== drawing =====================
+const W = 900, H = 600, PX = 1000;          // px per metre (10 px per cm)
+const PVX = 450, PVY = 400;                 // pivot
+const POST = 40, PANW = 150;                // pan sits on a post above each beam end
+const WAT = 'rgba(116,185,255,.55)', WATS = '#4a90d9', SKIN = '#f5cba7', SKINS = '#c0896a';
+const FSC = 300;                            // force arrows: px per N
+const SURF0 = PVY - POST - 8 - 4 - H0 * PX;    // the water surface at θ = 0 (fixed reference for the finger)
+let cS;
+
+function draw() {
+  const c = cS.ctx; c.clearRect(0, 0, W, H);
+  const P = compute(), th = S.th;
+  const lx = PVX - L * PX * Math.cos(th), ly = PVY + L * PX * Math.sin(th);
+  const rx = PVX + L * PX * Math.cos(th), ry = PVY - L * PX * Math.sin(th);
+  // ---------- stand ----------
+  c.fillStyle = '#636e72'; c.beginPath(); c.roundRect(PVX - 90, 560, 180, 16, 4); c.fill();
+  c.fillStyle = '#b2bec3'; c.strokeStyle = '#636e72'; c.lineWidth = 2;
+  c.fillRect(PVX - 9, PVY + 10, 18, 550 - PVY); c.strokeRect(PVX - 9, PVY + 10, 18, 550 - PVY);
+  c.fillStyle = '#636e72'; c.beginPath(); c.moveTo(PVX, PVY); c.lineTo(PVX - 14, PVY + 18); c.lineTo(PVX + 14, PVY + 18); c.closePath(); c.fill();
+  // pointer scale
+  const NL = 120, ax = PVX, ay = PVY;
+  c.strokeStyle = '#2d3436'; c.lineWidth = 1.5;
+  for (let k = -10; k <= 10; k += 2) {
+    const a = k * Math.PI / 180, x1 = ax - (NL + 4) * Math.sin(a), y1 = ay + (NL + 4) * Math.cos(a);
+    const x2 = ax - (NL + (k % 10 ? 11 : 16)) * Math.sin(a), y2 = ay + (NL + (k % 10 ? 11 : 16)) * Math.cos(a);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  }
+  text(c, '0', ax, ay + NL + 26, '#636e72', 11, 'center', 800);
+  // ---------- beam ----------
+  c.save(); c.translate(PVX, PVY); c.rotate(-th);
+  c.fillStyle = '#a0522d'; c.strokeStyle = '#6d3a1f'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(-L * PX - 8, -6, 2 * L * PX + 16, 12, 5); c.fill(); c.stroke();
+  // pointer needle (fixed to the beam)
+  c.strokeStyle = '#d63031'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, NL); c.stroke();
+  c.restore();
+  c.fillStyle = '#2d3436'; c.beginPath(); c.arc(PVX, PVY, 5, 0, 7); c.fill();
+  // ---------- pans on posts ----------
+  const pan = (x, y) => {
+    c.fillStyle = '#b2bec3'; c.strokeStyle = '#636e72'; c.lineWidth = 2;
+    c.fillRect(x - 4, y - POST, 8, POST);
+    c.beginPath(); c.roundRect(x - PANW / 2, y - POST - 8, PANW, 8, 3); c.fill(); c.stroke();
+    return y - POST - 8;
+  };
+  const lTop = pan(lx, ly), rTop = pan(rx, ry);
+  // weights on the right pan
+  c.fillStyle = '#a29bfe'; c.strokeStyle = '#6c5ce7'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(rx - 34, rTop - 56, 68, 56, 6); c.fill(); c.stroke();
+  c.fillStyle = '#6c5ce7'; c.fillRect(rx - 8, rTop - 66, 16, 10);
+  text(c, '10 N', rx, rTop - 28, '#fff', 16, 'center', 800);
+  // ---------- container + water (left) ----------
+  const cw = Math.sqrt(AC) * PX, cl = lx - cw / 2, cr = lx + cw / 2, floor = lTop - 4;
+  const ys = floor - P.h * PX;
+  c.fillStyle = WAT; c.fillRect(cl, ys, cw, floor - ys);
+  c.strokeStyle = WATS; c.lineWidth = 2; c.beginPath(); c.moveTo(cl, ys); c.lineTo(cr, ys); c.stroke();
+  // original level (relative to the container)
+  const y0 = floor - H0 * PX;
+  if (P.dh > 1e-5) {
+    c.strokeStyle = 'rgba(74,144,217,.8)'; c.setLineDash([4, 4]); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(cl - 22, y0); c.lineTo(cl, y0); c.stroke(); c.setLineDash([]);
+    text(c, 'මුල් මට්ටම', cl - 26, y0, '#4a90d9', 11, 'right', 700);
+  }
+  // ---------- finger (fixed in space) ----------
+  const fw = S.d * PX, tipY = SURF0 + S.s * PX, fx = PVX - L * PX;
+  c.fillStyle = SKIN; c.strokeStyle = SKINS; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(fx - fw / 2, -20, fw, tipY + 20, [0, 0, fw / 2, fw / 2]); c.fill(); c.stroke();
+  c.fillStyle = '#fdebd0'; c.beginPath(); c.roundRect(fx - fw * 0.3, tipY - fw * 0.75, fw * 0.6, fw * 0.55, 3); c.fill();   // nail
+  if (P.x > 0) { const top = Math.max(ys, 0); c.fillStyle = 'rgba(116,185,255,.4)'; c.fillRect(fx - fw / 2, top, fw, tipY - top); }
+  text(c, 'ඇඟිල්ල', fx - fw / 2 - 10, 40, SKINS, 14, 'right', 800);
+  // container walls
+  c.strokeStyle = '#2d3436'; c.lineWidth = 3.5; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(cl - 2, floor - 0.12 * PX); c.lineTo(cl - 2, floor + 2); c.lineTo(cr + 2, floor + 2); c.lineTo(cr + 2, floor - 0.12 * PX); c.stroke();
+  // ---------- forces ----------
+  if (P.U > 1e-3) {
+    // U up on the finger (at the tip)
+    harrow(c, fx, tipY + 4 + P.U * FSC, fx, tipY + 4, '#0984e3', 3.5);
+    text(c, 'U', fx - 12, tipY + 4 + P.U * FSC * 0.6, '#0984e3', 15, 'right', 800);
+    // U down on the water
+    const xw = fx + fw / 2 + (cr - fx - fw / 2) / 2, yw1 = ys + 6;
+    harrow(c, xw, yw1, xw, yw1 + P.U * FSC, '#e17055', 3.5);
+    c.strokeStyle = '#e17055'; c.lineWidth = 1.2; c.setLineDash([3, 3]);
+    c.beginPath(); c.moveTo(xw + 6, yw1 + 12); c.lineTo(cr + 16, yw1 - 40); c.stroke(); c.setLineDash([]);
+    text(c, `U = ${nf(P.U, 3)} N`, cr + 20, yw1 - 58, '#d35400', 13, 'left', 800);
+    text(c, 'ජලය මත, පහළට', cr + 20, yw1 - 40, '#d35400', 13, 'left', 800);
+  }
+  // pan loads (under the beam ends)
+  text(c, `10 + U = ${nf(P.FL, 3)} N`, lx, ly + 28, '#2d3436', 14, 'center', 800);
+  text(c, `${nf(P.FR, 3)} N`, rx, ry + 28, '#2d3436', 14, 'center', 800);
+  if (P.U > 1e-3) harrow(c, lx, ly + 44, lx, ly + 44 + 30 + P.U * FSC * 0.4, '#e17055', 3);
+  // ---------- info panel ----------
+  const px = 610, pw = 270;
+  c.fillStyle = '#fbfaff'; c.strokeStyle = '#d6d2ff'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(px - 14, 16, pw + 28, 212, 10); c.fill(); c.stroke();
+  text(c, 'ජලය සහ පතුල', px, 38, '#6c5ce7', 16, 'left', 800);
+  const rows = [
+    ['ගිලුණු පරිමාව', `${nf(P.Vsub * 1e6, 1)} cm³`],
+    ['U = Vρg', `${nf(P.U, 3)} N`],
+    ['ජල මට්ටම ඉහළ ගිය උස Δh', `${nf(P.dh * 1000, 2)} mm`],
+    ['පතුලේ පීඩනය hρg', `${nf(P.P, 1)} Pa`],
+    ['ΔP = Δhρg', `+ ${nf(P.dP, 1)} Pa`],
+    ['ΔP × A', `${nf(P.dPA, 3)} N = U`],
+  ];
+  rows.forEach(([a, b], i) => { text(c, a, px, 68 + i * 26, '#636e72', 13, 'left', 700); text(c, b, px + pw, 68 + i * 26, i === 3 ? '#0984e3' : '#2d3436', 14, 'right', 800); });
+  // tilt readout
+  const tilt = P.deg > 0.15 ? 'බඳුන් පැත්ත පහළට' : P.deg < -0.15 ? 'බර පැත්ත පහළට' : 'තුලිතයි';
+  text(c, `ඇලවීම ${nf(Math.abs(P.deg), 1)}° — ${tilt}`, PVX, 590, P.deg > 0.15 ? '#d35400' : '#27ae60', 14, 'center', 800);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('sS').value = S.s * 100; $('dS').value = S.d * 100;
+  show('dVal', nf(S.d * 100, 1));
+}
+function updateStatus() {
+  const P = compute(), st = $('status');
+  show('sVal', sg(S.s * 100));
+  if (document.activeElement !== $('sS')) $('sS').value = S.s * 100;
+  st.classList.remove('ok', 'limit', 'move');
+  let state;
+  if (P.x <= 0 && Math.abs(P.deg) < 0.15) { state = 'ඇඟිල්ල ජලයෙන් පිටත — තරාදිය තුලිතයි'; st.classList.add('ok'); }
+  else if (!P.settled) { state = 'තරාදිය දෝලනය වෙමින් / චලනය වෙමින්…'; st.classList.add('move'); }
+  else if (P.x > 0) { state = 'ඇඟිල්ල ගිලී ඇත — බඳුන් තැටිය පහළට'; st.classList.add('limit'); }
+  else { state = 'තුලිතයි'; st.classList.add('ok'); }
+  show('stState', state);
+  show('stV', `${nf(P.Vsub * 1e6, 1)} cm³`);
+  show('stU', `${nf(P.U, 3)} N`);
+  show('stFL', `10 + U = ${nf(P.FL, 3)} N`);
+  show('stFR', `${nf(P.FR, 3)} N`);
+  show('stP', `${nf(P.P, 1)} Pa (+${nf(P.dP, 1)})`);
+  show('stPA', `${nf(P.dPA, 3)} N`);
+  $('btnGo').textContent = S.go ? '⏸ නවතින්න' : S.s > 0.059 ? '⬆ ඇඟිල්ල ඉවතට' : '⬇ ඇඟිල්ල ගිල්වන්න';
+}
+function wire() {
+  $('sS').addEventListener('input', e => set('s', +e.target.value / 100));
+  $('dS').addEventListener('input', e => set('d', +e.target.value / 100));
+  $('btnGo').addEventListener('click', () => { S.go = S.go ? 0 : (S.s > 0.059 ? -1 : 1); });
+  $('btnReset').addEventListener('click', reset);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    set('preset', b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, physics, settle, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
