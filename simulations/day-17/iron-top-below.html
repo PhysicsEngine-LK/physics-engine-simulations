@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>යකඩ මත තැබීම සහ යටින් එල්ලීම (Q483) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q483 · ඉපිලීම</span></div>
+  <h1>ලී කුට්ටිය ගිල්වීම — යකඩ මත තැබීම (P) සහ යටින් එල්ලීම (Q)</h1>
+  <p class="sub">(P) හි යකඩ ජලයෙන් ඉහළ ඇති නිසා එහි මුළු බරම කුට්ටිය පහළට තල්ලු කරයි. (Q) හි යකඩ ද ජලයේ ගිලී ඇති නිසා <b>යකඩ මත ද උඩුකුරු තෙරපුමක්</b> ඇත — එහි ඵලදායී බර අඩු ය. එබැවින් (Q) හි කුට්ටිය ගිල්වීමට <b>වැඩි යකඩ ස්කන්ධයක්</b> අවශ්‍ය වේ. යකඩ ස්කන්ධය වෙනස් කර කුට්ටි දෙක එකවර බලන්න.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div><label>යකඩ ස්කන්ධය m = <span class="v" id="mVal">0</span> kg</label><input type="range" id="mS" min="0" max="0.6" step="0.001" value="0"></div>
+      <div><label>ලෝහයේ ඝනත්වය ρ<sub>L</sub> = <span class="v" id="rVal">8000</span> kg m⁻³</label><input type="range" id="rS" min="2700" max="11300" step="100" value="8000"></div>
+      <div class="btns">
+        <button class="met" data-r="2700">ඇලුමිනියම් 2700</button>
+        <button class="met on" data-r="8000">යකඩ 8000</button>
+        <button class="met" data-r="11300">ඊයම් 11300</button>
+      </div>
+      <div class="btns">
+        <button data-preset="p">(i) m = 0.400 kg</button>
+        <button data-preset="q">(ii) m = 0.457 kg</button>
+        <button id="btn0">↺ m = 0</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">ලී කුට්ටිය: V = 1.0 × 10⁻³ m³ (පැත්ත 10 cm), ඝනත්වය 600 kg m⁻³ → බර 6 N, සම්පූර්ණයෙන් ගිලුණු විට U = 10 N. ජලය 1000 kg m⁻³, g = 10 m s⁻².</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>(P) කුට්ටියේ ගිලුණු භාගය</small><span id="sfP">–</span></div>
+      <div><small>(Q) කුට්ටියේ ගිලුණු භාගය</small><span id="sfQ">–</span></div>
+      <div><small>යකඩ මත උඩුකුරු තෙරපුම (Q)</small><span id="sUi">–</span></div>
+      <div><small>(P) ගිල්වීමට අවශ්‍ය m</small><span id="smP">–</span></div>
+      <div><small>(Q) ගිල්වීමට අවශ්‍ය m</small><span id="smQ">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q483</span>V = 1.0 × 10⁻³ m³, 600 kg m⁻³ ලී කුට්ටිය — යකඩ මත (P) සහ යටින් (Q)</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">ලී කුට්ටිය</div>
+      <div class="l m">W<sub>ලී</sub> = 1.0 × 10⁻³ × 600 × 10 = 6 N</div>
+      <div class="l m">U<sub>ලී</sub> = 1.0 × 10⁻³ × 1000 × 10 = 10 N <span class="si">(සම්පූර්ණයෙන් ගිලුණු විට)</span></div>
+      <div class="dh">(i) (P) — යකඩ කුට්ටිය මත</div>
+      <div class="l">• යකඩ ජලයෙන් ඉහළ ඇත; එය මත උඩුකුරු තෙරපුමක් නැත:</div>
+      <div class="l m">W<sub>ලී</sub> + mg = U<sub>ලී</sub> <span class="tg">—— (1)</span></div>
+      <div class="l m">6 + 10m = 10</div>
+      <div class="l m"><span class="res"><b>m = 0.4 kg</b></span></div>
+      <div class="dh">(ii) (Q) — යකඩ යටින් එල්ලා ඇත</div>
+      <div class="l">• යකඩ පරිමාව <span class="fr"><span>m</span><span>8000</span></span> නිසා එය මත උඩුකුරු තෙරපුම:</div>
+      <div class="l m">U<sub>යකඩ</sub> = <span class="fr"><span>m</span><span>8000</span></span> × 1000 × 10 = 1.25m</div>
+      <div class="l m">W<sub>ලී</sub> + mg = U<sub>ලී</sub> + U<sub>යකඩ</sub> <span class="tg">—— (2)</span></div>
+      <div class="l m">6 + 10m = 10 + 1.25m</div>
+      <div class="l m">8.75m = 4</div>
+      <div class="l m"><span class="res"><b>m ≈ 0.457 kg</b></span></div>
+      <div class="dh">(iii) (ii) හි ස්කන්ධය වැඩි වන්නේ ඇයි?</div>
+      <div class="l">• (Q) හි යකඩ ජලයේ ගිලී ඇති නිසා එය මත ද උඩුකුරු තෙරපුමක් ක්‍රියා කරයි. එවිට යකඩවල ඵලදායී බර (mg − U<sub>යකඩ</sub>) අඩු වන නිසා, එම 4 N පරතරය පිරවීමට වැඩි ස්කන්ධයක් අවශ්‍ය වේ.</div>
+      <div class="l">• ඊයම් (ඝනත්වය වැඩි) භාවිත කළ විට U<sub>යකඩ</sub> කුඩා වන නිසා (P) සහ (Q) අතර වෙනස අඩු වේ. ඇලුමිනියම් සඳහා වෙනස විශාලයි.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="p">▶ m = 0.400 kg</button><button data-preset="q">▶ m = 0.457 kg</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+
+// ===================== physics core (no DOM) =====================
+const g = 10, RHO = 1000, VB = 1e-3, DB = 600, WB = VB * DB * g, UB = VB * RHO * g;
+const S = { m: 0, rL: 8000, fP: 0.6, fQ: 0.6 };
+
+function solve(m, rL) {
+  const Wi = m * g, Ui = m / rL * RHO * g;
+  const fP = (WB + Wi) / UB;                 // iron above water
+  const fQ = (WB + Wi - Ui) / UB;            // iron fully under water
+  const mP = (UB - WB) / g, mQ = (UB - WB) / (g - RHO * g / rL);
+  return { Wi, Ui, fP, fQ, mP, mQ };
+}
+function compute() { return solve(S.m, S.rL); }
+// a fraction > 1 means the block sinks; the drawing parks it on the floor (value 2)
+const tgt = f => f > 1 + 1e-9 ? 2 : f;
+function step(dt) {
+  const C = compute(), tP = tgt(C.fP), tQ = tgt(C.fQ);
+  while (dt > 1e-9) { const h = Math.min(dt, 0.01); dt -= h; S.fP += (tP - S.fP) * Math.min(1, 3 * h); S.fQ += (tQ - S.fQ) * Math.min(1, 3 * h); }
+  if (Math.abs(S.fP - tP) < 1e-5) S.fP = tP; if (Math.abs(S.fQ - tQ) < 1e-5) S.fQ = tQ;
+  return S;
+}
+function settle() { const C = compute(); S.fP = tgt(C.fP); S.fQ = tgt(C.fQ); }
+const PRESETS = {
+  p: () => { S.m = 0.4; },
+  q: () => { S.m = +solve(0, S.rL).mQ.toFixed(3); },
+};
+function reset() { Object.assign(S, { m: 0, rL: 8000 }); settle(); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'preset') PRESETS[v]();
+  else if (p === 'm' || p === 'rL') S[p] = +v;
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+
+// ===================== drawing =====================
+const W = 900, H = 600;
+let cS;
+const PXM = 1500, BS = 0.1 * PXM, LV = 250, FLOOR = 540, STR = 46;
+const TANKS = [{ k: 'P', x0: 25, x1: 285 }, { k: 'Q', x0: 320, x1: 580 }];
+const COL = { U: '#0984e3', W: '#d63031' };
+function wood(c, x, y) {
+  c.fillStyle = '#e1b382'; c.fillRect(x, y, BS, BS);
+  c.strokeStyle = 'rgba(141,85,36,.35)'; c.lineWidth = 1.5;
+  for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(x + 6, y + k * BS / 4); c.bezierCurveTo(x + BS * .35, y + k * BS / 4 - 5, x + BS * .65, y + k * BS / 4 + 5, x + BS - 6, y + k * BS / 4); c.stroke(); }
+}
+function iron(c, x, y, s) { c.fillStyle = '#636e72'; c.fillRect(x, y, s, s); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.strokeRect(x, y, s, s); }
+function draw() {
+  const c = cS.ctx, C = compute(); c.clearRect(0, 0, W, H);
+  const side = Math.cbrt(S.m / S.rL) * PXM;
+  TANKS.forEach(T => {
+    const cx = (T.x0 + T.x1) / 2, bx = cx - BS / 2, f = T.k === 'P' ? S.fP : S.fQ;
+    // block bottom position
+    let bb;
+    if (f <= 1) bb = LV + f * BS;
+    else bb = T.k === 'P' ? FLOOR : FLOOR - side - STR;
+    const bt = bb - BS;
+    c.fillStyle = 'rgba(116,185,255,0.55)'; c.fillRect(T.x0, LV, T.x1 - T.x0, FLOOR - LV);
+    wood(c, bx, bt);
+    if (S.m > 0) {
+      if (T.k === 'P') iron(c, cx - side / 2, bt - side, side);
+      else {
+        c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, bb); c.lineTo(cx, bb + STR); c.stroke();
+        iron(c, cx - side / 2, bb + STR, side);
+      }
+    }
+    // water in front of the submerged part of the block
+    const sTop = Math.max(bt, LV);
+    if (bb > sTop) { c.fillStyle = 'rgba(116,185,255,0.55)'; c.fillRect(bx, sTop, BS, bb - sTop); }
+    c.strokeStyle = '#8d5524'; c.lineWidth = 2; c.strokeRect(bx, bt, BS, BS);
+    if (S.m > 0 && T.k === 'Q') { c.fillStyle = 'rgba(116,185,255,0.35)'; c.fillRect(cx - side / 2, bb + STR, side, side); }
+    c.strokeStyle = '#0984e3'; c.lineWidth = 2; c.beginPath(); c.moveTo(T.x0, LV); c.lineTo(T.x1, LV); c.stroke();
+    c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.beginPath(); c.moveTo(T.x0, 140); c.lineTo(T.x0, FLOOR + 2); c.lineTo(T.x1, FLOOR + 2); c.lineTo(T.x1, 140); c.stroke();
+    text(c, `(${T.k})`, cx, 40, '#6c5ce7', 22, 'center', 800);
+    text(c, T.k === 'P' ? 'යකඩ කුට්ටිය මත' : 'යකඩ යටින් එල්ලා', cx, 68, '#2c3e50', 14, 'center', 800);
+    const fr = T.k === 'P' ? C.fP : C.fQ;
+    const lab = fr > 1 + 1e-9 ? 'ගිලේ!' : Math.abs(fr - 1) < 2e-3 ? 'හරියටම ගිලී ඇත ✓' : `ගිලුණු භාගය ${nf(fr, 3)}`;
+    text(c, lab, cx, 100, fr > 1 + 1e-9 ? '#d63031' : Math.abs(fr - 1) < 2e-3 ? '#27ae60' : '#2c3e50', 15, 'center', 800);
+  });
+
+  // ---------- right panel ----------
+  c.strokeStyle = '#dfe6e9'; c.lineWidth = 2; c.beginPath(); c.moveTo(612, 20); c.lineTo(612, 580); c.stroke();
+  const ref = 16;
+  text(c, '(P) — යකඩ ජලයෙන් ඉහළ', 756, 36, '#6c5ce7', 15, 'center', 800);
+  bar(c, 640, 70, 230, 14, Math.min(C.fP, 1) * UB / ref, COL.U, 'U(ලී)', `${nf(Math.min(C.fP, 1) * UB, 2)} N`);
+  bar(c, 640, 112, 230, 14, (WB + C.Wi) / ref, COL.W, 'W(ලී) + mg', `${nf(WB + C.Wi, 2)} N`);
+  text(c, '6 + 10m = U(ලී)', 756, 146, '#2c3e50', 14, 'center', 800);
+  text(c, '(Q) — යකඩ ද ගිලී ඇත', 756, 196, '#6c5ce7', 15, 'center', 800);
+  bar(c, 640, 230, 230, 14, (Math.min(C.fQ, 1) * UB + C.Ui) / ref, COL.U, 'U(ලී) + U(යකඩ)', `${nf(Math.min(C.fQ, 1) * UB, 2)} + ${nf(C.Ui, 2)} N`);
+  bar(c, 640, 272, 230, 14, (WB + C.Wi) / ref, COL.W, 'W(ලී) + mg', `${nf(WB + C.Wi, 2)} N`);
+  text(c, `6 + 10m = U(ලී) + ${nf(RHO * g / S.rL, 3)}m`, 756, 306, '#2c3e50', 14, 'center', 800);
+  c.fillStyle = '#f1efff'; c.beginPath(); c.roundRect(630, 340, 252, 150, 10); c.fill();
+  text(c, 'හරියටම ගිල්වීමට අවශ්‍ය m', 756, 362, '#2c3e50', 14, 'center', 800);
+  text(c, `(P):  4 / 10 = ${nf(C.mP, 3)} kg`, 756, 394, '#6c5ce7', 16, 'center', 800);
+  text(c, `(Q):  4 / ${nf(10 - RHO * g / S.rL, 3)} = ${nf(C.mQ, 3)} kg`, 756, 424, '#6c5ce7', 16, 'center', 800);
+  text(c, `වෙනස = ${nf(C.mQ - C.mP, 3)} kg`, 756, 458, '#d35400', 15, 'center', 800);
+  text(c, `ලෝහ ඝනත්වය ${S.rL} kg m⁻³`, 756, 520, '#636e72', 13, 'center', 700);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('mS').value = S.m; show('mVal', nf(S.m, 3));
+  $('rS').value = S.rL; show('rVal', S.rL);
+  document.querySelectorAll('.met').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rL));
+}
+function updateStatus() {
+  const C = compute(), st = $('status'); st.classList.remove('ok', 'limit', 'move');
+  const sinkP = C.fP > 1 + 1e-9, sinkQ = C.fQ > 1 + 1e-9;
+  let s, cl;
+  if (sinkP && sinkQ) { s = 'දෙකම ගිලේ'; cl = 'move'; }
+  else if (sinkP) { s = '(P) ගිලේ, නමුත් (Q) තවම පාවේ!'; cl = 'move'; }
+  else if (Math.abs(C.fP - 1) < 2e-3) { s = '(P) හරියටම ගිලී ඇත — (Q) තවම පාවේ'; cl = 'limit'; }
+  else if (Math.abs(C.fQ - 1) < 2e-3) { s = '(Q) හරියටම ගිලී ඇත'; cl = 'limit'; }
+  else { s = 'දෙකම පාවේ — (Q) අඩුවෙන් ගිලී ඇත'; cl = 'ok'; }
+  st.classList.add(cl); show('stState', s);
+  show('sfP', sinkP ? '> 1 (ගිලේ)' : nf(C.fP, 3));
+  show('sfQ', sinkQ ? '> 1 (ගිලේ)' : nf(C.fQ, 3));
+  show('sUi', `${nf(C.Ui, 3)} N`);
+  show('smP', `${nf(C.mP, 3)} kg`);
+  show('smQ', `${nf(C.mQ, 3)} kg`);
+}
+function wire() {
+  $('mS').addEventListener('input', e => set('m', e.target.value));
+  $('rS').addEventListener('input', e => set('rL', e.target.value));
+  document.querySelectorAll('.met').forEach(b => b.addEventListener('click', () => set('rL', b.dataset.r)));
+  $('btn0').addEventListener('click', () => set('m', 0));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    set('preset', b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); settle(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw, settle };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>හෙයාර් උපකරණය — h₁ρ₁ = h₂ρ₂ (Q491) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q491 · හෙයාර් උපකරණය</span></div>
+  <h1>හෙයාර් උපකරණය — ද්‍රවයක සාපේක්ෂ ඝනත්වය</h1>
+  <p class="sub">නළය තුළ වාතයේ පීඩනය <b>P</b> අඩු කළ විට, බඳුන් දෙකේ පෘෂ්ඨ මත ඇති <b>P₀</b> මගින් ද්‍රව නළ තුළට තල්ලු වේ. නළ දෙකේම ඉහළ ඇත්තේ එකම වාතය නිසා <b>P + h₁ρ₁g = P₀ = P + h₂ρ₂g</b>. එබැවින් <b>h₁ρ₁ = h₂ρ₂</b> සහ <b>S<sub>X</sub> = h₁ / h₂</b>. නළවල විෂ්කම්භය මෙයට ඇතුළත් නොවේ.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div><label>ඉවත් කළ වාතය: P₀ − P = <span class="v" id="dpVal">0</span> Pa</label><input type="range" id="dpS" min="0" max="2000" step="10" value="0"></div>
+      <div><label>X හි ඝනත්වය ρ<sub>X</sub> = <span class="v" id="rVal">1250</span> kg m⁻³</label><input type="range" id="rS" min="800" max="1600" step="10" value="1250"></div>
+      <div class="btns">
+        <span class="note" style="margin:0">වම් නළය (ජලය):</span>
+        <button class="wl on" data-w="thin">සිහින්</button><button class="wl" data-w="wide">මහත්</button>
+        <span class="note" style="margin:0">දකුණු නළය (X):</span>
+        <button class="wr on" data-w="thin">සිහින්</button><button class="wr" data-w="wide">මහත්</button>
+      </div>
+      <div class="btns">
+        <button data-preset="ii">Q491 (ii), (iii)</button>
+        <button data-preset="iv">Q491 (iv)</button>
+        <button class="warnb" id="btnOpen">කලම්පය විවෘත කරන්න</button>
+      </div>
+      <div class="btns">
+        <button class="go" id="btnRec">● පාඨාංක සටහන් කරන්න</button>
+        <button id="btnClr">↺ ප්‍රස්තාරය මකන්න</button>
+      </div>
+      <div class="btns"><span class="note" style="margin:0">P₀ = 1.0 × 10⁵ Pa, ρ<sub>w</sub> = 1000 kg m⁻³, g = 10 m s⁻². උස මනින්නේ බඳුනේ ද්‍රව පෘෂ්ඨයේ සිට ය. P₀ − P විවිධ අගයන්ට සකසා පාඨාංක කිහිපයක් සටහන් කරන්න — h₁ එදිරියෙන් h₂ ප්‍රස්තාරයේ අනුක්‍රමණය = S<sub>X</sub>.</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>නළය තුළ පීඩනය P</small><span id="sP">–</span></div>
+      <div><small>ජල කඳ h₁</small><span id="sh1">–</span></div>
+      <div><small>X කඳ h₂</small><span id="sh2">–</span></div>
+      <div><small>h₁ρ<sub>w</sub>g = h₂ρ<sub>X</sub>g</small><span id="sEq">–</span></div>
+      <div><small>S<sub>X</sub> = h₁ / h₂</small><span id="sS">–</span></div>
+      <div><small>ප්‍රස්තාරයෙන් S<sub>X</sub></small><span id="sG">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම (පන්තියේ ගැටලුව)</h2>
+  <details>
+    <summary><span class="qtag">Q491</span>h₁ = 15.0 cm, h₂ = 12.0 cm — P, ρ<sub>X</sub>, නව උස, විෂ්කම්භය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) ද්‍රව ඉහළ නගින්නේ ඇයි?</div>
+      <div class="l">• වාතය ඉවත් කළ විට නළය තුළ පීඩනය P, වායුගෝලීය පීඩනය P₀ ට වඩා අඩු වේ.</div>
+      <div class="l">• බඳුන්වල පෘෂ්ඨ මත P₀ ක්‍රියා කරන නිසා ද්‍රවය නළ තුළට තල්ලු වේ. නළයේ පතුලේ මට්ටමේ (බඳුනේ පෘෂ්ඨ මට්ටමේ) පීඩනය P₀ වන තෙක් ද්‍රවය ඉහළ නගී:</div>
+      <div class="l m">P + hρg = P₀ <span class="tg">—— (1)</span></div>
+      <div class="dh">(ii) නළය තුළ වාතයේ පීඩනය</div>
+      <div class="l m">P = P₀ − h₁ρ<sub>w</sub>g <span class="tg">—— (2)</span></div>
+      <div class="l m">P = 1.0 × 10⁵ − 0.15 × 1000 × 10</div>
+      <div class="l m"><span class="res"><b>P = 9.85 × 10⁴ Pa</b></span></div>
+      <div class="dh">(iii) X හි ඝනත්වය</div>
+      <div class="l">• නළ දෙකේම ඉහළ එකම වාතය (පීඩනය P) ඇති නිසා:</div>
+      <div class="l m">h₁ρ<sub>w</sub>g = h₂ρ<sub>X</sub>g <span class="tg">—— (3)</span></div>
+      <div class="l m">ρ<sub>X</sub> = <span class="fr"><span>h₁ρ<sub>w</sub></span><span>h₂</span></span> = <span class="fr"><span>0.15 × 1000</span><span>0.12</span></span></div>
+      <div class="l m"><span class="res"><b>ρ<sub>X</sub> = 1250 kg m⁻³</b></span></div>
+      <div class="dh">(iv) h₁ = 20.0 cm වූ විට</div>
+      <div class="l m">h₂′ = <span class="fr"><span>h₁′ρ<sub>w</sub></span><span>ρ<sub>X</sub></span></span> = <span class="fr"><span>0.20 × 1000</span><span>1250</span></span></div>
+      <div class="l m"><span class="res"><b>h₂′ = 0.16 m = 16.0 cm</b></span></div>
+      <div class="dh">(v) විෂ්කම්භය වැදගත් නොවන්නේ ඇයි?</div>
+      <div class="l">• ද්‍රව කඳකින් ඇති වන පීඩනය hρg රඳා පවතින්නේ සිරස් උස මත පමණි; හරස්කඩ වර්ගඵලය මත නොවේ. (3) සමීකරණයට විෂ්කම්භය ඇතුළත් නොවේ.</div>
+      <div class="l">• Simulation එකේ "මහත්" බොත්තම ඔබා බලන්න — h₁ සහ h₂ වෙනස් නොවේ.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="ii">▶ (ii), (iii)</button><button data-preset="iv">▶ (iv)</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+
+// ===================== physics core (no DOM) =====================
+const g = 10, P0 = 1.0e5, RW = 1000;
+const S = { dp: 0, dpNow: 0, rhoX: 1250, wl: 'thin', wr: 'thin', pts: [] };
+
+function compute(dp = S.dpNow) {
+  const h1 = dp / (RW * g), h2 = dp / (S.rhoX * g);
+  return { P: P0 - dp, h1, h2, ratio: h2 > 1e-9 ? h1 / h2 : NaN, SX: S.rhoX / RW };
+}
+function step(dt) {
+  while (dt > 1e-9) { const h = Math.min(dt, 0.01); dt -= h; S.dpNow += (S.dp - S.dpNow) * Math.min(1, 3 * h); }
+  if (Math.abs(S.dp - S.dpNow) < 0.5) S.dpNow = S.dp;
+  return S;
+}
+function graphSlope() {
+  let sxy = 0, sxx = 0;
+  S.pts.forEach(p => { sxy += p.h2 * p.h1; sxx += p.h2 * p.h2; });
+  return sxx > 0 ? sxy / sxx : NaN;
+}
+function record() { const C = compute(S.dp); if (C.h1 > 0.005) S.pts.push({ h1: C.h1, h2: C.h2 }); return S.pts.length; }
+const PRESETS = {
+  ii: () => { Object.assign(S, { dp: 1500, rhoX: 1250 }); },
+  iv: () => { Object.assign(S, { dp: 2000, rhoX: 1250 }); },
+};
+function settle() { S.dpNow = S.dp; }
+function reset() { Object.assign(S, { dp: 0, dpNow: 0, rhoX: 1250, wl: 'thin', wr: 'thin', pts: [] }); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'preset') PRESETS[v]();
+  else if (p === 'dp' || p === 'rhoX') S[p] = +v;
+  else if (p === 'wl' || p === 'wr') S[p] = v;
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+
+// ===================== drawing =====================
+const W = 900, H = 600;
+let cS;
+const PXCM = 14, LV = 470, TABLE = 545, XL = 190, XR = 430, XT = 310, TEE = 88, BW = 140, BT = 405;
+const WID = { thin: 10, wide: 24 };
+const COL = { w: 'rgba(116,185,255,0.75)', wl: '#0984e3', x: 'rgba(225,112,85,0.7)', xl: '#d35400', glass: '#2d3436' };
+
+function beaker(c, cx, fill, line, name) {
+  const x0 = cx - BW / 2, x1 = cx + BW / 2;
+  c.fillStyle = fill; c.fillRect(x0, LV, BW, TABLE - LV);
+  c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, LV); c.lineTo(x1, LV); c.stroke();
+  c.strokeStyle = '#636e72'; c.lineWidth = 3; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x0 - 6, BT - 4); c.lineTo(x0, BT); c.lineTo(x0, TABLE); c.lineTo(x1, TABLE); c.lineTo(x1, BT); c.stroke();
+  text(c, name, cx + (cx < XT ? -36 : 36), TABLE - 18, line, 14, 'center', 800);
+}
+function tubeCol(c, x, w, h, fill, line) {
+  // liquid inside the tube: from the bottom of the tube (in the beaker) up to LV − h
+  const top = LV - h * 100 * PXCM, bot = 520;
+  c.fillStyle = fill; c.fillRect(x - w / 2, top, w, bot - top);
+  c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.moveTo(x - w / 2, top); c.lineTo(x + w / 2, top); c.stroke();
+  return top;
+}
+function glassTube(c, x, w) {
+  c.strokeStyle = COL.glass; c.lineWidth = 2.2;
+  c.beginPath(); c.moveTo(x - w / 2 - 1, 520); c.lineTo(x - w / 2 - 1, TEE + 12); c.stroke();
+  c.beginPath(); c.moveTo(x + w / 2 + 1, 520); c.lineTo(x + w / 2 + 1, TEE + 12); c.stroke();
+}
+function dim(c, x, y1, y2, label, col, side) {
+  if (y1 - y2 < 4) return;
+  c.strokeStyle = col; c.lineWidth = 1; c.setLineDash([3, 3]);
+  c.beginPath(); c.moveTo(x - 10, y2); c.lineTo(x + 10, y2); c.stroke(); c.setLineDash([]);
+  arrow(c, x, (y1 + y2) / 2, x, y2 + 1, col, 2); arrow(c, x, (y1 + y2) / 2, x, y1 - 1, col, 2);
+  text(c, label, x + (side < 0 ? -8 : 8), (y1 + y2) / 2, col, 15, side < 0 ? 'right' : 'left', 800);
+}
+function draw() {
+  const c = cS.ctx, C = compute(); c.clearRect(0, 0, W, H);
+  // table
+  c.fillStyle = '#b2967d'; c.fillRect(20, TABLE, 580, 10);
+  // retort stand
+  c.fillStyle = '#636e72'; c.fillRect(530, TABLE - 10, 70, 10); c.fillRect(560, 60, 7, TABLE - 70);
+  c.fillRect(XL - 20, 138, 563 - XL + 20, 6);
+  // ruler between the beakers
+  c.fillStyle = '#fff7d6'; c.strokeStyle = '#b8a25a'; c.lineWidth = 1.5;
+  c.fillRect(XT - 13, LV - 25 * PXCM - 8, 26, TABLE - (LV - 25 * PXCM - 8)); c.strokeRect(XT - 13, LV - 25 * PXCM - 8, 26, TABLE - (LV - 25 * PXCM - 8));
+  for (let k = 0; k <= 25; k++) {
+    const y = LV - k * PXCM, L = k % 5 ? 6 : 12;
+    c.strokeStyle = '#7f6b2a'; c.lineWidth = 1; c.beginPath(); c.moveTo(XT - 13, y); c.lineTo(XT - 13 + L, y); c.stroke();
+    if (k % 5 === 0) text(c, String(k), XT + 8, y, '#7f6b2a', 10, 'center', 700);
+  }
+  text(c, 'cm', XT, LV + 14, '#7f6b2a', 10, 'center', 700);
+  beaker(c, XL, COL.w, COL.wl, 'ජලය');
+  beaker(c, XR, COL.x, COL.xl, 'ද්‍රවය X');
+  const wL = WID[S.wl], wR = WID[S.wr];
+  const t1 = tubeCol(c, XL, wL, C.h1, COL.w, COL.wl), t2 = tubeCol(c, XR, wR, C.h2, COL.x, COL.xl);
+  // inverted-U glass + tee
+  glassTube(c, XL, wL); glassTube(c, XR, wR);
+  c.strokeStyle = COL.glass; c.lineWidth = 2.2;
+  c.beginPath(); c.moveTo(XL - wL / 2 - 1, TEE + 12); c.quadraticCurveTo(XL - wL / 2 - 1, TEE - 8, XL + 14, TEE - 8); c.lineTo(XT - 6, TEE - 8); c.lineTo(XT - 6, 40); c.stroke();
+  c.beginPath(); c.moveTo(XR + wR / 2 + 1, TEE + 12); c.quadraticCurveTo(XR + wR / 2 + 1, TEE - 8, XR - 14, TEE - 8); c.lineTo(XT + 6, TEE - 8); c.lineTo(XT + 6, 40); c.stroke();
+  c.beginPath(); c.moveTo(XL + wL / 2 + 1, TEE + 12); c.quadraticCurveTo(XL + wL / 2 + 1, TEE + 4, XL + 14, TEE + 4); c.lineTo(XR - 14, TEE + 4); c.quadraticCurveTo(XR - wR / 2 - 1, TEE + 4, XR - wR / 2 - 1, TEE + 12); c.stroke();
+  // rubber tube + clip
+  c.fillStyle = '#6d4c41'; c.fillRect(XT - 8, 10, 16, 34);
+  const open = S.dp === 0 && S.dpNow < 1;
+  c.fillStyle = open ? '#b2bec3' : '#e17055';
+  c.fillRect(XT - 20, 22, 40, 7);
+  text(c, open ? 'කලම්පය (විවෘත)' : 'කලම්පය', XT + 28, 25, open ? '#636e72' : '#d35400', 13, 'left', 800);
+  // air label inside
+  text(c, `නළය තුළ P = ${big(C.P, 0)} Pa`, XT - 16, 58, '#6c5ce7', 15, 'right', 800);
+  // P0 arrows on the beaker surfaces
+  [XL, XR].forEach(x => {
+    const ox = x + (x === XL ? -42 : 42);
+    harrow(c, ox, LV - 40, ox, LV - 3, '#636e72', 3);
+    text(c, 'P₀', ox + (x === XL ? -8 : 8), LV - 46, '#636e72', 14, x === XL ? 'right' : 'left', 800);
+  });
+  // heights
+  dim(c, XL - wL / 2 - 26, LV, t1, `h₁ = ${nf(C.h1 * 100, 1)} cm`, COL.wl, -1);
+  dim(c, XR + wR / 2 + 26, LV, t2, `h₂ = ${nf(C.h2 * 100, 1)} cm`, COL.xl, 1);
+  // level line through both surfaces
+  c.strokeStyle = 'rgba(45,52,54,.35)'; c.setLineDash([6, 5]); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(40, LV); c.lineTo(600, LV); c.stroke(); c.setLineDash([]);
+
+  // ---------- graph panel ----------
+  c.strokeStyle = '#dfe6e9'; c.lineWidth = 2; c.beginPath(); c.moveTo(612, 20); c.lineTo(612, 580); c.stroke();
+  text(c, 'h₁ එදිරියෙන් h₂', 755, 34, '#6c5ce7', 16, 'center', 800);
+  const gx0 = 660, gy0 = 330, gw = 210, gh = 250, MX = 25;
+  const X = h => gx0 + h * 100 / MX * gw, Y = h => gy0 - h * 100 / MX * gh;
+  c.strokeStyle = '#eef0f4'; c.lineWidth = 1;
+  for (let k = 5; k <= MX; k += 5) { c.beginPath(); c.moveTo(X(k / 100), gy0); c.lineTo(X(k / 100), gy0 - gh); c.moveTo(gx0, Y(k / 100)); c.lineTo(gx0 + gw, Y(k / 100)); c.stroke(); text(c, String(k), X(k / 100), gy0 + 12, '#636e72', 10, 'center', 600); text(c, String(k), gx0 - 6, Y(k / 100), '#636e72', 10, 'right', 600); }
+  arrow(c, gx0, gy0, gx0 + gw + 14, gy0, '#2d3436', 2); arrow(c, gx0, gy0, gx0, gy0 - gh - 14, '#2d3436', 2);
+  text(c, 'h₂ / cm', gx0 + gw, gy0 + 28, COL.xl, 13, 'right', 800);
+  text(c, 'h₁ / cm', gx0 + 6, gy0 - gh - 22, COL.wl, 13, 'left', 800);
+  const m = graphSlope();
+  if (isFinite(m)) {
+    const hEnd = Math.min(MX / 100, MX / 100 / m);
+    c.strokeStyle = '#6c5ce7'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(hEnd), Y(hEnd * m)); c.stroke();
+  }
+  S.pts.forEach(p => { c.fillStyle = '#d63031'; c.beginPath(); c.arc(X(p.h2), Y(p.h1), 5, 0, 7); c.fill(); });
+  if (C.h1 > 0.002) { c.strokeStyle = '#0984e3'; c.lineWidth = 2; c.beginPath(); c.arc(X(C.h2), Y(C.h1), 7, 0, 7); c.stroke(); }
+  text(c, 'අනුක්‍රමණය = h₁ / h₂ = S_X', 755, 380, '#2c3e50', 14, 'center', 800);
+  text(c, isFinite(m) ? `ප්‍රස්තාරයෙන්: S_X = ${nf(m, 3)}` : 'පාඨාංක සටහන් කරන්න', 755, 406, '#6c5ce7', 15, 'center', 800);
+  text(c, `ලක්ෂ්‍ය: ${S.pts.length}`, 755, 430, '#636e72', 13, 'center', 700);
+  text(c, 'ජල කඳේ පීඩනය = X කඳේ පීඩනය', 755, 480, '#2c3e50', 13, 'center', 800);
+  text(c, `${nf(C.h1, 4)} × 1000 × 10 = ${nf(C.h2, 4)} × ${S.rhoX} × 10`, 755, 504, '#2c3e50', 12, 'center', 700);
+  text(c, `= ${nf(C.h1 * RW * g, 0)} Pa = P₀ − P`, 755, 526, '#6c5ce7', 14, 'center', 800);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('dpS').value = S.dp; show('dpVal', S.dp);
+  $('rS').value = S.rhoX; show('rVal', S.rhoX);
+  document.querySelectorAll('.wl').forEach(b => b.classList.toggle('on', b.dataset.w === S.wl));
+  document.querySelectorAll('.wr').forEach(b => b.classList.toggle('on', b.dataset.w === S.wr));
+}
+function updateStatus() {
+  const C = compute(), st = $('status'); st.classList.remove('ok', 'limit', 'move');
+  const moving = Math.abs(S.dp - S.dpNow) > 2;
+  let s, cl;
+  if (S.dpNow < 1 && S.dp === 0) { s = 'P = P₀ — ද්‍රව නළ තුළ ඉහළ නොනගී'; cl = 'limit'; }
+  else if (moving) { s = S.dp < S.dpNow ? 'වාතය ඇතුළු වේ — කඳන් පහළ බසී …' : 'ද්‍රව ඉහළ නගී …'; cl = 'move'; }
+  else { s = 'සමතුලිතයි — P + h₁ρw g = P₀ = P + h₂ρX g'; cl = 'ok'; }
+  st.classList.add(cl); show('stState', s);
+  show('sP', `${big(C.P, 0)} Pa`);
+  show('sh1', `${nf(C.h1 * 100, 2)} cm`);
+  show('sh2', `${nf(C.h2 * 100, 2)} cm`);
+  show('sEq', `${nf(C.h1 * RW * g, 0)} Pa = ${nf(C.h2 * S.rhoX * g, 0)} Pa`);
+  show('sS', isFinite(C.ratio) ? nf(C.ratio, 3) : '–');
+  const m = graphSlope();
+  show('sG', isFinite(m) ? `${nf(m, 3)} → ρX = ${nf(m * 1000, 0)} kg m⁻³` : 'පාඨාංක නැත');
+}
+function wire() {
+  $('dpS').addEventListener('input', e => set('dp', e.target.value));
+  $('rS').addEventListener('input', e => { set('rhoX', e.target.value); S.pts = []; });
+  document.querySelectorAll('.wl').forEach(b => b.addEventListener('click', () => set('wl', b.dataset.w)));
+  document.querySelectorAll('.wr').forEach(b => b.addEventListener('click', () => set('wr', b.dataset.w)));
+  $('btnOpen').addEventListener('click', () => set('dp', 0));
+  $('btnRec').addEventListener('click', () => { if (Math.abs(S.dp - S.dpNow) > 2) settle(); record(); });
+  $('btnClr').addEventListener('click', () => { S.pts = []; });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    PRESETS[b.dataset.preset](); syncUI();
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw, settle, record, graphSlope };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
