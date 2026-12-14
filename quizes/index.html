@@ -6,7 +6,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quizes | Physics Engine</title>
+  <title>Daily Quizzes | Physics Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Space+Grotesk:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet" />
@@ -56,6 +56,16 @@
     .chip { align-self:flex-start; margin-top:auto; padding:5px 10px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--accent); }
     .chip.ok { border-color:rgba(74,222,128,.5); color:var(--ok); }
     .empty { color:var(--muted); padding:20px 0; }
+    /* weeks */
+    .week { margin-bottom:34px; }
+    .whead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+    .whead h3 { font:700 clamp(18px,3vw,22px) "Orbitron",sans-serif; letter-spacing:1px; color:var(--accent); }
+    .whead .wmeta { color:var(--muted); font-size:14px; }
+    .whead .units { display:flex; flex-wrap:wrap; gap:6px; }
+    .topic { padding:4px 12px; border-radius:999px; background:rgba(167,139,250,.16); border:1px solid var(--line); color:var(--text); font-family:"Iskoola Pota","Noto Sans Sinhala",sans-serif; font-size:14px; }
+    .day .dtopics { color:var(--accent); font-family:"Iskoola Pota","Noto Sans Sinhala",sans-serif; font-size:14px; }
+    .unit { padding:4px 12px; border-radius:999px; background:rgba(244,114,182,.14); border:1px solid rgba(244,114,182,.45); color:var(--text); font-family:"Iskoola Pota","Noto Sans Sinhala",sans-serif; font-size:14px; }
+    .week.now .whead h3::after { content:"THIS WEEK"; margin-left:10px; padding:3px 8px; border-radius:999px; background:var(--accent2); color:#120a22; font-size:10px; letter-spacing:1px; vertical-align:middle; }
 
     /* reader */
     .rbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 0; background:linear-gradient(#07040e 70%,transparent); }
@@ -165,20 +175,20 @@
     <header id="hero">
       <span class="eyebrow">Physics Engine</span>
       <h1>ප්‍රශ්න 10 000🔥 ක REVISION එක</h1>
-      <h2 class="subheading">Quizes</h2>
+      <h2 class="subheading">Daily Quizzes</h2>
       <p>A new set of 15 questions every weekday at 7:00 AM. Answers open at 8:00 AM (Sri Lanka time).</p>
       <div class="progress" id="progress" hidden></div>
     </header>
 
     <section id="home">
       <div id="spot"></div>
-      <h2 class="section-title">All days</h2>
-      <div class="days" id="days"><div class="empty">Loading…</div></div>
+      <h2 class="section-title">All quizzes by week</h2>
+      <div id="days"><div class="empty">Loading…</div></div>
     </section>
 
     <section id="reader" hidden>
       <div class="rbar">
-        <a class="btn" href="#">← All days</a>
+        <a class="btn" href="#">← All quizzes</a>
         <span class="grow"></span>
         <button class="btn" id="printBtn" type="button">🖨 Print / PDF</button>
         <div class="seg" id="viewSeg"><button data-v="quiz">Questions</button><button data-v="answers">With answers</button></div>
@@ -215,8 +225,25 @@ function fmtLeft(ms) {
 const countdown = iso => `<span class="count" data-until="${esc(iso)}">${fmtLeft(new Date(iso) - Date.now())}</span>`;
 
 /* ---------- data ---------- */
-let M = null, all = [];
+let M = null, all = [], TOPICS = null;
+// topics.json: { "41-50": ["ද්‍රවස්ථිති"], "10": [...] } (quiz number or range)
+async function loadTopics() {
+  try {
+    const r = await fetch('topics.json?t=' + Date.now(), { cache:'no-store' });
+    if (!r.ok) return [];
+    return Object.entries(await r.json()).flatMap(([k, v]) => {
+      if (!Array.isArray(v)) return [];
+      const w = k.match(/^week\s*(\d+)$/i); // "week 6": what the week heading shows instead
+      if (w) return [{ week:+w[1], topics:v.map(String) }];
+      const m = k.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      return m ? [{ from:+m[1], to:+(m[2] || m[1]), topics:v.map(String) }] : [];
+    });
+  } catch (e) { console.warn('topics', e); return []; }
+}
+const topicsOf = d => [...new Set((TOPICS || []).filter(t => d.day >= t.from && d.day <= t.to).flatMap(t => t.topics))];
+const weekTopics = w => (TOPICS || []).find(t => t.week === w)?.topics;
 async function loadManifest() {
+  if (!TOPICS) TOPICS = await loadTopics();
   try {
     const r = await fetch('manifest.json?t=' + Date.now(), { cache:'no-store' });
     if (r.ok) M = await r.json();
@@ -225,7 +252,13 @@ async function loadManifest() {
   all = [...fresh, ...LEGACY.filter(l => !fresh.some(d => d.day === l.day)).map(l => ({ ...l, legacy:true }))]
     .sort((a, b) => b.day - a.day);
 }
-const label = d => `Day ${pad(d.day)}`;
+const label = d => `Quiz ${pad(d.day)}`;
+// Week 1 = the week of Mon 12 Oct 2026 (the first quiz); a week is Monday to Friday
+const WEEK1 = Date.UTC(2026, 9, 12);
+const weekOf = date => Math.floor((Date.parse(date.slice(0, 10) + 'T00:00:00Z') - WEEK1) / (7 * 864e5)) + 1;
+const weekDate = (w, plus) => new Date(WEEK1 + ((w - 1) * 7 + plus) * 864e5).toISOString().slice(0, 10);
+const shortDate = d => asDate(d).toLocaleDateString('en-GB', { timeZone:TZ, day:'numeric', month:'short' });
+const unitsOf = days => [...new Set(days.map(d => (d.title || '').trim()).filter(Boolean))];
 const range = d => d.from != null ? `Q ${d.from}–${d.to}` : '';
 const nextRange = n => { const per = (M && M.questionsPerDay) || 15; return `Q ${(n.day - 1) * per + 1}–${n.day * per}`; };
 
@@ -235,7 +268,7 @@ function renderHome() {
   let h = '';
   if (latest && latest.date === today) {
     h = `<div class="spot"><div class="kicker">Today's quiz</div><h2>${label(latest)} · ${range(latest)}</h2>
-      <div class="meta">${fmtDate(latest.date)}${latest.title ? ' · ' + esc(latest.title) : ''}</div><div class="actions">`;
+      <div class="meta">Week ${weekOf(latest.date)} · ${fmtDate(latest.date)}${latest.title ? ' · ' + esc(latest.title) : ''}${topicsOf(latest).length ? ' · ' + esc(topicsOf(latest).join(', ')) : ''}</div><div class="actions">`;
     if (latest.legacy) h += `<a class="btn" href="${esc(latest.quizUrl)}" target="_blank" rel="noopener">Open quiz</a><a class="btn ok" href="${esc(latest.answersUrl)}" target="_blank" rel="noopener">Answers</a>`;
     else {
       h += `<a class="btn" href="#day-${latest.day}">▶ Start quiz</a>`;
@@ -246,7 +279,7 @@ function renderHome() {
   } else if (M && M.next) {
     const n = M.next;
     h = `<div class="spot"><div class="kicker">Next quiz</div><h2>${label(n)} · ${nextRange(n)}</h2>
-      <div class="meta">${fmtDate(n.date)} at ${fmtTime(n.quizAt)}</div>
+      <div class="meta">Week ${weekOf(n.date)} · ${fmtDate(n.date)} at ${fmtTime(n.quizAt)}</div>
       <div class="actions"><span class="status">Opens in ${countdown(n.quizAt)}</span></div></div>`;
   }
   $('#spot').innerHTML = h;
@@ -255,16 +288,37 @@ function renderHome() {
   const done = Math.max(0, ...all.map(d => d.to || 0));
   const p = $('#progress');
   p.hidden = !done;
-  if (done) p.innerHTML = `<span class="done">${done.toLocaleString('en-US')}</span> <span class="what">daily quiz questions done</span><span class="left">${all.length} days</span>`;
+  if (done) p.innerHTML = `<span class="done">${done.toLocaleString('en-US')}</span> <span class="what">daily quiz questions done</span><span class="left">${all.length} quizzes · ${new Set(all.map(d => weekOf(d.date))).size} weeks</span>`;
 
-  $('#days').innerHTML = all.length ? all.map(d => d.legacy
+  const dayCard = (d, showTitle, showTopics) => d.legacy
     ? `<div class="day"><span class="dnum">${label(d)}</span><span class="dmeta">${range(d)} · ${fmtDate(d.date)}</span>
         <div class="links"><a href="${esc(d.quizUrl)}" target="_blank" rel="noopener">Quiz (PDF)</a><a href="${esc(d.answersUrl)}" target="_blank" rel="noopener">Answers</a></div>
         <span class="chip ok">Answers ✓</span></div>`
     : `<a class="day" href="#day-${d.day}"><span class="dnum">${label(d)}</span><span class="dmeta">${range(d)} · ${fmtDate(d.date)}</span>
-        ${d.title ? `<span class="dtitle">${esc(d.title)}</span>` : ''}
-        ${d.answers ? '<span class="chip ok">Answers ✓</span>' : `<span class="chip">Answers ${fmtTime(d.answersAt)}</span>`}</a>`
-  ).join('') : '<div class="empty">No quizzes yet.</div>';
+        ${showTitle && d.title ? `<span class="dtitle">${esc(d.title)}</span>` : ''}
+        ${showTopics && topicsOf(d).length ? `<span class="dtopics">${esc(topicsOf(d).join(' · '))}</span>` : ''}
+        ${d.answers ? '<span class="chip ok">Answers ✓</span>' : `<span class="chip">Answers ${fmtTime(d.answersAt)}</span>`}</a>`;
+
+  // newest week first; inside a week, Monday to Friday
+  const weeks = new Map();
+  for (const d of all) {
+    const w = weekOf(d.date);
+    if (!weeks.has(w)) weeks.set(w, []);
+    weeks.get(w).push(d);
+  }
+  const thisWeek = weekOf(today);
+  $('#days').innerHTML = all.length ? [...weeks].sort((a, b) => b[0] - a[0]).map(([w, list]) => {
+    list = [...list].sort((a, b) => a.day - b.day);
+    const units = unitsOf(list);
+    const topics = weekTopics(w) || [...new Set(list.flatMap(topicsOf))];
+    const mixed = new Set(list.map(d => topicsOf(d).join('|'))).size > 1;
+    const froms = list.map(d => d.from).filter(x => x != null), tos = list.map(d => d.to).filter(x => x != null);
+    const qs = froms.length ? ` · Q ${Math.min(...froms)}–${Math.max(...tos)}` : '';
+    return `<section class="week${w === thisWeek ? ' now' : ''}" id="week-${w}">
+      <div class="whead"><h3>Week ${pad(w)}</h3><span class="wmeta">${shortDate(weekDate(w, 0))} – ${shortDate(weekDate(w, 4))}${qs}</span>
+        <div class="units">${units.map(u => `<span class="unit">${esc(u)}</span>`).join('')}${topics.map(t => `<span class="topic">${esc(t)}</span>`).join('')}</div></div>
+      <div class="days">${list.map(d => dayCard(d, units.length > 1, mixed)).join('')}</div></section>`;
+  }).join('') : '<div class="empty">No quizzes yet.</div>';
 }
 
 /* ---------- reader ---------- */
@@ -399,7 +453,7 @@ function route() {
   if (m) { openDay(+m[1], m[2] ? 'answers' : 'quiz'); scrollTo(0, 0); return; }
   reading = null; current = null; printJob++;
   document.body.classList.remove('has-print'); $('#printPages').innerHTML = '';
-  document.title = 'Quizes | Physics Engine';
+  document.title = 'Daily Quizzes | Physics Engine';
   $('#hero').hidden = false; $('#home').hidden = false; $('#reader').hidden = true;
   renderHome();
 }
