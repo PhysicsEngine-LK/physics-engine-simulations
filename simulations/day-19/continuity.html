@@ -325,7 +325,11 @@ function channels() {
     { pts: [[30, 95, HW(S.bA1), S.bv1], [320, 185, HW(S.bA1), S.bv1], [470, 250, HW(S.bA1), S.bv1]], next: 2, w: C.q1 },
     { pts: [[30, 405, HW(S.bA2), S.close2 ? 0 : S.bv2], [320, 315, HW(S.bA2), S.close2 ? 0 : S.bv2], [470, 250, HW(S.bA2), S.close2 ? 0 : S.bv2]], next: 2, w: C.q2, shut: S.close2 },
     { pts: [[455, 250, HW(S.bA3), C.v3], [870, 250, HW(S.bA3), C.v3]] }];
-  if (S.mode === 'river') return [{ pts: [[30, 210, 3.6 * S.rw, S.rv], [360, 210, 3.6 * S.rw, S.rv], [540, 210, 3.6 * S.rw2, C.v2], [870, 210, 3.6 * S.rw2, C.v2]] }];
+  if (S.mode === 'river') {
+    const y1 = 262 + 11 * S.rd, y2 = 262 + 11 * S.rd2;   // side view: surface at y = 262, 22 px per metre of depth
+    return [{ pts: [[30, 125, 3 * S.rw, S.rv], [360, 125, 3 * S.rw, S.rv], [540, 125, 3 * S.rw2, C.v2], [870, 125, 3 * S.rw2, C.v2]] },
+      { pts: [[30, y1, 11 * S.rd, S.rv], [360, y1, 11 * S.rd, S.rv], [540, y2, 11 * S.rd2, C.v2], [870, y2, 11 * S.rd2, C.v2]] }];
+  }
   const pts = [];
   for (let k = 0; k <= 24; k++) {
     const y = 0.62 * k / 24, v = Math.sqrt(S.tv0 ** 2 + 2 * g * y), A = S.tA0 * S.tv0 / v;
@@ -430,12 +434,24 @@ function draw() {
     harrow(c, 650, 250 - HW(S.bA3) - 18, 720, 250 - HW(S.bA3) - 18, RED, 3); text(c, `v₃ = ${nf(C.v3, 2)} m s⁻¹`, 730, 250 - HW(S.bA3) - 18, RED, 15, 'left', 800);
     text(c, `A₁v₁ + A₂v₂ = ${nf(C.q1, 2)} + ${nf(C.q2, 2)} = ${nf(C.q1 + C.q2, 2)} (cm² m s⁻¹) = A₃v₃`, 640, 400, '#6c5ce7', 15, 'center', 800);
   } else if (S.mode === 'river') {
-    c.fillStyle = '#c8e6c9'; c.fillRect(0, 50, W, 320);
+    // top view
+    c.fillStyle = '#c8e6c9'; c.fillRect(0, 26, W, 198);
     outline(c, chs[0], 'rgba(116,185,255,0.6)', '#6d4c41');
+    // side view: soil under the bed, water above it
+    const b1 = 262 + 22 * S.rd, b2 = 262 + 22 * S.rd2;
+    c.fillStyle = '#d7ccc8'; c.beginPath(); c.moveTo(0, b1); c.lineTo(360, b1); c.lineTo(540, b2); c.lineTo(W, b2); c.lineTo(W, 372); c.lineTo(0, 372); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(116,185,255,0.6)'; c.beginPath(); c.moveTo(0, 262); c.lineTo(W, 262); c.lineTo(W, b2); c.lineTo(540, b2); c.lineTo(360, b1); c.lineTo(0, b1); c.closePath(); c.fill();
+    c.strokeStyle = '#6d4c41'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, b1); c.lineTo(360, b1); c.lineTo(540, b2); c.lineTo(W, b2); c.stroke();
+    c.strokeStyle = '#0984e3'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 262); c.lineTo(W, 262); c.stroke();
     dots(c, chs, '#fff');
-    text(c, 'ඉහළින් පෙනුම', 20, 30, '#636e72', 14, 'left', 700);
-    harrow(c, 120, 210, 200, 210, RED, 3); text(c, `v₁ = ${nf(S.rv, 2)}`, 160, 190, RED, 15, 'center', 800);
-    harrow(c, 680, 210, 760, 210, RED, 3); text(c, `v₂ = ${nf(C.v2, 2)}`, 720, 190, RED, 15, 'center', 800);
+    text(c, 'ඉහළින් පෙනුම', 20, 14, '#636e72', 14, 'left', 700);
+    text(c, 'පැත්තෙන් පෙනුම (ගඟ දිගේ)', 20, 242, '#636e72', 14, 'left', 700);
+    harrow(c, 120, 125, 200, 125, RED, 3); text(c, `v₁ = ${nf(S.rv, 2)}`, 160, 105, RED, 15, 'center', 800);
+    harrow(c, 680, 125, 760, 125, RED, 3); text(c, `v₂ = ${nf(C.v2, 2)}`, 720, 105, RED, 15, 'center', 800);
+    [[70, S.rd, b1, 'd₁'], [780, S.rd2, b2, 'd₂']].forEach(([x, d, b, n]) => {
+      arrow(c, x, (262 + b) / 2, x, 264, EDGE, 1.5); arrow(c, x, (262 + b) / 2, x, b - 2, EDGE, 1.5);
+      text(c, `${n} = ${nf(d, 1)} m`, x + 8, (262 + b) / 2, EDGE, 14, 'left', 800);
+    });
     // cross-sections
     const sc = 7, y0 = 395;
     [[S.rw, S.rd, 200, 'ස්ථානය 1'], [S.rw2, S.rd2, 700, 'ස්ථානය 2']].forEach(([w, d, cx, nm]) => {

@@ -308,9 +308,11 @@ function lines() {
     [[205, 46], [160, 30], [115, 18]].forEach(([y, a]) => L.push(curve(x => y - a * bump(x, 450, 170), S.vt)));
     [[300, 10], [345, 6], [390, 3]].forEach(([y, a]) => L.push(curve(x => y + a * bump(x, 450, 170), S.vb)));
   } else if (S.mode === 'roof') {
-    [200, 160, 120, 80].forEach(y => L.push(curve(x => y - 18 * bump(x, 450, 200) * (240 - y) / 120, S.rv)));
+    [180, 145, 112, 80].forEach(y => L.push(curve(x => y - 30 * (y - 60) / 120 * bump(x, 450, 190), S.rv)));
   } else if (S.mode === 'spray') {
     [143, 150, 157].forEach(y => L.push({ pts: [[60, y, 0, S.sv], [440, y, 0, S.sv], [700, y - 10 + (y - 150) * 2, 0, S.sv * 0.6]] }));
+  } else if (S.mode === 'ball') {
+    ballLines().forEach(l => L.push(l));
   } else if (S.mode === 'pitot') {
     L.push({ pts: [[0, 370, 34, S.pv], [900, 370, 34, S.pv]] });
   } else if (S.mode === 'venturi') {
@@ -318,6 +320,32 @@ function lines() {
     L.push({ pts: [[0, 400, h1, C.v1], [300, 400, h1, C.v1], [380, 400, h2, C.v2], [520, 400, h2, C.v2], [600, 400, h1, C.v1], [900, 400, h1, C.v1]] });
   }
   return L.map(geom);
+}
+// flow past a spinning ball, in the ball's frame (air moves left at speed U); math axes, y up
+const BX = 380, BY = 240, BR = 52;
+let BCACHE = { spin: null, L: null };
+function ballVel(x, y) {
+  const U = -1, G = -0.9 * BR * S.spin, r2 = x * x + y * y, r = Math.sqrt(r2), c = x / r, s = y / r, k = BR * BR / r2;
+  const ur = U * c * (1 - k), ut = -U * s * (1 + k) + G / r;
+  return [ur * c - ut * s, ur * s + ut * c];
+}
+function ballLines() {
+  if (BCACHE.spin === S.spin) return BCACHE.L.map(l => ({ pts: l.pts }));
+  const L = [];
+  [-150, -112, -80, -54, -30, 30, 54, 80, 112, 150].forEach(y0 => {
+    let x = 500, y = y0; const pts = [];
+    for (let i = 0; i < 700 && x > -380; i++) {
+      const [ux, uy] = ballVel(x, y), sp = Math.hypot(ux, uy);
+      if (i % 3 === 0) pts.push([BX + x, BY - y, 0, sp]);
+      if (sp < 1e-6) break;
+      x += 4 * ux / sp; y += 4 * uy / sp;
+      const r = Math.hypot(x, y); if (r < BR + 3) { x *= (BR + 3) / r; y *= (BR + 3) / r; }
+    }
+    pts.push([BX + x, BY - y, 0, Math.hypot(...ballVel(x, y))]);
+    L.push({ pts });
+  });
+  BCACHE = { spin: S.spin, L };
+  return L.map(l => ({ pts: l.pts }));
 }
 function geom(ch) {
   ch.cum = [0];
@@ -404,10 +432,10 @@ function draw() {
     c.fillStyle = '#b2967d'; c.fillRect(0, 440, W, 40);
     c.fillStyle = '#fdf2e9'; c.fillRect(300, 280, 300, 160); c.strokeStyle = EDGE; c.lineWidth = 3; c.strokeRect(300, 280, 300, 160);
     c.fillStyle = '#ffeaa7'; c.fillRect(420, 360, 60, 80); c.strokeRect(420, 360, 60, 80);
-    const ry = 262 - S.lift;
-    c.fillStyle = '#e17055'; c.fillRect(280, ry, 340, 18); c.strokeRect(280, ry, 340, 18);
+    const ry = 241 - S.lift;   // arrows start at ry + 9, the middle of the roof
+    c.fillStyle = '#e17055'; c.beginPath(); c.moveTo(262, 284 - S.lift); c.lineTo(450, 188 - S.lift); c.lineTo(638, 284 - S.lift); c.closePath(); c.fill(); c.stroke();
     text(c, 'නිශ්චල වාතය (P₀)', 450, 320, '#636e72', 14, 'center', 800);
-    text(c, `සුළඟ v = ${S.rv} m s⁻¹ (පීඩනය අඩු)`, 450, 50, RED, 15, 'center', 800);
+    text(c, `සුළඟ v = ${S.rv} m s⁻¹ (පීඩනය අඩු)`, 450, 36, RED, 15, 'center', 800);
     const sF = 80 / Math.max(C.F, C.Wt, 1);
     if (C.F > 1) harrow(c, 400, ry + 9, 400, ry + 9 - C.F * sF, PURP, 5);
     harrow(c, 500, ry + 9, 500, ry + 9 + C.Wt * sF, EDGE, 5);
@@ -459,19 +487,30 @@ function draw() {
     });
     text(c, `v_P = v_R = ${nf(C.v1, 2)} m s⁻¹,   v_Q = ${nf(C.v2, 2)} m s⁻¹`, 450, 24, RED, 15, 'center', 800);
   } else {
-    const x = 60 + 800 * S.tb, y = 230 + S.spin * 0.00028 * (x - 60) ** 2;
-    c.strokeStyle = 'rgba(108,92,231,.5)'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath();
-    for (let xx = 60; xx <= x; xx += 10) { const yy = 230 + S.spin * 0.00028 * (xx - 60) ** 2; xx === 60 ? c.moveTo(xx, yy) : c.lineTo(xx, yy); } c.stroke(); c.setLineDash([]);
-    c.fillStyle = '#e5e7eb'; c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 26, 0, 7); c.fill(); c.stroke();
+    L.forEach(ch => polyline(c, ch, 'rgba(116,185,255,.7)'));
+    dotsOn(c, L, BLUE);
+    c.fillStyle = '#e5e7eb'; c.strokeStyle = EDGE; c.lineWidth = 2.5; c.beginPath(); c.arc(BX, BY, BR, 0, 7); c.fill(); c.stroke();
     if (S.spin) {
-      const a0 = performance.now() / 300 * S.spin;
-      c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 15, a0, a0 + 2.2 * (S.spin > 0 ? 1 : -1), S.spin < 0); c.stroke();
-      text(c, 'A', x - 24, y - 30, EDGE, 15, 'center', 800); text(c, 'B', x - 24, y + 32, EDGE, 15, 'center', 800);
-      harrow(c, x, y + 30 * S.spin, x, y + 70 * S.spin, PURP, 4);
+      const a0 = performance.now() / 300 * S.spin, a1 = a0 + 2.4 * S.spin, ex = BX + 30 * Math.cos(a1), ey = BY + 30 * Math.sin(a1);
+      c.strokeStyle = EDGE; c.lineWidth = 2.5; c.beginPath(); c.arc(BX, BY, 30, a0, a1, S.spin < 0); c.stroke();
+      harrow(c, ex - 6 * S.spin * -Math.sin(a1), ey - 6 * S.spin * Math.cos(a1), ex, ey, EDGE, 2.5);
+      harrow(c, BX, BY + (BR + 6) * S.spin, BX, BY + (BR + 66) * S.spin, PURP, 5);
+      text(c, 'F', BX + 14, BY + (BR + 50) * S.spin, PURP, 17, 'left', 800);
+      text(c, S.spin > 0 ? 'A: වේගය අඩු, පීඩනය වැඩි' : 'A: වේගය වැඩි, පීඩනය අඩු', BX + 70, BY - BR - 34, EDGE, 14, 'left', 800);
+      text(c, S.spin > 0 ? 'B: වේගය වැඩි, පීඩනය අඩු' : 'B: වේගය අඩු, පීඩනය වැඩි', BX + 70, BY + BR + 36, EDGE, 14, 'left', 800);
+    } else {
+      text(c, 'A', BX, BY - BR - 14, EDGE, 15, 'center', 800); text(c, 'B', BX, BY + BR + 16, EDGE, 15, 'center', 800);
     }
-    harrow(c, 840, 40, 740, 40, RED, 3); text(c, 'පන්දුවට සාපේක්ෂව වාතය', 730, 40, RED, 14, 'right', 800);
+    // inset: path of the ball seen from the ground
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.fillRect(14, 14, 250, 104); c.strokeStyle = '#b2bec3'; c.lineWidth = 1; c.strokeRect(14, 14, 250, 104);
+    text(c, 'පොළොවට සාපේක්ෂව ගමන් මඟ', 139, 28, '#636e72', 12, 'center', 800);
+    const py = xx => 68 + S.spin * 0.0007 * (xx - 30) ** 2, bx = 30 + 220 * S.tb;
+    c.strokeStyle = 'rgba(108,92,231,.6)'; c.setLineDash([5, 4]); c.lineWidth = 1.5; c.beginPath();
+    for (let xx = 30; xx <= bx; xx += 5) xx === 30 ? c.moveTo(xx, py(xx)) : c.lineTo(xx, py(xx)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#e5e7eb'; c.strokeStyle = EDGE; c.beginPath(); c.arc(bx, py(bx), 7, 0, 7); c.fill(); c.stroke();
+    harrow(c, 880, 446, 790, 446, RED, 3); text(c, 'පන්දුවට සාපේක්ෂව වාතය', 780, 446, RED, 14, 'right', 800);
     text(c, S.spin > 0 ? 'දක්ෂිණාවර්ත: v_A < v_B ⇒ p_A > p_B ⇒ පන්දුව පහළට වක්‍ර වේ' : S.spin < 0 ? 'වාමාවර්ත: v_A > v_B ⇒ p_A < p_B ⇒ පන්දුව ඉහළට වක්‍ර වේ' : 'භ්‍රමණය නැත: පීඩන සමාන ⇒ සරල රේඛාවක (ගුරුත්වය නොසලකා)',
-      450, 455, PURP, 15, 'center', 800);
+      380, 470, PURP, 15, 'center', 800);
   }
 }
 
