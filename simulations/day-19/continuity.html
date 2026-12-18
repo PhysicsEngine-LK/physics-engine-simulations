@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>සන්තතිකතා සමීකරණය — Q = Av (Q513–518) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+<style>
+  .modes button.on { background: #6c5ce7; color: #fff; }
+  .graphs { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q513–518 · සන්තතිකතා සමීකරණය</span></div>
+  <h1>ප්‍රවාහ ශීඝ්‍රතාව සහ සන්තතිකතා සමීකරණය</h1>
+  <p class="sub">තරලය අසම්පීඩ්‍ය නිසා ඒකක කාලයක දී නළයට ඇතුළු වන පරිමාව එයින් පිට වන පරිමාවට සමාන විය යුතු ය: <b>Q = A₁v₁ = A₂v₂</b>. හරස්කඩ කුඩා වන තැන අංශු වේගයෙන් ගමන් කරන අයුරු බලන්න. පාට කළ කොටස් දෙක ඒකක කාලයක දී හරස්කඩ පසු කරන පරිමාවයි — දෙකම සමාන ය.</p>
+  <div class="modes">
+    <button class="md on" data-m="pipe">නළය (Q513–515)</button>
+    <button class="md" data-m="branch">ශාඛා නළ (Q516)</button>
+    <button class="md" data-m="river">ගඟ (Q517)</button>
+    <button class="md" data-m="tap">කරාමය (Q518)</button>
+  </div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="m-pipe"><label>A₁ = <span class="v" id="A1v"></span> cm²</label><input type="range" id="A1" min="1" max="20" step="1"></div>
+      <div class="m-pipe"><label>A₂ = <span class="v" id="A2v"></span> cm²</label><input type="range" id="A2" min="1" max="20" step="0.5"></div>
+      <div class="m-pipe"><label>v₁ = <span class="v" id="v1v"></span> m s⁻¹</label><input type="range" id="v1" min="0.5" max="5" step="0.5"></div>
+      <div class="m-pipe btns"><span class="note" style="margin:0">තරලය:</span><button class="rh" data-r="1000">ජලය</button><button class="rh" data-r="800">තෙල් (800)</button></div>
+
+      <div class="m-branch"><label>A₁ = <span class="v" id="bA1v"></span> cm², v₁ = <span class="v" id="bv1v"></span> m s⁻¹</label><input type="range" id="bA1" min="1" max="6" step="0.5"><input type="range" id="bv1" min="1" max="8" step="0.5"></div>
+      <div class="m-branch"><label>A₂ = <span class="v" id="bA2v"></span> cm², v₂ = <span class="v" id="bv2v"></span> m s⁻¹</label><input type="range" id="bA2" min="1" max="6" step="0.5"><input type="range" id="bv2" min="1" max="8" step="0.5"></div>
+      <div class="m-branch"><label>A₃ = <span class="v" id="bA3v"></span> cm²</label><input type="range" id="bA3" min="2" max="12" step="0.5"></div>
+      <div class="m-branch btns"><label class="chk warn"><input type="checkbox" id="close2"> A₂ නළය වසන්න</label></div>
+
+      <div class="m-river"><label>ස්ථානය 1: පළල <span class="v" id="rwv"></span> m, ගැඹුර <span class="v" id="rdv"></span> m</label><input type="range" id="rw" min="5" max="30" step="1"><input type="range" id="rd" min="1" max="4" step="0.5"></div>
+      <div class="m-river"><label>v₁ = <span class="v" id="rvv"></span> m s⁻¹</label><input type="range" id="rv" min="0.5" max="3" step="0.5"></div>
+      <div class="m-river"><label>ස්ථානය 2: පළල <span class="v" id="rw2v"></span> m, ගැඹුර <span class="v" id="rd2v"></span> m</label><input type="range" id="rw2" min="5" max="30" step="1"><input type="range" id="rd2" min="1" max="4" step="0.5"></div>
+
+      <div class="m-tap"><label>කට අසල වේගය v₀ = <span class="v" id="tv0v"></span> m s⁻¹</label><input type="range" id="tv0" min="0.5" max="2" step="0.1"></div>
+      <div class="m-tap"><label>කට සිට පහළට දුර y = <span class="v" id="tyv"></span> m</label><input type="range" id="ty" min="0" max="0.6" step="0.05"></div>
+
+      <div class="btns" id="presets"></div>
+      <div class="btns"><span class="note" style="margin:0">g = 10 m s⁻², ρ<sub>ජලය</sub> = 1000 kg m⁻³, 1 L = 10⁻³ m³, 1 cm² = 10⁻⁴ m²</span></div>
+    </div>
+    <div class="status ok" id="status">
+      <div><small>සන්තතිකතා සමීකරණය</small><span id="s0">–</span></div>
+      <div><small id="l1">–</small><span id="s1">–</span></div>
+      <div><small id="l2">–</small><span id="s2">–</span></div>
+      <div><small id="l3">–</small><span id="s3">–</span></div>
+      <div><small id="l4">–</small><span id="s4">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q513</span>A = 4 cm², v = 3 m s⁻¹ — Q, ස්කන්ධ ප්‍රවාහය, 60 L බාල්දිය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පරිමා ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Q = Av = 4 × 10⁻⁴ × 3 = <span class="res"><b>1.2 × 10⁻³ m³ s⁻¹</b></span></div>
+      <div class="dh">(ii) ස්කන්ධ ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Avρ = 1.2 × 10⁻³ × 1000 = <span class="res"><b>1.2 kg s⁻¹</b></span></div>
+      <div class="dh">(iii) 60 L පිරවීමට කාලය</div>
+      <div class="l m">t = <span class="fr"><span>V</span><span>Q</span></span> = <span class="fr"><span>60 × 10⁻³</span><span>1.2 × 10⁻³</span></span> = <span class="res"><b>50 s</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q513">▶ Q513</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q514</span>තෙල් 800 kg m⁻³, A = 5 cm², v = 2 m s⁻¹</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පරිමා ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Q = 5 × 10⁻⁴ × 2 = <span class="res"><b>1.0 × 10⁻³ m³ s⁻¹</b></span></div>
+      <div class="l m">Q = 1.0 × 10⁻³ × 1000 × 60 = <span class="res"><b>60 L min⁻¹</b></span></div>
+      <div class="dh">(ii) ස්කන්ධ ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Avρ = 1.0 × 10⁻³ × 800 = <span class="res"><b>0.8 kg s⁻¹</b></span></div>
+      <div class="dh">(iii) තෙල් 48 kg සඳහා කාලය</div>
+      <div class="l m">t = <span class="fr"><span>48</span><span>0.8</span></span> = <span class="res"><b>60 s</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q514">▶ Q514</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q515</span>A₁ = 10 cm² → A₂ = 4 cm², v₁ = 2 m s⁻¹</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) A₁v₁ = A₂v₂ පෙන්වීම</div>
+      <div class="l">• ඒකක කාලයක දී A₁ හරහා ඇතුළු වන ජල පරිමාව A₁v₁ වේ. ප්‍රවාහය සන්තතික බැවින් ඒකක කාලයක දී A₂ හරහා පිට වන පරිමාව A₂v₂ ද එය ම විය යුතු ය.</div>
+      <div class="l m">A₁v₁ = A₂v₂ <span class="tg">—— (1)</span></div>
+      <div class="dh">(ii) පටු කොටසේ වේගය</div>
+      <div class="l m">v₂ = <span class="fr"><span>A₁v₁</span><span>A₂</span></span> = <span class="fr"><span>10 × 2</span><span>4</span></span> = <span class="res"><b>5 m s⁻¹</b></span></div>
+      <div class="dh">(iii) විෂ්කම්භය අඩකට අඩු වූ විට</div>
+      <div class="l m"><span class="fr"><span>v₂</span><span>v₁</span></span> = <span class="fr"><span>A₁</span><span>A₂</span></span> = (<span class="fr"><span>d₁</span><span>d₂</span></span>)² = 2² = <span class="res"><b>4</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q515">▶ (ii)</button><button data-preset="q515c">▶ (iii) d අඩකට</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q516</span>නළ දෙකක් එක් නළයකට — v₃</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) v₃</div>
+      <div class="l m">A₁v₁ + A₂v₂ = A₃v₃ <span class="tg">—— (1)</span></div>
+      <div class="l m">2 × 6 + 3 × 4 = 6v₃ ⇒ <span class="res"><b>v₃ = 4 m s⁻¹</b></span></div>
+      <div class="dh">(ii) A₃ හි ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Q = A₃v₃ = 6 × 10⁻⁴ × 4 = <span class="res"><b>2.4 × 10⁻³ m³ s⁻¹</b></span></div>
+      <div class="dh">(iii) A₂ වසා දැමූ විට</div>
+      <div class="l m">v₃ = <span class="fr"><span>A₁v₁</span><span>A₃</span></span> = <span class="fr"><span>2 × 6</span><span>6</span></span> = <span class="res"><b>2 m s⁻¹</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q516">▶ (i), (ii)</button><button data-preset="q516c">▶ (iii) A₂ වසා</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q517</span>ගඟ — පළල 20 m, ගැඹුර 2 m, 1.5 m s⁻¹</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පරිමා ප්‍රවාහ ශීඝ්‍රතාව</div>
+      <div class="l m">Q = Av = (20 × 2) × 1.5 = <span class="res"><b>60 m³ s⁻¹</b></span></div>
+      <div class="dh">(ii) ගැඹුර 3 m</div>
+      <div class="l m">v = <span class="fr"><span>60</span><span>20 × 3</span></span> = <span class="res"><b>1.0 m s⁻¹</b></span></div>
+      <div class="dh">(iii) පළල 15 m, ගැඹුර 2 m</div>
+      <div class="l m">v = <span class="fr"><span>60</span><span>15 × 2</span></span> = <span class="res"><b>2.0 m s⁻¹</b></span></div>
+      <div class="dh">(iv)</div>
+      <div class="l">• Av නියත නිසා හරස්කඩ වර්ගඵලය අඩුම (පටු හා නොගැඹුරු) ස්ථානවල ජලය වේගයෙන්ම ගලයි.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q517b">▶ (ii)</button><button data-preset="q517c">▶ (iii)</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q518</span>කරාමයෙන් වැටෙන ජල කඳ — 0.4 m පහළින්</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) 0.4 m පහළින් වේගය</div>
+      <div class="l">• ජල අංශු නිදහසේ වැටේ:</div>
+      <div class="l m">v² = v₀² + 2gy = 1² + 2 × 10 × 0.4 = 9 ⇒ <span class="res"><b>v = 3 m s⁻¹</b></span></div>
+      <div class="dh">(ii) එම ස්ථානයේ හරස්කඩ</div>
+      <div class="l m">A = <span class="fr"><span>A₀v₀</span><span>v</span></span> = <span class="fr"><span>1.0 × 1</span><span>3</span></span> ≈ <span class="res"><b>0.33 cm²</b></span></div>
+      <div class="dh">(iii) පටු වන්නේ ඇයි?</div>
+      <div class="l">• පහළට යන විට ජලයේ වේගය වැඩි වේ. සන්තතිකතා සමීකරණය අනුව Av නියත විය යුතු නිසා හරස්කඩ වර්ගඵලය අඩු වේ.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q518">▶ Q518</button></div>
+    </div>
+  </details>
+
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+
+
+// ===================== physics core (no DOM) =====================
+const g = 10;
+const DEF = { mode: 'pipe', A1: 10, A2: 4, v1: 2, rho: 1000,
+  bA1: 2, bv1: 6, bA2: 3, bv2: 4, bA3: 6, close2: false,
+  rw: 20, rd: 2, rv: 1.5, rw2: 20, rd2: 3,
+  tv0: 1, tA0: 1, ty: 0.4 };
+const S = Object.assign({}, DEF);
+
+function compute() {
+  if (S.mode === 'pipe') {
+    const Q = S.A1 * 1e-4 * S.v1, v2 = S.A1 * S.v1 / S.A2;
+    return { Q, v2, m: Q * S.rho };
+  }
+  if (S.mode === 'branch') {
+    const q1 = S.bA1 * S.bv1, q2 = S.close2 ? 0 : S.bA2 * S.bv2, v3 = (q1 + q2) / S.bA3;
+    return { q1, q2, v3, Q: (q1 + q2) * 1e-4 };
+  }
+  if (S.mode === 'river') { const Q = S.rw * S.rd * S.rv; return { Q, v2: Q / (S.rw2 * S.rd2) }; }
+  const v = Math.sqrt(S.tv0 ** 2 + 2 * g * S.ty);
+  return { v, A: S.tA0 * S.tv0 / v };
+}
+const PRESETS = {
+  q513: { mode: 'pipe', A1: 4, A2: 4, v1: 3, rho: 1000 },
+  q514: { mode: 'pipe', A1: 5, A2: 5, v1: 2, rho: 800 },
+  q515: { mode: 'pipe', A1: 10, A2: 4, v1: 2, rho: 1000 },
+  q515c: { mode: 'pipe', A1: 16, A2: 4, v1: 2, rho: 1000 },
+  q516: { mode: 'branch', bA1: 2, bv1: 6, bA2: 3, bv2: 4, bA3: 6, close2: false },
+  q516c: { mode: 'branch', bA1: 2, bv1: 6, bA2: 3, bv2: 4, bA3: 6, close2: true },
+  q517b: { mode: 'river', rw: 20, rd: 2, rv: 1.5, rw2: 20, rd2: 3 },
+  q517c: { mode: 'river', rw: 20, rd: 2, rv: 1.5, rw2: 15, rd2: 2 },
+  q518: { mode: 'tap', tv0: 1, ty: 0.4 },
+};
+const PRESET_BTNS = {
+  pipe: [['q513', 'Q513'], ['q514', 'Q514'], ['q515', 'Q515 (ii)'], ['q515c', 'Q515 (iii)']],
+  branch: [['q516', 'Q516 (i)'], ['q516c', 'Q516 (iii)']],
+  river: [['q517b', 'Q517 (ii)'], ['q517c', 'Q517 (iii)']],
+  tap: [['q518', 'Q518']],
+};
+function set(p, v) {
+  if (p === 'preset') { Object.assign(S, PRESETS[v]); resetParticles(); }
+  else if (p === 'mode') { S.mode = v; resetParticles(); }
+  else if (p === 'close2') S.close2 = !!v;
+  else if (p in S) S[p] = +v;
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+function reset() { Object.assign(S, DEF); resetParticles(); syncUI(); return S; }
+
+// ===================== channels (polylines with half-width and speed) =====================
+const W = 900, H = 520;
+const HW = A => 14 * Math.sqrt(A);           // pipe half-width in px for area A (cm²)
+function channels() {
+  const C = compute();
+  if (S.mode === 'pipe') return [{ pts: [[40, 230, HW(S.A1), S.v1], [400, 230, HW(S.A1), S.v1], [480, 230, HW(S.A2), C.v2], [860, 230, HW(S.A2), C.v2]] }];
+  if (S.mode === 'branch') return [
+    { pts: [[30, 95, HW(S.bA1), S.bv1], [320, 185, HW(S.bA1), S.bv1], [470, 250, HW(S.bA1), S.bv1]], next: 2, w: C.q1 },
+    { pts: [[30, 405, HW(S.bA2), S.close2 ? 0 : S.bv2], [320, 315, HW(S.bA2), S.close2 ? 0 : S.bv2], [470, 250, HW(S.bA2), S.close2 ? 0 : S.bv2]], next: 2, w: C.q2, shut: S.close2 },
+    { pts: [[455, 250, HW(S.bA3), C.v3], [870, 250, HW(S.bA3), C.v3]] }];
+  if (S.mode === 'river') return [{ pts: [[30, 210, 3.6 * S.rw, S.rv], [360, 210, 3.6 * S.rw, S.rv], [540, 210, 3.6 * S.rw2, C.v2], [870, 210, 3.6 * S.rw2, C.v2]] }];
+  const pts = [];
+  for (let k = 0; k <= 24; k++) {
+    const y = 0.62 * k / 24, v = Math.sqrt(S.tv0 ** 2 + 2 * g * y), A = S.tA0 * S.tv0 / v;
+    pts.push([450, 92 + y * 640, 26 * Math.sqrt(A / S.tA0), v]);
+  }
+  return [{ pts }];
+}
+function geom(ch) {
+  if (ch.L) return ch;
+  ch.cum = [0];
+  for (let i = 1; i < ch.pts.length; i++) ch.cum.push(ch.cum[i - 1] + Math.hypot(ch.pts[i][0] - ch.pts[i - 1][0], ch.pts[i][1] - ch.pts[i - 1][1]));
+  ch.L = ch.cum[ch.cum.length - 1];
+  return ch;
+}
+function at(ch, s) {
+  s = Math.max(0, Math.min(ch.L, s));
+  let i = 1; while (i < ch.pts.length - 1 && ch.cum[i] < s) i++;
+  const a = ch.pts[i - 1], b = ch.pts[i], seg = ch.cum[i] - ch.cum[i - 1] || 1, t = (s - ch.cum[i - 1]) / seg;
+  const dx = (b[0] - a[0]) / seg, dy = (b[1] - a[1]) / seg;
+  return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, half: a[2] + (b[2] - a[2]) * t, v: a[3] + (b[3] - a[3]) * t, nx: -dy, ny: dx };
+}
+
+// ===================== particles =====================
+let P = [];
+function resetParticles() {
+  P = [];
+  const chs = channels().map(geom), n = S.mode === 'river' ? 150 : S.mode === 'tap' ? 70 : 110;
+  chs.forEach((ch, ci) => {
+    const k = S.mode === 'branch' ? (ci === 2 ? 0.45 : 0.3) : 1;
+    let vmin = Infinity; ch.pts.forEach(p => { vmin = Math.min(vmin, p[3] || Infinity); });
+    for (let i = 0; i < n * k; i++) {   // steady state: particles per length ∝ 1/v
+      let s = 0; for (let t = 0; t < 40; t++) { s = Math.random() * ch.L; const v = at(ch, s).v; if (!(v > 0) || Math.random() < vmin / v) break; }
+      P.push({ ci, s, f: (Math.random() * 2 - 1) * 0.82 });
+    }
+  });
+}
+function vmax(chs) { let m = 0.1; chs.forEach(ch => ch.pts.forEach(p => { m = Math.max(m, p[3]); })); return m; }
+function step(dt) {
+  const chs = channels().map(geom), vis = 190 / vmax(chs);
+  P.forEach(p => {
+    const ch = chs[p.ci]; if (!ch) return;
+    p.s += at(ch, p.s).v * vis * dt;
+    if (p.s > ch.L) {
+      if (ch.next !== undefined) { p.s -= ch.L; p.ci = ch.next; }
+      else {
+        p.s = 0; p.f = (Math.random() * 2 - 1) * 0.82;
+        if (S.mode === 'branch') { const tot = chs[0].w + chs[1].w; p.ci = Math.random() * tot < chs[0].w ? 0 : 1; }
+      }
+    }
+  });
+  return S;
+}
+
+// ===================== drawing =====================
+let cS;
+function outline(c, ch, fill, edge) {
+  const L = [], R = [];
+  for (let s = 0; s <= ch.L + 0.1; s += 4) { const q = at(ch, s); L.push([q.x + q.nx * q.half, q.y + q.ny * q.half]); R.push([q.x - q.nx * q.half, q.y - q.ny * q.half]); }
+  c.fillStyle = fill; c.beginPath(); L.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); R.reverse().forEach(p => c.lineTo(...p)); c.closePath(); c.fill();
+  if (edge) {
+    c.strokeStyle = edge; c.lineWidth = 3; c.lineJoin = 'round';
+    c.beginPath(); L.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke();
+    c.beginPath(); R.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke();
+  }
+}
+function dots(c, chs, col) {
+  c.fillStyle = col;
+  P.forEach(p => { const ch = chs[p.ci]; if (!ch) return; const q = at(ch, p.s); c.beginPath(); c.arc(q.x + q.nx * q.half * p.f, q.y + q.ny * q.half * p.f, 3.2, 0, 7); c.fill(); });
+}
+const WATER = 'rgba(116,185,255,0.45)', EDGE = '#2d3436', DOT = '#0984e3', RED = '#d63031';
+function slice(c, x, len, yc, half, col, label) {
+  c.fillStyle = col; c.fillRect(x, yc - half + 2, len, 2 * half - 4);
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 1.5; c.setLineDash([5, 4]); c.strokeRect(x, yc - half + 2, len, 2 * half - 4); c.setLineDash([]);
+  arrow(c, x + len / 2, yc + half + 22, x + 2, yc + half + 22, '#6c5ce7', 1.5); arrow(c, x + len / 2, yc + half + 22, x + len - 2, yc + half + 22, '#6c5ce7', 1.5);
+  text(c, label, x + len / 2, yc + half + 40, '#6c5ce7', 14, 'center', 800);
+}
+function draw() {
+  const c = cS.ctx, C = compute(), chs = channels().map(geom);
+  c.clearRect(0, 0, W, H);
+  if (S.mode === 'pipe') {
+    const ch = chs[0], h1 = HW(S.A1), h2 = HW(S.A2);
+    outline(c, ch, WATER, EDGE);
+    const k = 120 / Math.max(S.v1, C.v2);
+    slice(c, 150, S.v1 * k, 230, h1, 'rgba(162,155,254,0.35)', 'v₁Δt');
+    slice(c, 600, C.v2 * k, 230, h2, 'rgba(162,155,254,0.35)', 'v₂Δt');
+    dots(c, chs, DOT);
+    text(c, `A₁ = ${nf(S.A1, 1)} cm²`, 150, 230 - h1 - 44, EDGE, 16, 'left', 800);
+    harrow(c, 160, 230 - h1 - 18, 230, 230 - h1 - 18, RED, 3); text(c, `v₁ = ${nf(S.v1, 2)} m s⁻¹`, 240, 230 - h1 - 18, RED, 15, 'left', 800);
+    text(c, `A₂ = ${nf(S.A2, 1)} cm²`, 600, 230 - h2 - 44, EDGE, 16, 'left', 800);
+    harrow(c, 610, 230 - h2 - 18, 680, 230 - h2 - 18, RED, 3); text(c, `v₂ = ${nf(C.v2, 2)} m s⁻¹`, 690, 230 - h2 - 18, RED, 15, 'left', 800);
+    text(c, `ඒකක කාලයක දී හරස්කඩ පසු කරන පරිමාව: A₁v₁ = ${nf(S.A1 * S.v1, 2)} × 10⁻⁴ m³ = A₂v₂`, 450, 470, '#6c5ce7', 16, 'center', 800);
+    text(c, S.rho === 800 ? 'තෙල් (ρ = 800 kg m⁻³)' : 'ජලය (ρ = 1000 kg m⁻³)', 40, 30, '#636e72', 14, 'left', 700);
+  } else if (S.mode === 'branch') {
+    outline(c, chs[0], WATER, EDGE);
+    outline(c, chs[1], S.close2 ? 'rgba(178,190,195,0.5)' : WATER, EDGE);
+    outline(c, chs[2], 'rgb(196,225,255)', EDGE);
+    dots(c, chs, DOT);
+    if (S.close2) { c.fillStyle = '#e17055'; c.fillRect(150, 345, 16, 2 * HW(S.bA2) + 20); text(c, 'වසා ඇත', 158, 330, '#d35400', 14, 'center', 800); }
+    text(c, `A₁ = ${nf(S.bA1, 1)} cm², v₁ = ${nf(S.bv1, 1)}`, 60, 40, EDGE, 15, 'left', 800);
+    text(c, `A₂ = ${nf(S.bA2, 1)} cm², v₂ = ${S.close2 ? 0 : nf(S.bv2, 1)}`, 60, 470, EDGE, 15, 'left', 800);
+    text(c, `A₃ = ${nf(S.bA3, 1)} cm²`, 640, 250 - HW(S.bA3) - 44, EDGE, 16, 'left', 800);
+    harrow(c, 650, 250 - HW(S.bA3) - 18, 720, 250 - HW(S.bA3) - 18, RED, 3); text(c, `v₃ = ${nf(C.v3, 2)} m s⁻¹`, 730, 250 - HW(S.bA3) - 18, RED, 15, 'left', 800);
+    text(c, `A₁v₁ + A₂v₂ = ${nf(C.q1, 2)} + ${nf(C.q2, 2)} = ${nf(C.q1 + C.q2, 2)} (cm² m s⁻¹) = A₃v₃`, 640, 400, '#6c5ce7', 15, 'center', 800);
+  } else if (S.mode === 'river') {
+    c.fillStyle = '#c8e6c9'; c.fillRect(0, 50, W, 320);
+    outline(c, chs[0], 'rgba(116,185,255,0.6)', '#6d4c41');
+    dots(c, chs, '#fff');
+    text(c, 'ඉහළින් පෙනුම', 20, 30, '#636e72', 14, 'left', 700);
+    harrow(c, 120, 210, 200, 210, RED, 3); text(c, `v₁ = ${nf(S.rv, 2)}`, 160, 190, RED, 15, 'center', 800);
+    harrow(c, 680, 210, 760, 210, RED, 3); text(c, `v₂ = ${nf(C.v2, 2)}`, 720, 190, RED, 15, 'center', 800);
+    // cross-sections
+    const sc = 7, y0 = 395;
+    [[S.rw, S.rd, 200, 'ස්ථානය 1'], [S.rw2, S.rd2, 700, 'ස්ථානය 2']].forEach(([w, d, cx, nm]) => {
+      c.fillStyle = 'rgba(116,185,255,0.7)'; c.fillRect(cx - w * sc / 2, y0, w * sc, d * 22);
+      c.strokeStyle = '#6d4c41'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx - w * sc / 2 - 10, y0); c.lineTo(cx - w * sc / 2, y0); c.lineTo(cx - w * sc / 2, y0 + d * 22); c.lineTo(cx + w * sc / 2, y0 + d * 22); c.lineTo(cx + w * sc / 2, y0); c.lineTo(cx + w * sc / 2 + 10, y0); c.stroke();
+      text(c, `${nm}: ${w} m × ${nf(d, 1)} m = ${nf(w * d, 1)} m²`, cx, y0 - 12, EDGE, 14, 'center', 800);
+    });
+    text(c, `Q = ${nf(C.Q, 1)} m³ s⁻¹`, 450, 440, '#6c5ce7', 17, 'center', 800);
+  } else {
+    // tap stream
+    c.fillStyle = '#b2bec3'; c.fillRect(380, 40, 90, 26); c.fillRect(440, 66, 30, 26);
+    c.fillStyle = '#636e72'; c.fillRect(360, 30, 20, 46);
+    outline(c, chs[0], 'rgba(116,185,255,0.65)', null);
+    dots(c, chs, '#fff');
+    const yy = 92 + S.ty * 640, q = at(chs[0], S.ty * 640);
+    c.strokeStyle = '#6c5ce7'; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(300, yy); c.lineTo(620, yy); c.stroke(); c.setLineDash([]);
+    harrow(c, 560, yy - 60, 560, yy - 60 + Math.min(110, 30 * C.v), RED, 3);
+    text(c, `v = ${nf(C.v, 2)} m s⁻¹`, 575, yy - 40, RED, 15, 'left', 800);
+    text(c, `A = ${nf(C.A, 3)} cm²`, 575, yy + 16, '#0984e3', 15, 'left', 800);
+    text(c, `කට: A₀ = ${nf(S.tA0, 1)} cm², v₀ = ${nf(S.tv0, 2)} m s⁻¹`, 490, 78, EDGE, 14, 'left', 800);
+    if (S.ty > 0.01) { arrow(c, 330, (92 + yy) / 2, 330, 94, '#2d3436', 1.5); arrow(c, 330, (92 + yy) / 2, 330, yy - 2, '#2d3436', 1.5); text(c, `y = ${nf(S.ty, 2)} m`, 320, (92 + yy) / 2, '#2d3436', 14, 'right', 800); }
+    text(c, 'පහළට යන විට v වැඩි වේ ⇒ Av නියත නිසා A අඩු වේ', 20, 20, '#6c5ce7', 15, 'left', 800);
+  }
+}
+
+// ===================== UI =====================
+const SL = ['A1', 'A2', 'v1', 'bA1', 'bv1', 'bA2', 'bv2', 'bA3', 'rw', 'rd', 'rv', 'rw2', 'rd2', 'tv0', 'ty'];
+function syncUI() {
+  SL.forEach(k => { $(k).value = S[k]; show(k + 'v', nf(S[k], 2)); });
+  $('close2').checked = S.close2;
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  ['pipe', 'branch', 'river', 'tap'].forEach(m => document.querySelectorAll('.m-' + m).forEach(e => e.classList.toggle('hide', m !== S.mode)));
+  document.querySelectorAll('.rh').forEach(b => b.classList.toggle('on', +b.dataset.r === S.rho));
+  const pb = $('presets'); pb.innerHTML = '';
+  PRESET_BTNS[S.mode].forEach(([k, lbl]) => { const b = document.createElement('button'); b.textContent = lbl; b.onclick = () => set('preset', k); pb.appendChild(b); });
+}
+function updateStatus() {
+  const C = compute(), L = (i, l, v) => { show('l' + i, l); show('s' + i, v); };
+  if (S.mode === 'pipe') {
+    show('s0', `A₁v₁ = A₂v₂ : ${nf(S.A1, 1)} × ${nf(S.v1, 2)} = ${nf(S.A2, 1)} × ${nf(C.v2, 2)}`);
+    L(1, 'පටු කොටසේ වේගය v₂', `${nf(C.v2, 2)} m s⁻¹`);
+    L(2, 'පරිමා ප්‍රවාහ ශීඝ්‍රතාව Q = Av', `${nf(C.Q * 1e3, 3)} × 10⁻³ m³ s⁻¹ = ${nf(C.Q * 6e4, 1)} L min⁻¹`);
+    L(3, 'ස්කන්ධ ප්‍රවාහ ශීඝ්‍රතාව Avρ', `${nf(C.m, 3)} kg s⁻¹`);
+    L(4, S.rho === 800 ? 'තෙල් 48 kg සඳහා කාලය' : '60 L පිරවීමට කාලය', S.rho === 800 ? `${nf(48 / C.m, 1)} s` : `${nf(60e-3 / C.Q, 1)} s`);
+  } else if (S.mode === 'branch') {
+    show('s0', 'A₁v₁ + A₂v₂ = A₃v₃');
+    L(1, 'v₃', `${nf(C.v3, 2)} m s⁻¹`);
+    L(2, 'A₃ හි ප්‍රවාහ ශීඝ්‍රතාව', `${nf(C.Q * 1e3, 3)} × 10⁻³ m³ s⁻¹`);
+    L(3, 'A₁v₁', `${nf(C.q1, 2)} × 10⁻⁴ m³ s⁻¹`);
+    L(4, 'A₂v₂', `${nf(C.q2, 2)} × 10⁻⁴ m³ s⁻¹`);
+  } else if (S.mode === 'river') {
+    show('s0', '(w₁d₁)v₁ = (w₂d₂)v₂');
+    L(1, 'Q', `${nf(C.Q, 1)} m³ s⁻¹`);
+    L(2, 'ස්ථානය 2 හි වේගය', `${nf(C.v2, 2)} m s⁻¹`);
+    L(3, 'හරස්කඩ 1', `${nf(S.rw * S.rd, 1)} m²`);
+    L(4, 'හරස්කඩ 2', `${nf(S.rw2 * S.rd2, 1)} m²`);
+  } else {
+    show('s0', 'A₀v₀ = Av');
+    L(1, 'v² = v₀² + 2gy', `v = ${nf(C.v, 3)} m s⁻¹`);
+    L(2, 'A = A₀v₀ / v', `${nf(C.A, 3)} cm²`);
+    L(3, 'A₀v₀', `${nf(S.tA0 * S.tv0, 2)} cm² m s⁻¹`);
+    L(4, 'Av', `${nf(C.A * C.v, 2)} cm² m s⁻¹`);
+  }
+}
+function wire() {
+  SL.forEach(k => $(k).addEventListener('input', e => set(k, e.target.value)));
+  $('close2').addEventListener('change', e => set('close2', e.target.checked));
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => set('mode', b.dataset.m)));
+  document.querySelectorAll('.rh').forEach(b => b.addEventListener('click', () => set('rho', b.dataset.r)));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    set('preset', b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); resetParticles(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw, particles: () => P };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

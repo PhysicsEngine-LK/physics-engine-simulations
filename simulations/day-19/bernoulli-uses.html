@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>බ'නූලි මූලධර්මයේ යෙදීම් (Q532–540) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+<style>
+  .modes button.on { background: #6c5ce7; color: #fff; }
+  .graphs { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q532–540 · බ'නූලි මූලධර්මයේ යෙදීම්</span></div>
+  <h1>බ'නූලි මූලධර්මයේ යෙදීම් — වේගය වැඩි තැන පීඩනය අඩු ය</h1>
+  <p class="sub">එක ම තිරස් මට්ටමක <b>p + ½ρv² = නියතයක්</b>. වේගය වැඩි වන තැන පීඩනය අඩු වන නිසා බලයක් ඇති වේ, නැතහොත් ද්‍රවයක් ඉහළට ඇදේ. පහත එක් එක් උපකරණය තෝරා වේගය වෙනස් කර බලන්න.</p>
+  <div class="modes">
+    <button class="md on" data-m="wing">ගුවන්යානා තටුව (Q532)</button>
+    <button class="md" data-m="roof">වහලය (Q533)</button>
+    <button class="md" data-m="spray">විසිරි පොම්පය (Q534)</button>
+    <button class="md" data-m="pitot">පිටෝ නළය (Q536, Q537)</button>
+    <button class="md" data-m="venturi">වෙන්චුරි මීටරය (Q538, Q539)</button>
+    <button class="md" data-m="ball">පන්දුවේ භ්‍රමණය (Q540)</button>
+  </div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="m-wing"><label>තටුවට ඉහළින් v₁ = <span class="v" id="vtv"></span> m s⁻¹</label><input type="range" id="vt" min="40" max="100" step="1"></div>
+      <div class="m-wing"><label>තටුවට පහළින් v₂ = <span class="v" id="vbv"></span> m s⁻¹</label><input type="range" id="vb" min="40" max="100" step="1"></div>
+      <div class="m-wing"><label>තටු වර්ගඵලය A = <span class="v" id="wAv"></span> m²</label><input type="range" id="wA" min="5" max="40" step="1"></div>
+
+      <div class="m-roof"><label>සුළං වේගය v = <span class="v" id="rvv"></span> m s⁻¹</label><input type="range" id="rv" min="0" max="40" step="1"></div>
+      <div class="m-roof"><label>වහලයේ ස්කන්ධය = <span class="v" id="rmv"></span> kg (A = 100 m²)</label><input type="range" id="rm" min="1000" max="5000" step="100"></div>
+
+      <div class="m-spray"><label>පටු කොටසේ වාත වේගය v = <span class="v" id="svv"></span> m s⁻¹</label><input type="range" id="sv" min="0" max="40" step="0.1"></div>
+      <div class="m-spray"><label>නළයේ ඉහළ කෙළවරට උස h = <span class="v" id="shv"></span> cm</label><input type="range" id="sh" min="2" max="10" step="0.5"></div>
+      <div class="m-spray"><label>ද්‍රවයේ ඝනත්වය d = <span class="v" id="sdv"></span> kg m⁻³</label><input type="range" id="sd" min="600" max="1200" step="50"></div>
+
+      <div class="m-pitot"><label>ද්‍රවයේ වේගය v = <span class="v" id="pvv"></span> m s⁻¹</label><input type="range" id="pv" min="0" max="2.5" step="0.1"></div>
+
+      <div class="m-venturi"><label>ප්‍රවාහ ශීඝ්‍රතාව Q = <span class="v" id="vqv"></span> L s⁻¹</label><input type="range" id="vq" min="0" max="2.4" step="0.1"></div>
+
+      <div class="m-ball btns"><span class="note" style="margin:0">භ්‍රමණය:</span><button class="sp" data-s="1">දක්ෂිණාවර්ත</button><button class="sp" data-s="0">නැත</button><button class="sp" data-s="-1">වාමාවර්ත</button></div>
+
+      <div class="btns" id="presets"></div>
+      <div class="btns"><span class="note" style="margin:0">ρ<sub>වාතය</sub> = 1.2 kg m⁻³, ρ<sub>ජලය</sub> = 1000 kg m⁻³, ρ<sub>රසදිය</sub> = 13 600 kg m⁻³, g = 10 m s⁻²</span></div>
+    </div>
+    <div class="status ok" id="status">
+      <div><small id="l0">–</small><span id="s0">–</span></div>
+      <div><small id="l1">–</small><span id="s1">–</span></div>
+      <div><small id="l2">–</small><span id="s2">–</span></div>
+      <div><small id="l3">–</small><span id="s3">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q532</span>තටු 20 m², ඉහළින් 70, පහළින් 60 m s⁻¹</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l m">ΔP = ½ρ(v₁² − v₂²) = ½ × 1.2 × (4900 − 3600) = <span class="res"><b>780 Pa</b></span></div>
+      <div class="l m">F = ΔP × A = 780 × 20 = <span class="res"><b>15 600 N</b></span></div>
+      <div class="l">• තිරස් පියාසරයේ දී උඩුකුරු බලය = බර:</div>
+      <div class="l m">m = <span class="fr"><span>15 600</span><span>10</span></span> = <span class="res"><b>1560 kg</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q532">▶ Q532</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q533</span>වහලය 100 m², 2400 kg, සුළඟ 30 m s⁻¹</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l m">ΔP = ½ρv² = ½ × 1.2 × 30² = <span class="res"><b>540 Pa</b></span></div>
+      <div class="l m">F = 540 × 100 = <span class="res"><b>54 000 N</b></span></div>
+      <div class="l">• වහලයේ බර 2400 × 10 = 24 000 N. 54 000 > 24 000 නිසා වහලය ගැලවී යයි.</div>
+      <div class="l m">½ × 1.2 × v² × 100 = 24 000 ⇒ v² = 400 ⇒ <span class="res"><b>v = 20 m s⁻¹</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q533">▶ 30 m s⁻¹</button><button data-preset="q533d">▶ (iv) 20 m s⁻¹</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q534</span>විසිරි පොම්පය — d = 800 kg m⁻³, h = 5 cm</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l m">P₀ − P = hdg = 0.05 × 800 × 10 = <span class="res"><b>400 Pa</b></span></div>
+      <div class="l">• නිශ්චල වාතය (P₀, v = 0) සහ පටු කොටස (P, v):</div>
+      <div class="l m">P₀ − P = ½ρ<sub>වාතය</sub>v² ⇒ 400 = ½ × 1.2 × v²</div>
+      <div class="l m">v² = 666.7 ⇒ <span class="res"><b>v ≈ 25.8 m s⁻¹</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q534">▶ v = 25.8 m s⁻¹</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q536</span>පිටෝ නළය — කුමන නළයේ කඳ උස ද?</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• (i) ශුන්‍ය වේ. ද්‍රවය කටේ දී නතර වේ.</div>
+      <div class="l">• (ii) ප්‍රවාහයට මුහුණලා ඇති නළයේ කඳ උස ය. එහි ද්‍රවය නතර වන නිසා ½ρv² පීඩනයක් බවට පත් වේ.</div>
+      <div class="l">• (iii) v වැඩි වන විට ½ρv² වැඩි නිසා h වැඩි වේ (h = v²/2g).</div>
+      <div class="l">• (iv) ද්‍රවය නිශ්චල වූ විට h = 0.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q536">▶ v = 2 m s⁻¹</button><button data-preset="q536d">▶ (iv) v = 0</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q537</span>වාතය ගලන නළය — U නළ මැනෝමීටරය (පිළිතුර 1)</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• B හි වාතය නතර වන නිසා එහි පීඩනය වැඩි ය. වැඩි පීඩනය B බාහුවේ ජලය පහළට තල්ලු කරයි; එබැවින් A බාහුවේ ජල මට්ටම ඉහළ යයි. වේගය වැඩි වන විට පීඩන අන්තරය වැඩි නිසා උස වෙනස ද වැඩි වේ. <span class="res"><b>(1)</b></span></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q538</span>වෙන්චුරි මීටරය — රසදිය U නළය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• (i) v₂ > v₁. A₁v₁ = A₂v₂ වන අතර A₂ &lt; A₁ ය.</div>
+      <div class="l">• (ii) Y (උගුර) ට සම්බන්ධ බාහුවේ රසදිය මට්ටම ඉහළ ය. Y හි වේගය වැඩි නිසා පීඩනය අඩු ය.</div>
+      <div class="l">• (iii) ප්‍රවාහ ශීඝ්‍රතාව වැඩි කළ විට පීඩන අන්තරය වැඩි වේ; h වැඩි වේ.</div>
+      <div class="l">• (iv) ගැලීම නතර කළ විට පීඩන සමාන නිසා h = 0.</div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q538">▶ ගලන විට</button><button data-preset="q538d">▶ (iv) Q = 0</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q539</span>P, Q, R සිරස් නළ — පිළිතුර (3) h_P = h_R > h_Q</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• P හා R හි හරස්කඩ සමාන නිසා වේග සමාන ය; පරිපූර්ණ තරලයක (ඝර්ෂණය නැත) පීඩන ද සමාන ය. Q හි වේගය වැඩිම නිසා පීඩනය අඩුම ය. <span class="res"><b>h<sub>P</sub> = h<sub>R</sub> > h<sub>Q</sub></b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q538">▶ බලන්න</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">Q540</span>බ'නූලි මූලධර්මයෙන් පැහැදිලි කළ නොහැකි එක — පිළිතුර (4)</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• (1), (2), (3), (5) වලදී වේගය වැඩි තැන පීඩනය අඩු වීම නිසා බලයක් ඇති වේ. ලී කුට්ටිය පාවීම නිශ්චල ද්‍රවයක උඩුකුරු තෙරපුම (ආකිමිඩීස් මූලධර්මය) නිසා සිදු වේ; එහි ප්‍රවාහයක් නැත. <span class="res"><b>(4)</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q540">▶ භ්‍රමණය වන පන්දුව</button></div>
+    </div>
+  </details>
+
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+
+
+// ===================== physics core (no DOM) =====================
+const g = 10, RA = 1.2, RW = 1000, RHG = 13600;
+const DEF = { mode: 'wing', vt: 70, vb: 60, wA: 20, rv: 30, rm: 2400, sv: 20, sh: 5, sd: 800, pv: 1.5, vq: 1.5, spin: 1 };
+const S = Object.assign({ lift: 0, tb: 0 }, DEF);
+const VA1 = 20, VA2 = 8, HS = 0.3, HP0 = 0.6;      // Venturi areas (cm²), Pitot static head, Venturi head at P (m)
+
+function compute() {
+  switch (S.mode) {
+    case 'wing': { const dP = 0.5 * RA * (S.vt ** 2 - S.vb ** 2), F = dP * S.wA; return { dP, F, m: F / g }; }
+    case 'roof': { const dP = 0.5 * RA * S.rv ** 2, F = dP * 100, Wt = S.rm * g; return { dP, F, Wt, off: F > Wt, vmin: Math.sqrt(2 * Wt / (RA * 100)) }; }
+    case 'spray': { const dP = 0.5 * RA * S.sv ** 2, need = S.sh / 100 * S.sd * g, rise = dP / (S.sd * g); return { dP, need, rise, sprays: dP >= need * 0.995, vneed: Math.sqrt(2 * need / RA) }; }
+    case 'pitot': { const dh = S.pv ** 2 / (2 * g); return { dh, Hs: HS, Hp: HS + dh }; }
+    case 'venturi': {
+      const v1 = S.vq * 1e-3 / (VA1 * 1e-4), v2 = S.vq * 1e-3 / (VA2 * 1e-4), dp = 0.5 * RW * (v2 ** 2 - v1 ** 2);
+      return { v1, v2, dp, hP: HP0, hQ: HP0 - dp / (RW * g), hR: HP0, hHg: dp / ((RHG - RW) * g) };
+    }
+    default: return { spin: S.spin };
+  }
+}
+const PRESETS = {
+  q532: { mode: 'wing', vt: 70, vb: 60, wA: 20 },
+  q533: { mode: 'roof', rv: 30, rm: 2400 }, q533d: { mode: 'roof', rv: 20, rm: 2400 },
+  q534: { mode: 'spray', sv: 25.8, sh: 5, sd: 800 },
+  q536: { mode: 'pitot', pv: 2 }, q536d: { mode: 'pitot', pv: 0 },
+  q538: { mode: 'venturi', vq: 2 }, q538d: { mode: 'venturi', vq: 0 },
+  q540: { mode: 'ball', spin: 1 },
+};
+const PRESET_BTNS = { wing: [['q532', 'Q532']], roof: [['q533', 'Q533'], ['q533d', 'Q533 (iv)']], spray: [['q534', 'Q534']],
+  pitot: [['q536', 'Q536'], ['q536d', 'Q536 (iv)']], venturi: [['q538', 'Q538, Q539'], ['q538d', 'Q538 (iv)']], ball: [['q540', 'Q540']] };
+function set(p, v) {
+  if (p === 'preset') { Object.assign(S, PRESETS[v]); S.lift = 0; S.tb = 0; resetParticles(); }
+  else if (p === 'mode') { S.mode = v; S.lift = 0; S.tb = 0; resetParticles(); }
+  else if (p in DEF) S[p] = +v;
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+function reset() { Object.assign(S, DEF, { lift: 0, tb: 0 }); resetParticles(); syncUI(); return S; }
+
+// ===================== flow lines =====================
+const W = 900, H = 480;
+const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+function lines() {
+  const C = compute(), L = [];
+  const curve = (f, v, half = 0) => { const pts = []; for (let x = 0; x <= 900; x += 20) pts.push([x, f(x), half, v]); return { pts }; };
+  if (S.mode === 'wing') {
+    [[205, 46], [160, 30], [115, 18]].forEach(([y, a]) => L.push(curve(x => y - a * bump(x, 450, 170), S.vt)));
+    [[300, 10], [345, 6], [390, 3]].forEach(([y, a]) => L.push(curve(x => y + a * bump(x, 450, 170), S.vb)));
+  } else if (S.mode === 'roof') {
+    [200, 160, 120, 80].forEach(y => L.push(curve(x => y - 18 * bump(x, 450, 200) * (240 - y) / 120, S.rv)));
+  } else if (S.mode === 'spray') {
+    [143, 150, 157].forEach(y => L.push({ pts: [[60, y, 0, S.sv], [440, y, 0, S.sv], [700, y - 10 + (y - 150) * 2, 0, S.sv * 0.6]] }));
+  } else if (S.mode === 'pitot') {
+    L.push({ pts: [[0, 370, 34, S.pv], [900, 370, 34, S.pv]] });
+  } else if (S.mode === 'venturi') {
+    const h1 = 40, h2 = 40 * Math.sqrt(VA2 / VA1);
+    L.push({ pts: [[0, 400, h1, C.v1], [300, 400, h1, C.v1], [380, 400, h2, C.v2], [520, 400, h2, C.v2], [600, 400, h1, C.v1], [900, 400, h1, C.v1]] });
+  }
+  return L.map(geom);
+}
+function geom(ch) {
+  ch.cum = [0];
+  for (let i = 1; i < ch.pts.length; i++) ch.cum.push(ch.cum[i - 1] + Math.hypot(ch.pts[i][0] - ch.pts[i - 1][0], ch.pts[i][1] - ch.pts[i - 1][1]));
+  ch.L = ch.cum[ch.cum.length - 1]; return ch;
+}
+function at(ch, s) {
+  s = Math.max(0, Math.min(ch.L, s));
+  let i = 1; while (i < ch.pts.length - 1 && ch.cum[i] < s) i++;
+  const a = ch.pts[i - 1], b = ch.pts[i], seg = ch.cum[i] - ch.cum[i - 1] || 1, t = (s - ch.cum[i - 1]) / seg;
+  const dx = (b[0] - a[0]) / seg, dy = (b[1] - a[1]) / seg;
+  return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, half: a[2] + (b[2] - a[2]) * t, v: a[3] + (b[3] - a[3]) * t, nx: -dy, ny: dx };
+}
+let P = [], DROPS = [];
+function resetParticles() {
+  P = []; DROPS = [];
+  lines().forEach((ch, li) => {
+    const n = ch.pts[0][2] > 0 ? 90 : 14;
+    let vmin = Infinity; ch.pts.forEach(p => { vmin = Math.min(vmin, p[3] || Infinity); });
+    for (let i = 0; i < n; i++) {
+      let s = 0; for (let t = 0; t < 40; t++) { s = Math.random() * ch.L; const v = at(ch, s).v; if (!(v > 0) || Math.random() < vmin / v) break; }
+      P.push({ li, s, f: (Math.random() * 2 - 1) * 0.8 });
+    }
+  });
+}
+function step(dt) {
+  const L = lines(), C = compute(); let vm = 0.1; L.forEach(ch => ch.pts.forEach(p => { vm = Math.max(vm, p[3]); }));
+  const vis = (S.mode === 'pitot' || S.mode === 'venturi' ? 200 : 260) / vm;
+  P.forEach(p => { const ch = L[p.li]; if (!ch) return; p.s += at(ch, p.s).v * vis * dt; if (p.s > ch.L) { p.s = 0; p.f = (Math.random() * 2 - 1) * 0.8; } });
+  if (S.mode === 'roof') { const target = C.off ? 80 : 0; S.lift += (target - S.lift) * Math.min(1, 2.5 * dt); }
+  if (S.mode === 'spray') {
+    if (C.sprays && Math.random() < 0.9) DROPS.push({ x: 452, y: 160, vx: 120 + Math.random() * 160, vy: -40 + Math.random() * 70, t: 0 });
+    DROPS.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 120 * dt; d.t += dt; });
+    DROPS = DROPS.filter(d => d.t < 1.6 && d.x < 900);
+  }
+  if (S.mode === 'ball') { S.tb += dt / 3.2; if (S.tb > 1) S.tb = 0; }
+  return S;
+}
+
+// ===================== drawing =====================
+let cS;
+const EDGE = '#2d3436', RED = '#d63031', BLUE = '#0984e3', AIR = '#74b9ff', PURP = '#6c5ce7';
+function polyline(c, ch, col, lw = 1.5, dash) {
+  c.strokeStyle = col; c.lineWidth = lw; if (dash) c.setLineDash(dash);
+  c.beginPath(); ch.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]);
+}
+function pipe(c, ch, fill) {
+  const L = [], R = [];
+  for (let s = 0; s <= ch.L + 0.1; s += 4) { const q = at(ch, s); L.push([q.x, q.y - q.half]); R.push([q.x, q.y + q.half]); }
+  c.fillStyle = fill; c.beginPath(); L.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); R.slice().reverse().forEach(p => c.lineTo(...p)); c.closePath(); c.fill();
+  c.strokeStyle = EDGE; c.lineWidth = 3;
+  [L, R].forEach(E => { c.beginPath(); E.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); });
+}
+function dotsOn(c, L, col, r = 3) {
+  c.fillStyle = col;
+  P.forEach(p => { const ch = L[p.li]; if (!ch) return; const q = at(ch, p.s); c.beginPath(); c.arc(q.x, q.y + q.half * p.f, r, 0, 7); c.fill(); });
+}
+function vtube(c, x, yTop, yBot, level, w = 14) {
+  c.fillStyle = '#fff'; c.fillRect(x - w / 2, yTop, w, yBot - yTop);
+  if (level < yBot) { c.fillStyle = 'rgba(116,185,255,0.8)'; c.fillRect(x - w / 2, level, w, yBot - level); c.strokeStyle = BLUE; c.lineWidth = 2; c.beginPath(); c.moveTo(x - w / 2, level); c.lineTo(x + w / 2, level); c.stroke(); }
+  c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.moveTo(x - w / 2, yTop); c.lineTo(x - w / 2, yBot); c.moveTo(x + w / 2, yTop); c.lineTo(x + w / 2, yBot); c.stroke();
+}
+function dimV(c, x, y1, y2, label, col = EDGE) {
+  if (Math.abs(y1 - y2) < 6) return;
+  arrow(c, x, (y1 + y2) / 2, x, y1, col, 1.5); arrow(c, x, (y1 + y2) / 2, x, y2, col, 1.5);
+  text(c, label, x + 8, (y1 + y2) / 2, col, 14, 'left', 800);
+}
+function draw() {
+  const c = cS.ctx, C = compute(), L = lines();
+  c.clearRect(0, 0, W, H);
+  if (S.mode === 'wing') {
+    L.forEach(ch => polyline(c, ch, 'rgba(116,185,255,.6)'));
+    dotsOn(c, L, BLUE);
+    c.fillStyle = '#b2bec3'; c.strokeStyle = EDGE; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(270, 262); c.bezierCurveTo(300, 190, 520, 175, 640, 258); c.bezierCurveTo(520, 268, 330, 285, 270, 262); c.closePath(); c.fill(); c.stroke();
+    text(c, `ඉහළින් v₁ = ${S.vt} m s⁻¹ (පීඩනය අඩු)`, 450, 70, RED, 15, 'center', 800);
+    text(c, `පහළින් v₂ = ${S.vb} m s⁻¹ (පීඩනය වැඩි)`, 450, 440, BLUE, 15, 'center', 800);
+    const len = Math.max(0, Math.min(120, C.F / 300));
+    if (len > 4) harrow(c, 455, 300, 455, 300 - len - 40, PURP, 5);
+    text(c, `F = ${big(C.F, 0)} N`, 475, 320, PURP, 16, 'left', 800);
+  } else if (S.mode === 'roof') {
+    L.forEach(ch => polyline(c, ch, 'rgba(116,185,255,.6)'));
+    dotsOn(c, L, BLUE);
+    c.fillStyle = '#b2967d'; c.fillRect(0, 440, W, 40);
+    c.fillStyle = '#fdf2e9'; c.fillRect(300, 280, 300, 160); c.strokeStyle = EDGE; c.lineWidth = 3; c.strokeRect(300, 280, 300, 160);
+    c.fillStyle = '#ffeaa7'; c.fillRect(420, 360, 60, 80); c.strokeRect(420, 360, 60, 80);
+    const ry = 262 - S.lift;
+    c.fillStyle = '#e17055'; c.fillRect(280, ry, 340, 18); c.strokeRect(280, ry, 340, 18);
+    text(c, 'නිශ්චල වාතය (P₀)', 450, 320, '#636e72', 14, 'center', 800);
+    text(c, `සුළඟ v = ${S.rv} m s⁻¹ (පීඩනය අඩු)`, 450, 50, RED, 15, 'center', 800);
+    const sF = 80 / Math.max(C.F, C.Wt, 1);
+    if (C.F > 1) harrow(c, 400, ry + 9, 400, ry + 9 - C.F * sF, PURP, 5);
+    harrow(c, 500, ry + 9, 500, ry + 9 + C.Wt * sF, EDGE, 5);
+    text(c, `F = ${big(C.F, 0)} N`, 392, ry - 22 - C.F * sF * 0.5, PURP, 14, 'right', 800);
+    text(c, `W = ${big(C.Wt, 0)} N`, 510, ry + 30 + C.Wt * sF * 0.5, EDGE, 14, 'left', 800);
+    text(c, C.off ? 'F > W — වහලය ගැලවී යයි!' : 'F < W — වහලය නොගැලවේ', 450, 462, '#fff', 17, 'center', 800);
+  } else if (S.mode === 'spray') {
+    const lvl = 330, top = 160, sc = (lvl - top) / S.sh, col = lvl - Math.min(C.rise * 100, S.sh) * sc;
+    c.fillStyle = 'rgba(253,203,110,0.55)'; c.fillRect(331, lvl, 238, 109);
+    c.strokeStyle = EDGE; c.lineWidth = 3; c.beginPath(); c.moveTo(324, 236); c.lineTo(330, 240); c.lineTo(330, 440); c.lineTo(570, 440); c.lineTo(570, 240); c.stroke();
+    c.strokeStyle = '#e1a73a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(331, lvl); c.lineTo(569, lvl); c.stroke();
+    c.fillStyle = '#fff'; c.fillRect(445, top, 10, 430 - top);
+    c.fillStyle = 'rgba(253,203,110,0.9)'; c.fillRect(445, col, 10, 430 - col);
+    c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.moveTo(444, top); c.lineTo(444, 430); c.moveTo(456, top); c.lineTo(456, 430); c.stroke();
+    c.lineWidth = 2.5; c.beginPath(); c.moveTo(40, 136); c.lineTo(440, 136); c.moveTo(40, 164); c.lineTo(440, 164); c.stroke();
+    L.forEach(ch => polyline(c, ch, 'rgba(116,185,255,.5)'));
+    dotsOn(c, L, AIR);
+    c.fillStyle = '#e1a73a'; DROPS.forEach(d => { c.beginPath(); c.arc(d.x, d.y, 2.6, 0, 7); c.fill(); });
+    harrow(c, 80, 110, 160, 110, RED, 3); text(c, `වාතය v = ${nf(S.sv, 1)} m s⁻¹`, 170, 110, RED, 15, 'left', 800);
+    dimV(c, 620, lvl, top, `h = ${nf(S.sh, 1)} cm`);
+    c.strokeStyle = '#636e72'; c.setLineDash([4, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(456, top); c.lineTo(628, top); c.moveTo(570, lvl); c.lineTo(628, lvl); c.stroke(); c.setLineDash([]);
+    text(c, 'P₀', 360, lvl - 14, EDGE, 15, 'left', 800); text(c, 'P', 425, 182, EDGE, 15, 'right', 800);
+    text(c, `d = ${S.sd}`, 360, 400, '#b7791f', 14, 'left', 800);
+    text(c, C.sprays ? 'P₀ − P ≥ hdg — ද්‍රවය ඉහළට ඇදී විසිරේ' : `ද්‍රවය ${nf(C.rise * 100, 2)} cm පමණක් ඉහළ නගී`, 450, 470, C.sprays ? '#27ae60' : '#d35400', 15, 'center', 800);
+  } else if (S.mode === 'pitot') {
+    const ax = 370, sc = 500, lS = ax - C.Hs * sc, lP = ax - C.Hp * sc;
+    pipe(c, L[0], 'rgba(116,185,255,0.45)');
+    dotsOn(c, L, BLUE);
+    vtube(c, 300, 40, ax - 34, lS);
+    // pitot: vertical tube at x=620, bend at the axis, opening facing upstream (left)
+    c.fillStyle = '#fff'; c.fillRect(613, 40, 14, ax - 40); c.fillRect(570, ax - 7, 57, 14);
+    c.fillStyle = 'rgba(116,185,255,0.8)'; c.fillRect(613, lP, 14, ax + 7 - lP); c.fillRect(570, ax - 7, 57, 14);
+    c.strokeStyle = BLUE; c.lineWidth = 2; c.beginPath(); c.moveTo(613, lP); c.lineTo(627, lP); c.stroke();
+    c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.moveTo(613, 40); c.lineTo(613, ax - 7); c.lineTo(570, ax - 7); c.moveTo(627, 40); c.lineTo(627, ax + 7); c.lineTo(570, ax + 7); c.stroke();
+    text(c, 'පැති නළය', 300, 26, EDGE, 13, 'center', 800); text(c, 'පිටෝ නළය (මුහුණලා)', 620, 26, EDGE, 13, 'center', 800);
+    c.strokeStyle = PURP; c.setLineDash([5, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(307, lS); c.lineTo(700, lS); c.stroke(); c.setLineDash([]);
+    dimV(c, 690, lS, lP, `h = ${nf(C.dh * 100, 1)} cm`, PURP);
+    harrow(c, 120, 440, 200, 440, RED, 3); text(c, `v = ${nf(S.pv, 1)} m s⁻¹`, 210, 440, RED, 15, 'left', 800);
+    text(c, 'කට අසල v = 0 ⇒ ½ρv² පීඩනයක් බවට පත් වේ', 560, 440, PURP, 14, 'left', 800);
+  } else if (S.mode === 'venturi') {
+    const ax = 400, sc = 500;
+    pipe(c, L[0], 'rgba(116,185,255,0.45)');
+    dotsOn(c, L, BLUE);
+    const h2 = 40 * Math.sqrt(VA2 / VA1);
+    [[170, C.hP, 'P', 40], [450, C.hQ, 'Q', h2], [730, C.hR, 'R', 40]].forEach(([x, h, n, half]) => {
+      const lv = ax - h * sc; vtube(c, x, 50, ax - half, lv);
+      text(c, `h_${n} = ${nf(h * 100, 1)} cm`, x + 12, lv - 12, BLUE, 13, 'left', 800);
+      text(c, n, x, ax + half + 16, EDGE, 16, 'center', 800);
+    });
+    text(c, `v_P = v_R = ${nf(C.v1, 2)} m s⁻¹,   v_Q = ${nf(C.v2, 2)} m s⁻¹`, 450, 24, RED, 15, 'center', 800);
+  } else {
+    const x = 60 + 800 * S.tb, y = 230 + S.spin * 0.00028 * (x - 60) ** 2;
+    c.strokeStyle = 'rgba(108,92,231,.5)'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath();
+    for (let xx = 60; xx <= x; xx += 10) { const yy = 230 + S.spin * 0.00028 * (xx - 60) ** 2; xx === 60 ? c.moveTo(xx, yy) : c.lineTo(xx, yy); } c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#e5e7eb'; c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 26, 0, 7); c.fill(); c.stroke();
+    if (S.spin) {
+      const a0 = performance.now() / 300 * S.spin;
+      c.strokeStyle = EDGE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 15, a0, a0 + 2.2 * (S.spin > 0 ? 1 : -1), S.spin < 0); c.stroke();
+      text(c, 'A', x - 24, y - 30, EDGE, 15, 'center', 800); text(c, 'B', x - 24, y + 32, EDGE, 15, 'center', 800);
+      harrow(c, x, y + 30 * S.spin, x, y + 70 * S.spin, PURP, 4);
+    }
+    harrow(c, 840, 40, 740, 40, RED, 3); text(c, 'පන්දුවට සාපේක්ෂව වාතය', 730, 40, RED, 14, 'right', 800);
+    text(c, S.spin > 0 ? 'දක්ෂිණාවර්ත: v_A < v_B ⇒ p_A > p_B ⇒ පන්දුව පහළට වක්‍ර වේ' : S.spin < 0 ? 'වාමාවර්ත: v_A > v_B ⇒ p_A < p_B ⇒ පන්දුව ඉහළට වක්‍ර වේ' : 'භ්‍රමණය නැත: පීඩන සමාන ⇒ සරල රේඛාවක (ගුරුත්වය නොසලකා)',
+      450, 455, PURP, 15, 'center', 800);
+  }
+}
+
+// ===================== UI =====================
+const SL = ['vt', 'vb', 'wA', 'rv', 'rm', 'sv', 'sh', 'sd', 'pv', 'vq'];
+const MODES = ['wing', 'roof', 'spray', 'pitot', 'venturi', 'ball'];
+function syncUI() {
+  SL.forEach(k => { $(k).value = S[k]; show(k + 'v', nf(S[k], 2)); });
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  MODES.forEach(m => document.querySelectorAll('.m-' + m).forEach(e => e.classList.toggle('hide', m !== S.mode)));
+  document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', +b.dataset.s === S.spin));
+  const pb = $('presets'); pb.innerHTML = '';
+  PRESET_BTNS[S.mode].forEach(([k, lbl]) => { const b = document.createElement('button'); b.textContent = lbl; b.onclick = () => set('preset', k); pb.appendChild(b); });
+}
+function updateStatus() {
+  const C = compute(), L = (i, l, v) => { show('l' + i, l); show('s' + i, v); };
+  if (S.mode === 'wing') {
+    L(0, 'ΔP = ½ρ(v₁² − v₂²)', `${big(C.dP, 1)} Pa`); L(1, 'උඩුකුරු බලය F = ΔP × A', `${big(C.F, 0)} N`);
+    L(2, 'තිරස්ව පියාසර කළ හැකි ස්කන්ධය F/g', `${big(C.m, 0)} kg`); L(3, 'v₁ > v₂ නිසා', 'ඉහළ පීඩනය < පහළ පීඩනය');
+  } else if (S.mode === 'roof') {
+    L(0, 'ΔP = ½ρv²', `${big(C.dP, 1)} Pa`); L(1, 'F = ΔP × 100 m²', `${big(C.F, 0)} N`);
+    L(2, 'වහලයේ බර W', `${big(C.Wt, 0)} N — ${C.off ? 'ගැලවී යයි' : 'නොගැලවේ'}`); L(3, 'ගැලවීමට අවම සුළං වේගය', `${nf(C.vmin, 2)} m s⁻¹`);
+  } else if (S.mode === 'spray') {
+    L(0, 'P₀ − P = ½ρv²', `${nf(C.dP, 1)} Pa`); L(1, 'අවශ්‍ය P₀ − P = hdg', `${nf(C.need, 1)} Pa`);
+    L(2, 'ද්‍රවය ඉහළ නගින උස', `${nf(C.rise * 100, 2)} cm`); L(3, 'අවම වාත වේගය', `${nf(C.vneed, 2)} m s⁻¹`);
+  } else if (S.mode === 'pitot') {
+    L(0, 'උස වෙනස h = v²/2g', `${nf(C.dh * 100, 2)} cm`); L(1, 'පැති නළයේ කඳ', `${nf(C.Hs * 100, 1)} cm`);
+    L(2, 'පිටෝ නළයේ කඳ', `${nf(C.Hp * 100, 2)} cm`); L(3, 'h ρg = ½ρv²', `${nf(C.dh * RW * g, 1)} Pa`);
+  } else if (S.mode === 'venturi') {
+    L(0, 'v₁ (P, R) සහ v₂ (Q)', `${nf(C.v1, 2)} , ${nf(C.v2, 2)} m s⁻¹`); L(1, 'P_X − P_Y = ½ρ(v₂² − v₁²)', `${nf(C.dp, 1)} Pa`);
+    L(2, 'රසදිය U නළයේ h', `${nf(C.hHg * 100, 2)} cm`); L(3, 'සිරස් නළ', C.dp > 0.5 ? 'h_P = h_R > h_Q' : 'h_P = h_Q = h_R');
+  } else {
+    L(0, 'භ්‍රමණය', S.spin > 0 ? 'දක්ෂිණාවර්ත' : S.spin < 0 ? 'වාමාවර්ත' : 'නැත');
+    L(1, 'A (ඉහළ) හි වාත වේගය', S.spin > 0 ? 'අඩු' : S.spin < 0 ? 'වැඩි' : 'සමාන');
+    L(2, 'පීඩනය', S.spin > 0 ? 'p_A > p_B' : S.spin < 0 ? 'p_A < p_B' : 'p_A = p_B');
+    L(3, 'ගමන් මඟ', S.spin > 0 ? 'පහළට වක්‍ර' : S.spin < 0 ? 'ඉහළට වක්‍ර' : 'සරල');
+  }
+}
+function wire() {
+  SL.forEach(k => $(k).addEventListener('input', e => set(k, e.target.value)));
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => set('mode', b.dataset.m)));
+  document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => set('spin', b.dataset.s)));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    set('preset', b.dataset.preset);
+    if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); resetParticles(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
