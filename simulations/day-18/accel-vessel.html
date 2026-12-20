@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ත්වරණය වන භාජනය — සෝපානය සහ tan θ = a/g (Q507) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q507</span><span class="qtag">tan θ = a/g</span><span class="qtag">කිරල ඇබය</span></div>
+  <h1>ත්වරණය වන භාජනය — සෝපානය සහ තිරස් ත්වරණය</h1>
+  <p class="sub"><b>සිරස් ත්වරණය:</b> ද්‍රවයේ "ඵලදායී ගුරුත්වය" (g + a) වේ. U = m(g + a) වුවද <b>ගිලුණු පරිමාව වෙනස් නොවේ</b>. <b>තිරස් ත්වරණය:</b> ජල පෘෂ්ඨය <b>tan θ = a/g</b> කෝණයකින් ආනත වී පිටුපස මට්ටම ඉහළ යයි; පතුලට ගැට ගැසූ කිරල ඇබය <b>ඉදිරියට</b> ඇල වේ.</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" style="margin-top:0">
+        <button class="md on" data-mode="lift">Q507 සෝපානය</button>
+        <button class="md" data-mode="horiz">තිරස් ත්වරණය</button>
+      </div>
+      <div id="liftBox"><label>සෝපානයේ ත්වරණය a = <span class="v" id="aVal">0</span> m s⁻² (↑ ධන)</label><input type="range" id="aS" min="-10" max="5" step="0.5" value="0"></div>
+      <div id="horBox" class="hide"><label>භාජනයේ ත්වරණය a = <span class="v" id="hVal">0</span> m s⁻² (→)</label><input type="range" id="hS" min="0" max="5" step="0.1" value="0"></div>
+      <div class="btns" id="presetBox"></div>
+      <div class="btns"><span class="note" style="margin:0" id="info"></span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small id="l1">–</small><span id="v1">–</span></div>
+      <div><small id="l2">–</small><span id="v2">–</span></div>
+      <div><small id="l3">–</small><span id="v3">–</span></div>
+      <div><small id="l4">–</small><span id="v4">–</span></div>
+      <div><small id="l5">–</small><span id="v5">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q507</span>1.2 kg, 600 kg m⁻³ ලී කුට්ටිය — 2 m s⁻² ත්වරණයෙන් ඉහළ යන සෝපානයේ</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) උඩුකුරු තෙරපුම</div>
+      <div class="l">• නිව්ටන්ගේ දෙවන නියමය (↑):</div>
+      <div class="l m">U′ − mg = ma <span class="tg">—— (1)</span></div>
+      <div class="l m">U′ = m(g + a) = 1.2 × 12</div>
+      <div class="l m"><span class="res"><b>U′ = 14.4 N</b></span></div>
+      <div class="dh">(ii) ගිලුණු පරිමාව</div>
+      <div class="l m">V″ = <span class="fr"><span>U′</span><span>ρ(g + a)</span></span> = <span class="fr"><span>14.4</span><span>1000 × 12</span></span> <span class="tg">—— (2)</span></div>
+      <div class="l m"><span class="res"><b>V″ = 1.2 × 10⁻³ m³</b></span></div>
+      <div class="l m">නිශ්චලව: V′ = <span class="fr"><span>1.2</span><span>1000</span></span> = 1.2 × 10⁻³ m³ ✓</div>
+      <div class="dh">(iii) නිදහසේ වැටෙන විට</div>
+      <div class="l m">U = m(g − g)</div>
+      <div class="l m"><span class="res"><b>U = 0</b></span></div>
+      <div class="btns" style="margin-top:6px"><button data-go="lift:0">▶ නිශ්චලව</button><button data-go="lift:2">▶ (i) a = 2</button><button data-go="lift:-10">▶ (iii) නිදහසේ වැටීම</button></div>
+    </div>
+  </details>
+  <details>
+    <summary><span class="qtag">පන්තියේ</span>තිරස් ත්වරණය — tan θ = a/g සහ පතුලට ගැට ගැසූ කිරල ඇබය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">ජල පෘෂ්ඨය ආනත වීම</div>
+      <div class="l">• දිග l, හරස්කඩ A වූ තිරස් ජල කොටසකට F = ma (→):</div>
+      <div class="l m">P₁A − P₂A = (lAρ)a <span class="tg">—— (1)</span></div>
+      <div class="l m">P₁ − P₂ = Δhρg <span class="tg">—— (2)</span></div>
+      <div class="l m"><span class="res"><b>tan θ = <span class="fr"><span>Δh</span><span>l</span></span> = <span class="fr"><span>a</span><span>g</span></span></b></span> <span class="tg">—— (3)</span></div>
+      <div class="dh">කිරල ඇබය (පරිමාව V, ඝනත්වය d &lt; ρ)</div>
+      <div class="l m">Vρa − T sin θ = Vda <span class="tg">—— (4)</span></div>
+      <div class="l m">Vρg − T cos θ − Vdg = 0 <span class="tg">—— (5)</span></div>
+      <div class="l m">T sin θ = V(ρ − d)a,&nbsp; T cos θ = V(ρ − d)g</div>
+      <div class="l m"><span class="res"><b>tan θ = a/g — ඇබය ඉදිරියට ඇල වේ</b></span></div>
+      <div class="l">• සිමියුලේෂනයේ ඇබය: අරය 3 cm, 250 kg m⁻³. a = 5 m s⁻² දී θ = 26.6°.</div>
+      <div class="btns" style="margin-top:6px"><button data-go="horiz:2.5">▶ a = 2.5</button><button data-go="horiz:5">▶ a = 5</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+const g = 10, RHO = 1000, MBK = 1.2, DBK = 600, RC = 0.03, DC = 250, L = 0.6, D0 = 0.25;
+const VC = 4 / 3 * Math.PI * RC ** 3;
+const S = { mode: 'lift', a: 0, ah: 0, aNow: 0, pos: 0, v: 0 };
+
+function compute() {
+  if (S.mode === 'lift') {
+    const ge = g + S.a, U = MBK * ge, Vsub = ge > 1e-9 ? U / (RHO * ge) : null;
+    return { ge, U, mg: MBK * g, ma: MBK * S.a, Vsub, V0: MBK / RHO, Vblk: MBK / DBK, Pb: 0.2 * RHO * ge };
+  }
+  const a = S.aNow, th = Math.atan(a / g), T = VC * (RHO - DC) * Math.hypot(g, a);
+  return { a, th, deg: th * 180 / Math.PI, tan: a / g, dh: L * a / g, T, Th: T * Math.sin(th), Tv: T * Math.cos(th) };
+}
+function step(dt) {
+  const tgt = S.mode === 'lift' ? S.a : S.ah;
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.01); dt -= h;
+    S.aNow += (tgt - S.aNow) * Math.min(1, 4 * h);
+    S.v += S.aNow * h; S.v = Math.max(-3, Math.min(3, S.v)); if (S.aNow === 0 || Math.abs(tgt) < 1e-9) S.v *= (1 - 0.8 * h);
+    S.pos += S.v * h;
+  }
+  return S;
+}
+function settle() { S.aNow = S.mode === 'lift' ? S.a : S.ah; }
+function reset() { Object.assign(S, { mode: 'lift', a: 0, ah: 0, aNow: 0, v: 0 }); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'mode') { if (v !== 'lift' && v !== 'horiz') throw new Error('mode ' + v); S.mode = v; S.a = 0; S.ah = 0; S.aNow = 0; S.v = 0; }
+  else if (p === 'a') S.a = Math.max(-10, Math.min(5, +v));
+  else if (p === 'ah') S.ah = Math.max(0, Math.min(5, +v));
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+function go(spec) { const [m, v] = spec.split(':'); set('mode', m); set(m === 'lift' ? 'a' : 'ah', v); settle(); }
+
+// ===================== drawing =====================
+const W = 900, H = 600;
+let cS;
+const COL = { U: '#0984e3', mg: '#d63031', T: '#e17055', a: '#00b894' };
+function drawLift(c, C) {
+  // shaft + moving guide marks
+  c.fillStyle = '#eef1f5'; c.fillRect(120, 20, 360, 560);
+  c.strokeStyle = 'rgba(99,110,114,.35)'; c.lineWidth = 2;
+  const off = ((S.pos * 120) % 60 + 60) % 60;
+  for (let y = -60 + off; y < 600; y += 60) { c.beginPath(); c.moveTo(128, y); c.lineTo(150, y); c.moveTo(450, y); c.lineTo(472, y); c.stroke(); }
+  // cabin
+  const cx0 = 165, cx1 = 435, cy0 = 120, cy1 = 520;
+  c.strokeStyle = '#2d3436'; c.lineWidth = 3; c.beginPath(); c.moveTo(300, 20); c.lineTo(300, cy0); c.stroke();
+  if (S.a <= -10 + 1e-9) { c.strokeStyle = '#d63031'; c.lineWidth = 3; c.beginPath(); c.moveTo(300, cy0 - 40); c.lineTo(292, cy0 - 30); c.lineTo(308, cy0 - 22); c.stroke(); text(c, 'කේබලය කැඩී ඇත!', 310, 60, '#d63031', 15, 'left', 800); }
+  c.fillStyle = '#dfe6e9'; c.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+  c.strokeStyle = '#636e72'; c.lineWidth = 5; c.strokeRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+  // container on the cabin floor
+  const bx0 = 205, bx1 = 395, bb = cy1 - 6, wl = bb - 0.2 * 900, bt = bb - 0.3 * 900;
+  c.fillStyle = 'rgba(116,185,255,.55)'; c.fillRect(bx0, wl, bx1 - bx0, bb - wl);
+  // block: side s, submerged fraction 0.6 (unchanged by a); free fall: drawn the same, U = 0
+  const s = Math.cbrt(C.Vblk) * 900, sub = (C.V0 / C.Vblk) * s, kx = 300 - s / 2, kb = wl + sub;
+  c.fillStyle = '#e1b382'; c.fillRect(kx, kb - s, s, s); c.strokeStyle = '#8d5524'; c.lineWidth = 2; c.strokeRect(kx, kb - s, s, s);
+  c.strokeStyle = 'rgba(141,85,36,.35)'; c.lineWidth = 1.5; for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(kx + 4, kb - s + j * s / 4); c.quadraticCurveTo(300, kb - s + j * s / 4 - 6, kx + s - 4, kb - s + j * s / 4); c.stroke(); }
+  c.fillStyle = 'rgba(116,185,255,.35)'; c.fillRect(kx, wl, s, kb - wl);
+  c.strokeStyle = '#0984e3'; c.lineWidth = 2; c.beginPath(); c.moveTo(bx0, wl); c.lineTo(bx1, wl); c.stroke();
+  c.strokeStyle = 'rgba(99,110,114,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(bx0 - 3, bt); c.lineTo(bx0 - 3, bb + 3); c.lineTo(bx1 + 3, bb + 3); c.lineTo(bx1 + 3, bt); c.stroke();
+  // forces
+  const k = 6, ym = kb - s / 2;
+  if (C.U > 0.05) { harrow(c, 300 - 22, ym, 300 - 22, ym - C.U * k, COL.U, 5); text(c, `U = ${nf(C.U, 1)} N`, 300 - 30, ym - C.U * k - 4, COL.U, 15, 'right', 800); }
+  else text(c, 'U = 0', 300 - 30, ym - 30, COL.U, 15, 'right', 800);
+  harrow(c, 300 + 22, ym, 300 + 22, ym + MBK * g * k, COL.mg, 5); text(c, `mg = ${nf(MBK * g, 0)} N`, 300 + 30, ym + MBK * g * k + 4, COL.mg, 15, 'left', 800);
+  // acceleration arrow
+  if (Math.abs(S.a) > 1e-9) { const ay = 300, len = S.a * 14; harrow(c, 540, ay, 540, ay - len, COL.a, 6); const ly = S.a > 0 ? ay + 22 : ay + 22 - len; text(c, `a = ${nf(Math.abs(S.a), 1)} ${S.a > 0 ? '↑' : '↓'}`, 540, ly, COL.a, 15, 'center', 800); text(c, 'm s⁻²', 540, ly + 18, COL.a, 13, 'center', 800); }
+  text(c, `ගිලුණු ගැඹුර = ${nf(sub / 9, 1)} cm`, 300, cy1 + 34, '#2c3e50', 14, 'center', 800);
+}
+function drawHoriz(c, C) {
+  // road
+  c.fillStyle = '#b2bec3'; c.fillRect(0, 500, 600, 80);
+  c.fillStyle = '#fff'; const off = ((S.pos * 120) % 120 + 120) % 120;
+  for (let x = -off; x < 620; x += 120) c.fillRect(x, 536, 60, 6);
+  // cart
+  c.fillStyle = '#6c5ce7'; c.fillRect(80, 440, 440, 26);
+  [140, 460].forEach(x => { c.fillStyle = '#2d3436'; c.beginPath(); c.arc(x, 478, 22, 0, 7); c.fill(); c.fillStyle = '#b2bec3'; c.beginPath(); c.arc(x, 478, 9, 0, 7); c.fill(); });
+  // tank: inner L = 0.6 m → 360 px, PX = 600
+  const PX = 600, x0 = 120, x1 = 480, yb = 438, ht = 0.45 * PX, xc = 300;
+  const ym = yb - D0 * PX, half = (L / 2) * Math.tan(C.th) * PX;
+  c.fillStyle = 'rgba(116,185,255,.55)';
+  c.beginPath(); c.moveTo(x0, yb); c.lineTo(x0, ym - half); c.lineTo(x1, ym + half); c.lineTo(x1, yb); c.closePath(); c.fill();
+  c.strokeStyle = '#0984e3'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, ym - half); c.lineTo(x1, ym + half); c.stroke();
+  // horizontal reference + angle
+  if (C.th > 0.005) {
+    c.strokeStyle = '#2d3436'; c.setLineDash([6, 5]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + 10, ym); c.lineTo(x1 - 10, ym); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = '#e17055'; c.lineWidth = 2; c.beginPath(); c.arc(xc, ym, 70, 0, C.th); c.stroke();
+    text(c, `θ = ${nf(C.deg, 1)}°`, xc + 78, ym + 14, '#e17055', 15, 'left', 800);
+    // Δh on rear wall
+    arrow(c, x0 + 14, ym + half, x0 + 14, ym - half, '#2d3436', 2); text(c, 'පිටුපස ඉහළට', x0 + 22, ym - half - 12, '#2d3436', 12, 'left', 800);
+  }
+  // cork tied to the bottom: string length 0.12 m, leans forward by θ
+  const ls = 0.12 * PX, ax = xc - 40, ay = yb;
+  const cx = ax + (ls + RC * PX) * Math.sin(C.th), cy = ay - (ls + RC * PX) * Math.cos(C.th);
+  c.strokeStyle = '#636e72'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + ls * Math.sin(C.th), ay - ls * Math.cos(C.th)); c.stroke();
+  c.fillStyle = '#636e72'; c.fillRect(ax - 8, ay - 4, 16, 4);
+  const gr = c.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, RC * PX); gr.addColorStop(0, '#f6d7a7'); gr.addColorStop(1, '#c08a4b');
+  c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, RC * PX, 0, 7); c.fill(); c.strokeStyle = '#8d5524'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = 'rgba(141,85,36,.5)'; for (let j = 0; j < 6; j++) { c.beginPath(); c.arc(cx - 8 + (j * 7) % 18, cy - 7 + (j * 11) % 15, 1.5, 0, 7); c.fill(); }
+  text(c, 'කිරල ඇබය', cx + 24, cy - 10, '#8d5524', 13, 'left', 800);
+  // vertical dashed through anchor
+  c.strokeStyle = 'rgba(45,52,54,.4)'; c.setLineDash([4, 4]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax, ay - 140); c.stroke(); c.setLineDash([]);
+  // tank walls
+  c.strokeStyle = 'rgba(99,110,114,.85)'; c.lineWidth = 7; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x0 - 3, yb - ht); c.lineTo(x0 - 3, yb + 3); c.lineTo(x1 + 3, yb + 3); c.lineTo(x1 + 3, yb - ht); c.stroke();
+  // plumb bob in air on a post (for contrast: hangs backward)
+  const px = 560, py = 170; c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.beginPath(); c.moveTo(500, 440); c.lineTo(500, py - 20); c.lineTo(px, py - 20); c.stroke();
+  const bl = 90, bx = px - bl * Math.sin(C.th), by = py - 20 + bl * Math.cos(C.th);
+  c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py - 20); c.lineTo(bx, by); c.stroke();
+  c.fillStyle = '#d63031'; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fill();
+  text(c, 'වාතයේ බෝලය: පිටුපසට', 590, by + 26, '#d63031', 12, 'right', 800);
+  // acceleration arrow
+  if (C.a > 0.02) { harrow(c, 200, 80, 200 + 30 + C.a * 30, 80, COL.a, 6); text(c, `a = ${nf(C.a, 1)} m s⁻²`, 200, 56, COL.a, 15, 'left', 800); }
+}
+function draw() {
+  const c = cS.ctx, C = compute(); c.clearRect(0, 0, W, H);
+  if (S.mode === 'lift') drawLift(c, C); else drawHoriz(c, C);
+  // ---------- right panel ----------
+  c.strokeStyle = '#dfe6e9'; c.lineWidth = 2; c.beginPath(); c.moveTo(612, 20); c.lineTo(612, 580); c.stroke();
+  const gx0 = 665, gy0 = 520, gw = 205, gh = 250;
+  arrow(c, gx0, gy0, gx0 + gw + 14, gy0, '#2d3436', 2); arrow(c, gx0, gy0, gx0, gy0 - gh - 14, '#2d3436', 2);
+  if (S.mode === 'lift') {
+    const ref = 20;
+    bar(c, 640, 60, 230, 16, C.U / ref, COL.U, 'උඩුකුරු තෙරපුම U', `${nf(C.U, 1)} N`);
+    bar(c, 640, 110, 230, 16, C.mg / ref, COL.mg, 'බර mg', `${nf(C.mg, 1)} N`);
+    bar(c, 640, 160, 230, 16, Math.abs(C.ma) / ref, COL.a, 'ma', `${nf(C.ma, 1)} N`);
+    text(c, 'U එදිරියෙන් a', 765, 225, '#6c5ce7', 15, 'center', 800);
+    const X = a => gx0 + (a + 10) / 15 * gw, Y = u => gy0 - u / 20 * gh;
+    for (let a = -10; a <= 5; a += 5) text(c, String(a), X(a), gy0 + 12, '#636e72', 10, 'center', 600);
+    for (let u = 5; u <= 20; u += 5) text(c, String(u), gx0 - 6, Y(u), '#636e72', 10, 'right', 600);
+    c.strokeStyle = '#6c5ce7'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(-10), Y(0)); c.lineTo(X(5), Y(18)); c.stroke();
+    c.fillStyle = COL.U; c.beginPath(); c.arc(X(S.a), Y(C.U), 7, 0, 7); c.fill();
+    text(c, 'a / m s⁻²', gx0 + gw, gy0 + 28, '#2d3436', 12, 'right', 800); text(c, 'U / N', gx0 + 6, gy0 - gh - 20, '#2d3436', 12, 'left', 800);
+    text(c, `V_ගිලුණු = ${C.Vsub === null ? '—' : nf(C.Vsub * 1000, 2) + ' × 10⁻³ m³'}`, 765, 570, '#2c3e50', 14, 'center', 800);
+  } else {
+    const ref = 1.2;
+    bar(c, 640, 60, 230, 16, C.T / ref, COL.T, 'තන්තුවේ ආතතිය T', `${nf(C.T, 3)} N`);
+    bar(c, 640, 110, 230, 16, C.Th / ref, COL.a, 'T sin θ = V(ρ − d)a', `${nf(C.Th, 3)} N`);
+    bar(c, 640, 160, 230, 16, C.Tv / ref, COL.U, 'T cos θ = V(ρ − d)g', `${nf(C.Tv, 3)} N`);
+    text(c, 'θ එදිරියෙන් a', 765, 225, '#6c5ce7', 15, 'center', 800);
+    const X = a => gx0 + a / 5 * gw, Y = d => gy0 - d / 30 * gh;
+    for (let a = 0; a <= 5; a++) text(c, String(a), X(a), gy0 + 12, '#636e72', 10, 'center', 600);
+    for (let d = 10; d <= 30; d += 10) text(c, d + '°', gx0 - 6, Y(d), '#636e72', 10, 'right', 600);
+    c.strokeStyle = '#6c5ce7'; c.lineWidth = 2; c.beginPath();
+    for (let i = 0; i <= 50; i++) { const a = i / 10, d = Math.atan(a / g) * 180 / Math.PI; i ? c.lineTo(X(a), Y(d)) : c.moveTo(X(a), Y(d)); } c.stroke();
+    c.fillStyle = '#e17055'; c.beginPath(); c.arc(X(C.a), Y(C.deg), 7, 0, 7); c.fill();
+    text(c, 'a / m s⁻²', gx0 + gw, gy0 + 28, '#2d3436', 12, 'right', 800); text(c, 'θ', gx0 + 6, gy0 - gh - 20, '#2d3436', 12, 'left', 800);
+    text(c, `tan θ = a/g = ${nf(C.tan, 3)}`, 765, 570, '#2c3e50', 14, 'center', 800);
+  }
+}
+
+// ===================== UI =====================
+const PRESETS = {
+  lift: [['නිශ්චලව', 'lift:0'], ['(i) a = 2 ↑', 'lift:2'], ['a = 2 ↓', 'lift:-2'], ['(iii) නිදහසේ වැටීම', 'lift:-10']],
+  horiz: [['a = 0', 'horiz:0'], ['a = 2.5', 'horiz:2.5'], ['a = 5', 'horiz:5']],
+};
+const INFO = {
+  lift: 'ලී කුට්ටිය 1.2 kg, 600 kg m⁻³ (V = 2 × 10⁻³ m³). ජල බඳුනේ ජල ගැඹුර 20 cm. a = −10 m s⁻² යනු නිදහසේ වැටීමයි.',
+  horiz: 'භාජනයේ දිග 0.6 m, ජල ගැඹුර 25 cm. කිරල ඇබය: අරය 3 cm, 250 kg m⁻³, තන්තුව 12 cm.',
+};
+function syncUI() {
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  $('liftBox').classList.toggle('hide', S.mode !== 'lift'); $('horBox').classList.toggle('hide', S.mode !== 'horiz');
+  $('aS').value = S.a; show('aVal', nf(S.a, 1)); $('hS').value = S.ah; show('hVal', nf(S.ah, 1));
+  const pb = $('presetBox'); if (pb.dataset.mode !== S.mode) {
+    pb.dataset.mode = S.mode; pb.innerHTML = '';
+    PRESETS[S.mode].forEach(([t, spec]) => { const b = document.createElement('button'); b.textContent = t; b.addEventListener('click', () => go(spec)); pb.appendChild(b); });
+  }
+  show('info', INFO[S.mode]);
+}
+function updateStatus() {
+  const C = compute(), st = $('status'); st.classList.remove('ok', 'limit', 'move');
+  const row = (i, l, v) => { show('l' + i, l); show('v' + i, v); };
+  if (S.mode === 'lift') {
+    const ff = S.a <= -10 + 1e-9;
+    st.classList.add(ff ? 'move' : 'ok');
+    show('stState', ff ? 'නිදහසේ වැටේ — U = 0' : S.a === 0 ? 'නිශ්චලව — U = mg' : `U = m(g + a) = ${nf(C.U, 1)} N`);
+    row(1, 'ඵලදායී ගුරුත්වය g + a', `${nf(C.ge, 1)} m s⁻²`);
+    row(2, 'උඩුකුරු තෙරපුම U', `${nf(C.U, 2)} N`);
+    row(3, 'ගිලුණු පරිමාව', C.Vsub === null ? 'අර්ථ නැත (බර නැත)' : `${nf(C.Vsub * 1000, 2)} × 10⁻³ m³`);
+    row(4, 'නිශ්චලව ගිලුණු පරිමාව', `${nf(C.V0 * 1000, 2)} × 10⁻³ m³`);
+    row(5, 'බඳුනේ පතුලේ ජල පීඩනය hρ(g + a)', `${big(C.Pb, 0)} Pa`);
+  } else {
+    st.classList.add(C.a > 0.02 ? 'limit' : 'ok');
+    show('stState', C.a > 0.02 ? 'පෘෂ්ඨය ආනතයි — ඇබය ඉදිරියට' : 'නිශ්චලව — පෘෂ්ඨය තිරස්');
+    row(1, 'කෝණය θ', `${nf(C.deg, 1)}°`);
+    row(2, 'tan θ = a/g', nf(C.tan, 3));
+    row(3, 'පිටුපස − ඉදිරිපස මට්ටම Δh', `${nf(C.dh * 100, 1)} cm`);
+    row(4, 'තන්තුවේ ආතතිය T', `${nf(C.T, 3)} N`);
+    row(5, 'ඇබය සිරසට සාදන කෝණය', `${nf(C.deg, 1)}° (ඉදිරියට)`);
+  }
+}
+function wire() {
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => set('mode', b.dataset.mode)));
+  $('aS').addEventListener('input', e => set('a', e.target.value));
+  $('hS').addEventListener('input', e => set('ah', e.target.value));
+  document.querySelectorAll('details [data-go]').forEach(b => b.addEventListener('click', () => { go(b.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw, settle, go };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

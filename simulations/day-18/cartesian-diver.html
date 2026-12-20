@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>කාටීසියන් කිමිදුම්කරු (Q506) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Simulations</a>
+  <div class="qtags"><span class="qtag">Q506</span><span class="qtag">පැස්කල් + බොයිල් + ආකිමිඩීස්</span></div>
+  <h1>කාටීසියන් කිමිදුම්කරු (Cartesian Diver)</h1>
+  <p class="sub">රබර් පටලය තද කළ විට පීඩනය ජලය පුරා පැතිරෙයි (<b>පැස්කල්</b>). බෝතලයේ සිර වූ වාතය සම්පීඩනය වී පරිමාව අඩු වේ (<b>බොයිල්: PV = නියතය</b>). විස්ථාපිත ජල පරිමාව අඩු වන නිසා උඩුකුරු තෙරපුම බරට වඩා අඩු වී බෝතලය ගිලේ (<b>ආකිමිඩීස්</b>).</p>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div><label>පටලය මත අමතර පීඩනය ΔP = <span class="v" id="pVal">0</span> kPa</label><input type="range" id="pS" min="0" max="5" step="0.05" value="0"></div>
+      <label class="chk warn"><input type="checkbox" id="capC"> බෝතලයේ කට දැඩි මූඩියකින් වසා ඇත (Q506 iii)</label>
+      <div class="btns"><button id="nudgeU">↑ ටිකක් තල්ලු කරන්න</button><button id="nudgeD">↓ ටිකක් තල්ලු කරන්න</button><button id="rst">↺ නැවත</button></div>
+      <div class="btns"><span class="note" style="margin:0">බෝතලය: වීදුරු 10 g (පරිමාව 4 cm³), වාතය ජල පෘෂ්ඨයේදී 6.2 cm³. වායුගෝලීය පීඩනය 1.0 × 10⁵ Pa, භාජනයේ ජල ගැඹුර 30 cm, පටලයේ වර්ගඵලය 50 cm².</span></div>
+    </div>
+    <div class="status" id="status">
+      <div><small>තත්ත්වය</small><span id="stState">–</span></div>
+      <div><small>බෝතලයේ ගැඹුර</small><span id="sY">–</span></div>
+      <div><small>වාතයේ පීඩනය P</small><span id="sP">–</span></div>
+      <div><small>සිර වූ වාතයේ පරිමාව</small><span id="sV">–</span></div>
+      <div><small>උඩුකුරු තෙරපුම U</small><span id="sU">–</span></div>
+      <div><small>බර W / ඇඟිල්ලේ බලය</small><span id="sW">–</span></div>
+    </div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+   </div>
+  </div>
+
+  <h2>විසඳුම් (පන්තියේ ගැටලු)</h2>
+  <details>
+    <summary><span class="qtag">Q506</span>රබර් පටලයෙන් වසා ඇති භාජනයේ පාවෙන කුඩා බෝතලය</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="dh">(i) පටලය තද කළ විට බෝතලය ගිලෙන්නේ ඇයි?</div>
+      <div class="l">• <b>පැස්කල් මූලධර්මය:</b> පටලය තද කළ විට ඇති වන පීඩනය ජලය පුරා සමානව සම්ප්‍රේෂණය වේ.</div>
+      <div class="l">• <b>බොයිල් නියමය:</b> එම පීඩනයෙන් බෝතලයේ සිර වූ වාතය සම්පීඩනය වී පරිමාව අඩු වේ (ජලය බෝතලයට ඇතුළු වේ).</div>
+      <div class="l">• <b>ආකිමිඩීස් මූලධර්මය:</b> විස්ථාපිත ජල පරිමාව අඩු වන නිසා උඩුකුරු තෙරපුම බරට වඩා අඩු වී බෝතලය ගිලේ.</div>
+      <div class="l m">U = (V<sub>වීදුරු</sub> + V<sub>වාතය</sub>)ρg &lt; W <span class="tg">—— (1)</span></div>
+      <div class="dh">(ii) මැද නිශ්චලව තබා ගත හැකි ද?</div>
+      <div class="l">• ඔව්. U හරියටම W ට සමාන වන සේ (V<sub>වාතය</sub> = 6 cm³) පටලය මත බලය සීරුමාරු කළ හැකිය.</div>
+      <div class="l">• නමුත් එය <b>අස්ථායී</b> ය: ටිකක් පහළට ගිය විට ජල පීඩනය වැඩි වී වාතය තවත් හැකිලී තවත් ගිලේ; ටිකක් ඉහළට ගිය විට තවත් ඉහළ යයි.</div>
+      <div class="dh">(iii) කට දැඩි මූඩියකින් වසා ඇත්නම්</div>
+      <div class="l">• ජලයට වාතය තද කළ නොහැකි නිසා වාතයේ පරිමාව වෙනස් නොවේ; U නොවෙනස්ව පවතී. <b>බෝතලය ගිලෙන්නේ නැත.</b></div>
+      <div class="btns" style="margin-top:6px"><button data-go="i">▶ (i) තද කරන්න</button><button data-go="ii">▶ (ii) මැද රඳවන්න</button><button data-go="iii">▶ (iii) මූඩිය සහිතව</button></div>
+    </div>
+  </details>
+</div>
+
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+// big numbers: 12000 → "12 000"; ≥ 1e6 → "1.5 × 10⁶"
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function big(x, d = 2) {
+  if (Math.abs(x) >= 1e6) { const e = Math.floor(Math.log10(Math.abs(x))); return nf(x / 10 ** e, d) + ' × 10' + String(e).split('').map(ch => SUP[ch]).join(''); }
+  const s = nf(x, d), [i, f] = s.split('.');
+  const ii = Math.abs(+i) >= 10000 ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+  return f ? ii + '.' + f : ii;
+}
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+function bar(c, x, y, w, h, frac, col, label, val) {
+  c.fillStyle = '#eef0f4'; c.beginPath(); c.roundRect(x, y, w, h, 5); c.fill();
+  const f = Math.max(0, Math.min(1, frac));
+  if (f > 0.002) { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, Math.max(6, w * f), h, 5); c.fill(); }
+  if (label) text(c, label, x, y - 11, '#2c3e50', 13, 'left', 800);
+  if (val) text(c, val, x + w, y - 11, col, 13, 'right', 800);
+}
+
+// ===================== physics core (no DOM) =====================
+const g = 10, RHO = 1000, P0 = 1.0e5, VG = 4, MG = 10, VA0 = 6.2, VIN = 8, DEPTH = 0.30, AMEM = 0.005;
+const YMIN = 0.035, YMAX = DEPTH - 0.035; // depth of the air pocket (m)
+const S = { dP: 0, cap: false, y: YMIN, v: 0 };
+
+function airAt(y, dP) { const P = P0 + dP + RHO * g * y; return { P, Va: S.cap ? VA0 : P0 * VA0 / P }; }
+function compute() {
+  const { P, Va } = airAt(S.y, S.dP);
+  const U = (VG + Va) * 1e-6 * RHO * g, W = MG / 1000 * g;
+  const yEq = S.cap ? null : (P0 * VA0 / (MG / (RHO / 1000) - VG) - P0 - S.dP) / (RHO * g);
+  let st;
+  if (S.y <= YMIN + 1e-6 && U >= W) st = 'top';
+  else if (S.y >= YMAX - 1e-6 && U <= W) st = 'bottom';
+  else if (Math.abs(S.v) < 1e-4 && Math.abs(U - W) < 2e-6) st = 'hold';
+  else st = S.v < 0 ? 'up' : 'down';
+  return { P, Va, U, W, F: U - W, yEq, st, force: S.dP * AMEM, waterIn: VIN - Va };
+}
+function step(dt) {
+  while (dt > 1e-9) {
+    const h = Math.min(dt, 0.005); dt -= h;
+    const C = compute(); const a = -(C.F) / 0.005 - 2 * S.v; // +y is downward
+    S.v += a * h; S.y += S.v * h;
+    if (S.y < YMIN) { S.y = YMIN; S.v = Math.max(0, S.v); }
+    if (S.y > YMAX) { S.y = YMAX; S.v = Math.min(0, S.v); }
+  }
+  return S;
+}
+function settle() { S.v = 0; }
+function reset() { Object.assign(S, { dP: 0, cap: false, y: YMIN, v: 0 }); syncUI(); return S; }
+function set(p, v) {
+  if (p === 'dP') S.dP = Math.max(0, Math.min(5000, +v));
+  else if (p === 'cap') S.cap = !!v;
+  else if (p === 'y') { S.y = Math.max(YMIN, Math.min(YMAX, +v)); S.v = 0; }
+  else throw new Error('unknown param ' + p);
+  syncUI(); return S;
+}
+function go(k) {
+  if (k === 'i') { reset(); set('dP', 4000); }
+  else if (k === 'ii') { reset(); const y = 0.15; set('dP', P0 * VA0 / 6 - P0 - RHO * g * y); set('y', y); }
+  else if (k === 'iii') { reset(); set('cap', true); set('dP', 5000); }
+}
+
+// ===================== drawing =====================
+const W = 900, H = 600, PX = 1300, JX0 = 160, JX1 = 420, JC = 290;
+let cS;
+function draw() {
+  const c = cS.ctx, C = compute(); c.clearRect(0, 0, W, H);
+  const sag = S.dP / 5000 * 26, ys = 130; // water surface (under membrane)
+  const yb = ys + DEPTH * PX;
+  // jar body (glass)
+  c.fillStyle = 'rgba(223,230,233,.35)'; c.fillRect(JX0, ys - 40, JX1 - JX0, yb - ys + 40);
+  c.fillStyle = 'rgba(116,185,255,.55)';
+  c.beginPath(); c.moveTo(JX0, yb); c.lineTo(JX0, ys - 30); c.lineTo(JC - 70, ys - 30); c.quadraticCurveTo(JC, ys - 30 + sag * 2, JC + 70, ys - 30); c.lineTo(JX1, ys - 30); c.lineTo(JX1, yb); c.closePath(); c.fill();
+  // equilibrium-depth marker
+  if (C.yEq !== null && C.yEq > YMIN && C.yEq < YMAX) {
+    const ye = ys + C.yEq * PX; c.strokeStyle = '#6c5ce7'; c.setLineDash([6, 5]); c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(JX0 + 6, ye); c.lineTo(JX1 - 6, ye); c.stroke(); c.setLineDash([]);
+    text(c, 'U = W වන ගැඹුර (අස්ථායී)', JX1 + 14, ye, '#6c5ce7', 13, 'left', 800);
+    text(c, 'ඉහළින් → ඉහළ යයි', JX1 + 14, ye - 18, '#0984e3', 12, 'left', 700);
+    text(c, 'පහළින් → ගිලේ', JX1 + 14, ye + 18, '#d63031', 12, 'left', 700);
+  }
+  // diver (inverted vial): closed end up, mouth down
+  const vh = 0.06 * PX, vw = 32, vx = JC - vw / 2, vt = ys + S.y * PX - vh * 0.3;
+  const airH = (vh - 8) * C.Va / VIN;
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(vx + 3, vt + 3, vw - 6, airH, [12, 12, 0, 0]); c.fill();
+  c.fillStyle = 'rgba(116,185,255,.75)'; c.fillRect(vx + 3, vt + 3 + airH, vw - 6, vh - 6 - airH);
+  c.strokeStyle = '#0984e3'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(vx + 3, vt + 3 + airH); c.lineTo(vx + vw - 3, vt + 3 + airH); c.stroke();
+  c.strokeStyle = 'rgba(45,52,54,.85)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(vx, vt + vh); c.lineTo(vx, vt + 14); c.arcTo(vx, vt, vx + 14, vt, 14); c.lineTo(vx + vw - 14, vt); c.arcTo(vx + vw, vt, vx + vw, vt + 14, 14); c.lineTo(vx + vw, vt + vh); c.stroke();
+  c.lineWidth = 4; c.beginPath(); c.moveTo(vx - 3, vt + vh); c.lineTo(vx + 4, vt + vh); c.moveTo(vx + vw - 4, vt + vh); c.lineTo(vx + vw + 3, vt + vh); c.stroke();
+  if (S.cap) { c.fillStyle = '#2d3436'; c.fillRect(vx - 4, vt + vh - 2, vw + 8, 9); }
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(vx + 7, vt + 12); c.lineTo(vx + 7, vt + vh - 10); c.stroke();
+  text(c, 'වාතය', vx - 8, vt + 3 + airH / 2, '#2c3e50', 12, 'right', 800);
+  // forces on diver
+  const xc = vx + vw + 18, ym = vt + vh / 2, k = 550;
+  harrow(c, xc, ym, xc, ym - C.U * k, '#0984e3', 4); text(c, 'U', xc + 8, ym - C.U * k + 4, '#0984e3', 15, 'left', 800);
+  harrow(c, xc + 22, ym, xc + 22, ym + C.W * k, '#d63031', 4); text(c, 'W', xc + 30, ym + C.W * k - 4, '#d63031', 15, 'left', 800);
+  // glass walls + neck
+  c.strokeStyle = 'rgba(99,110,114,.85)'; c.lineWidth = 9; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(JX0 - 4, ys - 44); c.lineTo(JX0 - 4, yb + 5); c.lineTo(JX1 + 4, yb + 5); c.lineTo(JX1 + 4, ys - 44); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.moveTo(JX0 + 9, ys); c.lineTo(JX0 + 9, yb - 20); c.stroke();
+  // rubber membrane + rim band
+  c.strokeStyle = '#d35400'; c.lineWidth = 6; c.beginPath(); c.moveTo(JX0 - 10, ys - 34); c.lineTo(JC - 70, ys - 34); c.quadraticCurveTo(JC, ys - 34 + sag * 2, JC + 70, ys - 34); c.lineTo(JX1 + 10, ys - 34); c.stroke();
+  c.fillStyle = '#e17055'; c.fillRect(JX0 - 12, ys - 36, 16, 22); c.fillRect(JX1 - 4, ys - 36, 16, 22);
+  text(c, 'රබර් පටලය', JX1 + 22, ys - 34, '#d35400', 13, 'left', 800);
+  // finger
+  const fy = ys - 34 + sag - 6;
+  c.fillStyle = '#f5cba7'; c.strokeStyle = '#a0522d'; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(JC - 18, fy - 110, 36, 112, 17); c.fill(); c.stroke();
+  c.fillStyle = '#fdebd0'; c.beginPath(); c.roundRect(JC - 11, fy - 20, 22, 16, 6); c.fill();
+  if (S.dP > 0) { harrow(c, JC + 34, fy - 70, JC + 34, fy - 70 + 16 + S.dP / 5000 * 40, '#e17055', 4); text(c, `F = ${nf(C.force, 1)} N`, JC + 46, fy - 60, '#e17055', 14, 'left', 800); }
+  // depth ruler
+  c.strokeStyle = 'rgba(45,52,54,.5)'; c.lineWidth = 1.5;
+  for (let d = 0; d <= 30; d += 5) { const y = ys + d / 100 * PX; c.beginPath(); c.moveTo(JX0 - 30, y); c.lineTo(JX0 - 16, y); c.stroke(); text(c, d + ' cm', JX0 - 34, y, '#636e72', 11, 'right', 700); }
+
+  // ---------- right panel ----------
+  c.strokeStyle = '#dfe6e9'; c.lineWidth = 2; c.beginPath(); c.moveTo(612, 20); c.lineTo(612, 580); c.stroke();
+  const ref = 0.12;
+  bar(c, 640, 60, 230, 16, C.U / ref, '#0984e3', 'උඩුකුරු තෙරපුම U', `${nf(C.U, 4)} N`);
+  bar(c, 640, 110, 230, 16, C.W / ref, '#d63031', 'බර W', `${nf(C.W, 3)} N`);
+  // Boyle graph: Va vs P
+  text(c, 'බොයිල්: වාතයේ V එදිරියෙන් P', 755, 190, '#6c5ce7', 14, 'center', 800);
+  const gx0 = 660, gy0 = 500, gw = 210, gh = 260, Pmin = 100, Pmax = 108.5, Vmin = 5.6, Vmax = 6.3;
+  const X = p => gx0 + (p - Pmin) / (Pmax - Pmin) * gw, Y = v => gy0 - (v - Vmin) / (Vmax - Vmin) * gh;
+  arrow(c, gx0, gy0, gx0 + gw + 14, gy0, '#2d3436', 2); arrow(c, gx0, gy0, gx0, gy0 - gh - 14, '#2d3436', 2);
+  for (let p = 100; p <= 108; p += 2) text(c, String(p), X(p), gy0 + 12, '#636e72', 10, 'center', 600);
+  for (let v = 5.6; v <= 6.31; v += 0.2) text(c, nf(v, 1), gx0 - 6, Y(v), '#636e72', 10, 'right', 600);
+  c.strokeStyle = '#d63031'; c.setLineDash([5, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(gx0, Y(6)); c.lineTo(gx0 + gw, Y(6)); c.stroke(); c.setLineDash([]);
+  text(c, 'U = W (6 cm³)', gx0 + gw, Y(6) - 10, '#d63031', 11, 'right', 800);
+  c.strokeStyle = '#6c5ce7'; c.lineWidth = 2; c.beginPath();
+  for (let i = 0; i <= 60; i++) { const p = Pmin + i / 60 * (Pmax - Pmin), v = S.cap ? VA0 : P0 * VA0 / (p * 1000); i ? c.lineTo(X(p), Y(v)) : c.moveTo(X(p), Y(v)); }
+  c.stroke();
+  c.fillStyle = '#e17055'; c.beginPath(); c.arc(X(C.P / 1000), Y(C.Va), 7, 0, 7); c.fill();
+  text(c, 'P / kPa', gx0 + gw, gy0 + 28, '#2d3436', 12, 'right', 800); text(c, 'V / cm³', gx0 + 6, gy0 - gh - 20, '#2d3436', 12, 'left', 800);
+  text(c, S.cap ? 'මූඩිය නිසා V නොවෙනස්' : 'PV = නියතය', 755, 560, '#6c5ce7', 14, 'center', 800);
+}
+
+// ===================== UI =====================
+function syncUI() {
+  $('pS').value = S.dP / 1000; show('pVal', nf(S.dP / 1000, 2)); $('capC').checked = S.cap;
+}
+function updateStatus() {
+  const C = compute(), st = $('status'); st.classList.remove('ok', 'limit', 'move');
+  const M = { top: ['ඉහළින් පාවේ — U > W', 'ok'], bottom: ['පතුලට ගිලුණි — U < W', 'move'], hold: ['මැද නිශ්චලව — U = W (අස්ථායී)', 'limit'], up: ['ඉහළට යයි — U > W', 'ok'], down: ['ගිලේ — U < W', 'move'] }[C.st];
+  st.classList.add(M[1]); show('stState', M[0]);
+  show('sY', `${nf(S.y * 100, 1)} cm`);
+  show('sP', `${big(C.P, 0)} Pa`);
+  show('sV', `${nf(C.Va, 3)} cm³`);
+  show('sU', `${nf(C.U, 4)} N`);
+  show('sW', `${nf(C.W, 2)} N / ${nf(C.force, 1)} N`);
+}
+function wire() {
+  $('pS').addEventListener('input', e => set('dP', e.target.value * 1000));
+  $('capC').addEventListener('change', e => set('cap', e.target.checked));
+  $('nudgeU').addEventListener('click', () => { S.v = -0.03; });
+  $('nudgeD').addEventListener('click', () => { S.v = 0.03; });
+  $('rst').addEventListener('click', () => reset());
+  document.querySelectorAll('details [data-go]').forEach(b => b.addEventListener('click', () => { go(b.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+}
+
+cS = stage($('cv'), W, H);
+wire(); syncUI();
+window.sim = { step, state: S, set, reset, compute, draw, settle, go };
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  step(dt); draw(); updateStatus();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
