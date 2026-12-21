@@ -386,7 +386,9 @@ function resetParticles() {
 }
 function step(dt) {
   const L = lines(), C = compute(); let vm = 0.1; L.forEach(ch => ch.pts.forEach(p => { vm = Math.max(vm, p[3]); }));
-  const vis = (S.mode === 'pitot' || S.mode === 'venturi' ? 200 : 260) / vm;
+  // fixed px-per-(m/s) for each mode, so dots really speed up / slow down with the slider (the ball keeps its own scale)
+  const PXPS = { pitot: 120, venturi: 100, wing: 3.2, roof: 8, spray: 8 };
+  const vis = PXPS[S.mode] || 260 / vm;
   P.forEach(p => { const ch = L[p.li]; if (!ch) return; p.s += at(ch, p.s).v * vis * dt; if (p.s > ch.L) { p.s = 0; p.f = (Math.random() * 2 - 1) * 0.8; } });
   if (S.mode === 'roof') { const target = C.off ? 80 : 0; S.lift += (target - S.lift) * Math.min(1, 2.5 * dt); }
   if (S.mode === 'spray') {
