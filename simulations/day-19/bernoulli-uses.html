@@ -185,7 +185,7 @@
     <summary><span class="qtag">Q539</span>P, Q, R සිරස් නළ — පිළිතුර (3) h_P = h_R > h_Q</summary>
     <div class="dbox" style="margin:4px 12px 12px">
       <div class="l">• P හා R හි හරස්කඩ සමාන නිසා වේග සමාන ය; පරිපූර්ණ තරලයක (ඝර්ෂණය නැත) පීඩන ද සමාන ය. Q හි වේගය වැඩිම නිසා පීඩනය අඩුම ය. <span class="res"><b>h<sub>P</sub> = h<sub>R</sub> > h<sub>Q</sub></b></span></div>
-      <div class="btns" style="margin-top:6px"><button data-preset="q538">▶ බලන්න</button></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q539">▶ බලන්න</button></div>
     </div>
   </details>
   <details>
@@ -263,7 +263,7 @@ function bar(c, x, y, w, h, frac, col, label, val) {
 // ===================== physics core (no DOM) =====================
 const g = 10, RA = 1.2, RW = 1000, RHG = 13600;
 const DEF = { mode: 'wing', vt: 70, vb: 60, wA: 20, rv: 30, rm: 2400, sv: 20, sh: 5, sd: 800, pv: 1.5, vq: 1.5, spin: 1 };
-const S = Object.assign({ lift: 0, tb: 0 }, DEF);
+const S = Object.assign({ lift: 0, tb: 0, vview: 'u' }, DEF);
 const VA1 = 20, VA2 = 8, HS = 0.3, HP0 = 0.6;      // Venturi areas (cm²), Pitot static head, Venturi head at P (m)
 
 function compute() {
@@ -284,22 +284,23 @@ const PRESETS = {
   q533: { mode: 'roof', rv: 30, rm: 2400 }, q533d: { mode: 'roof', rv: 20, rm: 2400 },
   q534: { mode: 'spray', sv: 25.8, sh: 5, sd: 800 },
   q536: { mode: 'pitot', pv: 2 }, q536d: { mode: 'pitot', pv: 0 },
-  q538: { mode: 'venturi', vq: 2 }, q538d: { mode: 'venturi', vq: 0 },
+  q538: { mode: 'venturi', vq: 2, vview: 'u' }, q538d: { mode: 'venturi', vq: 0, vview: 'u' }, q539: { mode: 'venturi', vq: 2, vview: 'tubes' },
   q540: { mode: 'ball', spin: 1 },
 };
 const PRESET_BTNS = { wing: [['q532', 'Q532']], roof: [['q533', 'Q533'], ['q533d', 'Q533 (iv)']], spray: [['q534', 'Q534']],
-  pitot: [['q536', 'Q536'], ['q536d', 'Q536 (iv)']], venturi: [['q538', 'Q538, Q539'], ['q538d', 'Q538 (iv)']], ball: [['q540', 'Q540']] };
+  pitot: [['q536', 'Q536'], ['q536d', 'Q536 (iv)']], venturi: [['q538', 'Q538'], ['q538d', 'Q538 (iv)'], ['q539', 'Q539']], ball: [['q540', 'Q540']] };
 function set(p, v) {
   if (p === 'preset') { Object.assign(S, PRESETS[v]); S.lift = 0; S.tb = 0; resetParticles(); }
   else if (p === 'mode') { S.mode = v; S.lift = 0; S.tb = 0; resetParticles(); }
+  else if (p === 'vview') { S.vview = v === 'tubes' ? 'tubes' : 'u'; resetParticles(); }
   else if (p in DEF) S[p] = +v;
   else throw new Error('unknown param ' + p);
   syncUI(); return S;
 }
-function reset() { Object.assign(S, DEF, { lift: 0, tb: 0 }); resetParticles(); syncUI(); return S; }
+function reset() { Object.assign(S, DEF, { lift: 0, tb: 0, vview: 'u' }); resetParticles(); syncUI(); return S; }
 
 // ===================== flow lines =====================
-const W = 900, H = 480;
+const W = 900, H = 480, VY = 150;   // VY: pipe axis in the U-tube (Q538) view
 const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 function lines() {
   const C = compute(), L = [];
@@ -317,7 +318,8 @@ function lines() {
     L.push({ pts: [[0, 370, 34, S.pv], [900, 370, 34, S.pv]] });
   } else if (S.mode === 'venturi') {
     const h1 = 40, h2 = 40 * Math.sqrt(VA2 / VA1);
-    L.push({ pts: [[0, 400, h1, C.v1], [300, 400, h1, C.v1], [380, 400, h2, C.v2], [520, 400, h2, C.v2], [600, 400, h1, C.v1], [900, 400, h1, C.v1]] });
+    if (S.vview === 'u') L.push({ pts: [[0, VY, h1, C.v1], [270, VY, h1, C.v1], [380, VY, h2, C.v2], [540, VY, h2, C.v2], [700, VY, h1, C.v1], [900, VY, h1, C.v1]] });
+    else L.push({ pts: [[0, 400, h1, C.v1], [300, 400, h1, C.v1], [380, 400, h2, C.v2], [520, 400, h2, C.v2], [600, 400, h1, C.v1], [900, 400, h1, C.v1]] });
   }
   return L.map(geom);
 }
@@ -475,6 +477,8 @@ function draw() {
     dimV(c, 690, lS, lP, `h = ${nf(C.dh * 100, 1)} cm`, PURP);
     harrow(c, 120, 440, 200, 440, RED, 3); text(c, `v = ${nf(S.pv, 1)} m s⁻¹`, 210, 440, RED, 15, 'left', 800);
     text(c, 'කට අසල v = 0 ⇒ ½ρv² පීඩනයක් බවට පත් වේ', 560, 440, PURP, 14, 'left', 800);
+  } else if (S.mode === 'venturi' && S.vview === 'u') {
+    drawVenturiU(c, C, L);
   } else if (S.mode === 'venturi') {
     const ax = 400, sc = 500;
     pipe(c, L[0], 'rgba(116,185,255,0.45)');
@@ -514,6 +518,48 @@ function draw() {
   }
 }
 
+// Venturi meter drawn like the tute figure: wide part X (A_1), throat Y (A_2), mercury U-tube under them
+function drawVenturiU(c, C, L) {
+  const h1 = 40, h2 = 40 * Math.sqrt(VA2 / VA1), XX = 150, XY = 460, yBot = 448, aw = 16, y0 = 372, k = 14;
+  const hpx = C.hHg * 100 * k, yL = y0 + hpx / 2, yR = y0 - hpx / 2;
+  const WAT = 'rgba(116,185,255,0.45)', HG = '#a4abb1';
+  // arms + bottom tube: water above the mercury, mercury below
+  [[XX, VY + h1, yL], [XY, VY + h2, yR]].forEach(([x, top, lv]) => {
+    c.fillStyle = WAT; c.fillRect(x - aw / 2, top - 3, aw, lv - top + 3);
+    c.fillStyle = HG; c.fillRect(x - aw / 2, lv, aw, yBot - lv);
+  });
+  c.fillStyle = HG; c.fillRect(XX - aw / 2, yBot - aw, XY - XX + aw, aw);
+  c.strokeStyle = EDGE; c.lineWidth = 2.5; c.beginPath();
+  c.moveTo(XX - aw / 2, VY + h1); c.lineTo(XX - aw / 2, yBot); c.lineTo(XY + aw / 2, yBot); c.lineTo(XY + aw / 2, VY + h2);
+  c.moveTo(XX + aw / 2, VY + h1); c.lineTo(XX + aw / 2, yBot - aw); c.lineTo(XY - aw / 2, yBot - aw); c.lineTo(XY - aw / 2, VY + h2);
+  c.stroke();
+  [[XX, yL], [XY, yR]].forEach(([x, lv]) => { c.strokeStyle = '#636e72'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - aw / 2, lv); c.lineTo(x + aw / 2, lv); c.stroke(); });
+  // pipe on top, then open the joints to the arms
+  pipe(c, L[0], WAT);
+  [[XX, VY + h1], [XY, VY + h2]].forEach(([x, y]) => { c.clearRect(x - aw / 2 + 1.3, y - 3, aw - 2.6, 6); c.fillStyle = WAT; c.fillRect(x - aw / 2 + 1.3, y - 3, aw - 2.6, 6); });
+  dotsOn(c, L, BLUE);
+  // labels as in the figure
+  text(c, 'A_1', 215, VY - h1 - 16, EDGE, 16, 'center', 800);
+  text(c, 'A_2', XY, VY - h2 - 16, EDGE, 16, 'center', 800);
+  [[XX, 'X'], [XY, 'Y']].forEach(([x, n]) => { c.fillStyle = EDGE; c.beginPath(); c.arc(x, VY, 4.5, 0, 7); c.fill(); text(c, n, x - 16, VY - 16, EDGE, 16, 'center', 800); });
+  if (S.vq > 0) {
+    harrow(c, 28, VY, 96, VY, RED, 3); text(c, 'v_1', 62, VY - 18, RED, 15, 'center', 800);
+    harrow(c, XY + 22, VY, XY + 82, VY, RED, 3); text(c, 'v_2', XY + 52, VY - 18, RED, 15, 'center', 800);
+  }
+  text(c, 'ρ', 800, VY, EDGE, 18, 'center', 800);
+  // A, B at the same level in the mercury; h between the two mercury surfaces
+  c.strokeStyle = EDGE; c.lineWidth = 1.2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(XX, yL); c.lineTo(XY + 60, yL); c.stroke(); c.setLineDash([]);
+  [[XX, 'A', -22], [XY, 'B', 22]].forEach(([x, n, dx]) => { c.fillStyle = RED; c.beginPath(); c.arc(x, yL, 4.5, 0, 7); c.fill(); text(c, n, x + dx, yL + 14, EDGE, 15, 'center', 800); });
+  if (hpx > 6) {
+    c.strokeStyle = EDGE; c.lineWidth = 1.2; c.beginPath(); c.moveTo(XY + aw / 2, yR); c.lineTo(XY + 60, yR); c.stroke();
+    dimV(c, XY + 50, yR, yL, '');
+  }
+  text(c, `h = ${nf(C.hHg * 100, 2)} cm`, XY + 66, (yL + yR) / 2, EDGE, 14, 'left', 800);
+  text(c, 'σ', (XX + XY) / 2, yBot + 16, EDGE, 17, 'center', 800);
+  text(c, 'රසදිය', XY + 110, yBot - 6, '#636e72', 14, 'left', 800);
+  text(c, `v_1 = ${nf(C.v1, 2)} m s⁻¹,   v_2 = ${nf(C.v2, 2)} m s⁻¹`, 450, 24, RED, 15, 'center', 800);
+}
+
 // ===================== UI =====================
 const SL = ['vt', 'vb', 'wA', 'rv', 'rm', 'sv', 'sh', 'sd', 'pv', 'vq'];
 const MODES = ['wing', 'roof', 'spray', 'pitot', 'venturi', 'ball'];
@@ -540,8 +586,13 @@ function updateStatus() {
     L(0, 'උස වෙනස h = v²/2g', `${nf(C.dh * 100, 2)} cm`); L(1, 'පැති නළයේ කඳ', `${nf(C.Hs * 100, 1)} cm`);
     L(2, 'පිටෝ නළයේ කඳ', `${nf(C.Hp * 100, 2)} cm`); L(3, 'h ρg = ½ρv²', `${nf(C.dh * RW * g, 1)} Pa`);
   } else if (S.mode === 'venturi') {
-    L(0, 'v₁ (P, R) සහ v₂ (Q)', `${nf(C.v1, 2)} , ${nf(C.v2, 2)} m s⁻¹`); L(1, 'P_X − P_Y = ½ρ(v₂² − v₁²)', `${nf(C.dp, 1)} Pa`);
-    L(2, 'රසදිය U නළයේ h', `${nf(C.hHg * 100, 2)} cm`); L(3, 'සිරස් නළ', C.dp > 0.5 ? 'h_P = h_R > h_Q' : 'h_P = h_Q = h_R');
+    if (S.vview === 'u') {
+      L(0, 'v₁ (X) සහ v₂ (Y)', `${nf(C.v1, 2)} , ${nf(C.v2, 2)} m s⁻¹`); L(1, 'P₁ − P₂ = ½ρ(v₂² − v₁²)', `${nf(C.dp, 1)} Pa`);
+      L(2, 'h = (P₁ − P₂) / (σ − ρ)g', `${nf(C.hHg * 100, 2)} cm`); L(3, 'Q = A₁v₁', `${nf(S.vq, 2)} L s⁻¹`);
+    } else {
+      L(0, 'v_P = v_R සහ v_Q', `${nf(C.v1, 2)} , ${nf(C.v2, 2)} m s⁻¹`); L(1, 'P_P − P_Q = ½ρ(v_Q² − v_P²)', `${nf(C.dp, 1)} Pa`);
+      L(2, 'h_P − h_Q', `${nf((C.hP - C.hQ) * 100, 2)} cm`); L(3, 'සිරස් නළ', C.dp > 0.5 ? 'h_P = h_R > h_Q' : 'h_P = h_Q = h_R');
+    }
   } else {
     L(0, 'භ්‍රමණය', S.spin > 0 ? 'දක්ෂිණාවර්ත' : S.spin < 0 ? 'වාමාවර්ත' : 'නැත');
     L(1, 'A (ඉහළ) හි වාත වේගය', S.spin > 0 ? 'අඩු' : S.spin < 0 ? 'වැඩි' : 'සමාන');
