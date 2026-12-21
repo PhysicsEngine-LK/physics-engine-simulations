@@ -339,7 +339,7 @@ function resetParticles() {
 }
 function step(dt) {
   const ch = channel(); let vm = 0.1; ch.pts.forEach(p => { vm = Math.max(vm, p[3]); });
-  const vis = 200 / vm;
+  const vis = Math.min(30, 420 / vm);   // fixed 30 px per m/s so dots follow the slider; capped only for extreme speeds
   P.forEach(p => { p.s += at(ch, p.s).v * vis * dt; if (p.s > ch.L) { p.s = 0; p.f = (Math.random() * 2 - 1) * 0.82; } });
   return S;
 }

@@ -368,7 +368,8 @@ function resetParticles() {
 }
 function vmax(chs) { let m = 0.1; chs.forEach(ch => ch.pts.forEach(p => { m = Math.max(m, p[3]); })); return m; }
 function step(dt) {
-  const chs = channels().map(geom), vis = 190 / vmax(chs);
+  const K = { pipe: 30, branch: 30, river: 70, tap: 60 }[S.mode] || 30;
+  const chs = channels().map(geom), vis = Math.min(K, 420 / vmax(chs));   // fixed px per m/s, capped only for extreme speeds
   P.forEach(p => {
     const ch = chs[p.ci]; if (!ch) return;
     p.s += at(ch, p.s).v * vis * dt;
