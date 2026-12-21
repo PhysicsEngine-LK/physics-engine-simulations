@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>බ'නූලි මූලධර්මයේ යෙදීම් (Q532–540) - Physics Engine</title>
+<title>බ'නූලි මූලධර්මයේ යෙදීම් (Q532–550) - Physics Engine</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@
 <body>
 <div class="wrap">
   <a class="back" href="../index.html">← Simulations</a>
-  <div class="qtags"><span class="qtag">Q532–540 · බ'නූලි මූලධර්මයේ යෙදීම්</span></div>
+  <div class="qtags"><span class="qtag">Q532–550 · බ'නූලි මූලධර්මයේ යෙදීම්</span></div>
   <h1>බ'නූලි මූලධර්මයේ යෙදීම් — වේගය වැඩි තැන පීඩනය අඩු ය</h1>
   <p class="sub">එක ම තිරස් මට්ටමක <b>p + ½ρv² = නියතයක්</b>. වේගය වැඩි වන තැන පීඩනය අඩු වන නිසා බලයක් ඇති වේ, නැතහොත් ද්‍රවයක් ඉහළට ඇදේ. පහත එක් එක් උපකරණය තෝරා වේගය වෙනස් කර බලන්න.</p>
   <div class="modes">
@@ -95,6 +95,7 @@
       <div class="m-wing"><label>තටුවට ඉහළින් v₁ = <span class="v" id="vtv"></span> m s⁻¹</label><input type="range" id="vt" min="40" max="100" step="1"></div>
       <div class="m-wing"><label>තටුවට පහළින් v₂ = <span class="v" id="vbv"></span> m s⁻¹</label><input type="range" id="vb" min="40" max="100" step="1"></div>
       <div class="m-wing"><label>තටු වර්ගඵලය A = <span class="v" id="wAv"></span> m²</label><input type="range" id="wA" min="5" max="40" step="1"></div>
+      <div class="m-wing"><label>යානයේ ස්කන්ධය m = <span class="v" id="pmv"></span> kg</label><input type="range" id="pm" min="600" max="2400" step="20"></div>
 
       <div class="m-roof"><label>සුළං වේගය v = <span class="v" id="rvv"></span> m s⁻¹</label><input type="range" id="rv" min="0" max="40" step="1"></div>
       <div class="m-roof"><label>වහලයේ ස්කන්ධය = <span class="v" id="rmv"></span> kg (A = 100 m²)</label><input type="range" id="rm" min="1000" max="5000" step="100"></div>
@@ -195,6 +196,15 @@
       <div class="btns" style="margin-top:6px"><button data-preset="q540">▶ භ්‍රමණය වන පන්දුව</button></div>
     </div>
   </details>
+  <details>
+    <summary><span class="qtag">Q541–550</span>ගුවන්යානය: තටු 20 m², ඉහළින් 60, පහළින් 50 m s⁻¹, m = 1200 kg</summary>
+    <div class="dbox" style="margin:4px 12px 12px">
+      <div class="l">• පිටෝ නළය: h ρ<sub>ජලය</sub> g = ½ρv² ⇒ 1500 = 0.6v² ⇒ <b>v = 50 m s⁻¹</b></div>
+      <div class="l">• ΔP = ½ × 1.2 × (60² − 50²) = <b>660 Pa</b>; F = 660 × 20 = <b>13 200 N</b></div>
+      <div class="l">• W = 12 000 N &lt; F ⇒ යානය එසවේ; F − W = ma ⇒ <span class="res"><b>a = 1 m s⁻²</b></span>; උපරිම ස්කන්ධය <b>1320 kg</b></div>
+      <div class="btns" style="margin-top:6px"><button data-preset="q541">▶ යානය එසවීම</button></div>
+    </div>
+  </details>
 
 </div>
 
@@ -262,13 +272,14 @@ function bar(c, x, y, w, h, frac, col, label, val) {
 
 // ===================== physics core (no DOM) =====================
 const g = 10, RA = 1.2, RW = 1000, RHG = 13600;
-const DEF = { mode: 'wing', vt: 70, vb: 60, wA: 20, rv: 30, rm: 2400, sv: 20, sh: 5, sd: 800, pv: 1.5, vq: 1.5, spin: 1 };
-const S = Object.assign({ lift: 0, tb: 0, vview: 'u' }, DEF);
+const DEF = { mode: 'wing', vt: 70, vb: 60, wA: 20, pm: 1200, rv: 30, rm: 2400, sv: 20, sh: 5, sd: 800, pv: 1.5, vq: 1.5, spin: 1 };
+const S = Object.assign({ lift: 0, tb: 0, tp: 0, vview: 'u' }, DEF);
 const VA1 = 20, VA2 = 8, HS = 0.3, HP0 = 0.6;      // Venturi areas (cm²), Pitot static head, Venturi head at P (m)
 
 function compute() {
   switch (S.mode) {
-    case 'wing': { const dP = 0.5 * RA * (S.vt ** 2 - S.vb ** 2), F = dP * S.wA; return { dP, F, m: F / g }; }
+    case 'wing': { const dP = 0.5 * RA * (S.vt ** 2 - S.vb ** 2), F = dP * S.wA, W = S.pm * g, a = (F - W) / S.pm;
+      return { dP, F, m: F / g, W, a, state: Math.abs(F - W) < 0.5 ? 'level' : F > W ? 'up' : 'no' }; }
     case 'roof': { const dP = 0.5 * RA * S.rv ** 2, F = dP * 100, Wt = S.rm * g; return { dP, F, Wt, off: F > Wt, vmin: Math.sqrt(2 * Wt / (RA * 100)) }; }
     case 'spray': { const dP = 0.5 * RA * S.sv ** 2, need = S.sh / 100 * S.sd * g, rise = dP / (S.sd * g); return { dP, need, rise, sprays: dP >= need * 0.995, vneed: Math.sqrt(2 * need / RA) }; }
     case 'pitot': { const dh = S.pv ** 2 / (2 * g); return { dh, Hs: HS, Hp: HS + dh }; }
@@ -280,17 +291,17 @@ function compute() {
   }
 }
 const PRESETS = {
-  q532: { mode: 'wing', vt: 70, vb: 60, wA: 20 },
+  q532: { mode: 'wing', vt: 70, vb: 60, wA: 20, pm: 1560 }, q541: { mode: 'wing', vt: 60, vb: 50, wA: 20, pm: 1200 },
   q533: { mode: 'roof', rv: 30, rm: 2400 }, q533d: { mode: 'roof', rv: 20, rm: 2400 },
   q534: { mode: 'spray', sv: 25.8, sh: 5, sd: 800 },
   q536: { mode: 'pitot', pv: 2 }, q536d: { mode: 'pitot', pv: 0 },
   q538: { mode: 'venturi', vq: 2, vview: 'u' }, q538d: { mode: 'venturi', vq: 0, vview: 'u' }, q539: { mode: 'venturi', vq: 2, vview: 'tubes' },
   q540: { mode: 'ball', spin: 1 },
 };
-const PRESET_BTNS = { wing: [['q532', 'Q532']], roof: [['q533', 'Q533'], ['q533d', 'Q533 (iv)']], spray: [['q534', 'Q534']],
+const PRESET_BTNS = { wing: [['q532', 'Q532'], ['q541', 'Q541–550']], roof: [['q533', 'Q533'], ['q533d', 'Q533 (iv)']], spray: [['q534', 'Q534']],
   pitot: [['q536', 'Q536'], ['q536d', 'Q536 (iv)']], venturi: [['q538', 'Q538'], ['q538d', 'Q538 (iv)'], ['q539', 'Q539']], ball: [['q540', 'Q540']] };
 function set(p, v) {
-  if (p === 'preset') { Object.assign(S, PRESETS[v]); S.lift = 0; S.tb = 0; resetParticles(); }
+  if (p === 'preset') { Object.assign(S, PRESETS[v]); S.lift = 0; S.tb = 0; S.tp = 0; resetParticles(); }
   else if (p === 'mode') { S.mode = v; S.lift = 0; S.tb = 0; resetParticles(); }
   else if (p === 'vview') { S.vview = v === 'tubes' ? 'tubes' : 'u'; resetParticles(); }
   else if (p in DEF) S[p] = +v;
@@ -384,6 +395,7 @@ function step(dt) {
     DROPS = DROPS.filter(d => d.t < 1.6 && d.x < 900);
   }
   if (S.mode === 'ball') { S.tb += dt / 3.2; if (S.tb > 1) S.tb = 0; }
+  if (S.mode === 'wing') { S.tp += dt / 5; if (S.tp > 1) S.tp = 0; }
   return S;
 }
 
@@ -423,11 +435,15 @@ function draw() {
     dotsOn(c, L, BLUE);
     c.fillStyle = '#b2bec3'; c.strokeStyle = EDGE; c.lineWidth = 2.5;
     c.beginPath(); c.moveTo(270, 262); c.bezierCurveTo(300, 190, 520, 175, 640, 258); c.bezierCurveTo(520, 268, 330, 285, 270, 262); c.closePath(); c.fill(); c.stroke();
-    text(c, `ඉහළින් v₁ = ${S.vt} m s⁻¹ (පීඩනය අඩු)`, 450, 70, RED, 15, 'center', 800);
+    text(c, `ඉහළින් v₁ = ${S.vt} m s⁻¹ (පීඩනය අඩු)`, 620, 70, RED, 15, 'center', 800);
     text(c, `පහළින් v₂ = ${S.vb} m s⁻¹ (පීඩනය වැඩි)`, 450, 440, BLUE, 15, 'center', 800);
-    const len = Math.max(0, Math.min(120, C.F / 300));
-    if (len > 4) harrow(c, 455, 300, 455, 300 - len - 40, PURP, 5);
-    text(c, `F = ${big(C.F, 0)} N`, 475, 320, PURP, 16, 'left', 800);
+    // lift F up and weight W down, same scale, so the two can be compared
+    const sc = 120 / Math.max(C.F, C.W, 1), lF = C.F * sc, lW = C.W * sc;
+    if (lF > 4) harrow(c, 440, 300, 440, 300 - lF - 30, PURP, 5);
+    text(c, `F = ${big(C.F, 0)} N`, 420, 300 - lF - 22, PURP, 16, 'right', 800);
+    if (lW > 4) harrow(c, 475, 230, 475, 230 + lW + 30, EDGE, 5);
+    text(c, `W = ${big(C.W, 0)} N`, 490, 230 + lW + 22, EDGE, 16, 'left', 800);
+    drawTakeoff(c, C);
   } else if (S.mode === 'roof') {
     L.forEach(ch => polyline(c, ch, 'rgba(116,185,255,.6)'));
     dotsOn(c, L, BLUE);
@@ -518,6 +534,35 @@ function draw() {
   }
 }
 
+// inset: the plane on the runway — lifts off only when F > W
+function plane(c, x, y, ang) {
+  c.save(); c.translate(x, y); c.rotate(-ang); c.scale(1.5, 1.5);
+  c.fillStyle = '#dfe6e9'; c.strokeStyle = EDGE; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(0, 0, 22, 5.5, 0, 0, 7); c.fill(); c.stroke();                 // body
+  c.beginPath(); c.moveTo(-16, -3); c.lineTo(-24, -13); c.lineTo(-19, -13); c.lineTo(-9, -4); c.closePath(); c.fill(); c.stroke();   // tail
+  c.fillStyle = '#b2bec3'; c.beginPath(); c.moveTo(-4, 1); c.lineTo(8, 1); c.lineTo(3, 5); c.lineTo(-6, 5); c.closePath(); c.fill(); c.stroke(); // wing
+  c.restore();
+}
+function drawTakeoff(c, C) {
+  const x0 = 10, y0 = 8, w = 330, h = 100, gy = y0 + h - 26, xTo = 160;
+  c.fillStyle = 'rgba(255,255,255,.93)'; c.fillRect(x0, y0, w, h); c.strokeStyle = '#b2bec3'; c.lineWidth = 1; c.strokeRect(x0, y0, w, h);
+  c.fillStyle = '#636e72'; c.fillRect(x0 + 6, gy + 9, w - 12, 4);                 // runway
+  text(c, 'ධාවන පථය', x0 + 10, gy + 21, '#636e72', 10, 'left', 700);
+  const px = x0 + 40 + (w - 70) * S.tp;
+  let py = gy, ang = 0;
+  if (C.state === 'up' && px > xTo) {
+    const k = Math.min(0.006, 0.003 * C.a);
+    py = Math.max(y0 + 34, gy - k * (px - xTo) ** 2); ang = Math.min(0.35, Math.atan(2 * k * (px - xTo)));
+    if (py <= y0 + 34) ang = 0.12;
+  }
+  plane(c, px, py, ang);
+  const al = py >= gy - 1 ? 13 : 22;
+  if (Math.abs(C.F) > 1) arrow(c, px, py - 9, px, py - 9 - al * Math.min(1, C.F / Math.max(C.F, C.W)), PURP, 2.5);
+  arrow(c, px + 6, py + 9, px + 6, py + 9 + al * Math.min(1, C.W / Math.max(C.F, C.W)), EDGE, 2.5);
+  const msg = C.state === 'up' ? `F > W: යානය එසවේ (a = ${nf(C.a, 2)} m s⁻²)` : C.state === 'level' ? 'F = W: තිරස්ව පියාසර කළ හැකි සීමාව' : 'F < W: යානය එසවෙන්නේ නැත';
+  text(c, msg, x0 + 8, y0 + 13, C.state === 'up' ? '#00b894' : C.state === 'no' ? RED : PURP, 13, 'left', 800);
+}
+
 // Venturi meter drawn like the tute figure: wide part X (A_1), throat Y (A_2), mercury U-tube under them
 function drawVenturiU(c, C, L) {
   const h1 = 40, h2 = 40 * Math.sqrt(VA2 / VA1), XX = 150, XY = 460, yBot = 448, aw = 16, y0 = 372, k = 14;
@@ -561,7 +606,7 @@ function drawVenturiU(c, C, L) {
 }
 
 // ===================== UI =====================
-const SL = ['vt', 'vb', 'wA', 'rv', 'rm', 'sv', 'sh', 'sd', 'pv', 'vq'];
+const SL = ['vt', 'vb', 'wA', 'pm', 'rv', 'rm', 'sv', 'sh', 'sd', 'pv', 'vq'];
 const MODES = ['wing', 'roof', 'spray', 'pitot', 'venturi', 'ball'];
 function syncUI() {
   SL.forEach(k => { $(k).value = S[k]; show(k + 'v', nf(S[k], 2)); });
@@ -575,7 +620,8 @@ function updateStatus() {
   const C = compute(), L = (i, l, v) => { show('l' + i, l); show('s' + i, v); };
   if (S.mode === 'wing') {
     L(0, 'ΔP = ½ρ(v₁² − v₂²)', `${big(C.dP, 1)} Pa`); L(1, 'උඩුකුරු බලය F = ΔP × A', `${big(C.F, 0)} N`);
-    L(2, 'තිරස්ව පියාසර කළ හැකි ස්කන්ධය F/g', `${big(C.m, 0)} kg`); L(3, 'v₁ > v₂ නිසා', 'ඉහළ පීඩනය < පහළ පීඩනය');
+    L(2, 'බර W = mg  (උපරිම ස්කන්ධය F/g)', `${big(C.W, 0)} N  (${big(C.m, 0)} kg)`);
+    L(3, 'F − W = ma', C.state === 'up' ? `a = ${nf(C.a, 2)} m s⁻² (එසවේ)` : C.state === 'level' ? 'F = W (තිරස් පියාසරය)' : 'F < W (එසවෙන්නේ නැත)');
   } else if (S.mode === 'roof') {
     L(0, 'ΔP = ½ρv²', `${big(C.dP, 1)} Pa`); L(1, 'F = ΔP × 100 m²', `${big(C.F, 0)} N`);
     L(2, 'වහලයේ බර W', `${big(C.Wt, 0)} N — ${C.off ? 'ගැලවී යයි' : 'නොගැලවේ'}`); L(3, 'ගැලවීමට අවම සුළං වේගය', `${nf(C.vmin, 2)} m s⁻¹`);
