@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ස.අ.ච. කුමක් ද? | Which motion is SHM? (Q553, 555) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  html[lang=en] x-si, html[lang=si] x-en { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.7; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.75; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; }
+  .dbox .l.m .mt { font-size: 1em; } sup, sub { line-height: 0; }
+  .full { grid-column: 1 / -1; }
+  .verd { margin-top: 12px; border: 2px solid #d6d2ff; border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+  .verd .r { display: flex; gap: 10px; padding: 4px 0; } .verd .r b { min-width: 24px; font-size: 18px; } .yes { color: #00915f; } .no { color: #d63031; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a><button id="lang"></button></div>
+  <div class="qtags"><span class="qtag"><x-si>Q553, 555 · ස.අ.ච. හඳුනා ගැනීම</x-si><x-en>Q553, 555 · Recognising SHM</x-en></span></div>
+  <h1><x-si>ආවර්තීය වූ පමණින් ස.අ.ච. වේ ද?</x-si><x-en>Periodic – but is it SHM?</x-en></h1>
+  <p class="sub"><x-si>ස.අ.ච.යක් වීමට බලය <b>විස්ථාපනයට සමානුපාතික</b> විය යුතු අතර සෑම විටම <b>දෝලන කේන්ද්‍රය දෙසට</b> යොමු විය යුතු ය. පළමුව අනුමාන කර, ඉන්පසු පිළිතුර පෙන්වන්න.</x-si><x-en>For SHM the force must be <b>proportional to the displacement</b> and always directed <b>towards the centre of oscillation</b>. Guess first, then show the answer.</x-en></p>
+  <div class="modes"><button class="md" data-m="mot"><x-si>චලිත පහ (Q553)</x-si><x-en>Five motions (Q553)</x-en></button><button class="md" data-m="law"><x-si>බල සමීකරණ (Q555)</x-si><x-en>Force equations (Q555)</x-en></button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns m-mot"><button class="mo" data-k="1">(1) <x-si>පොළා පනින බෝලය</x-si><x-en>Bouncing ball</x-en></button><button class="mo" data-k="2">(2) <x-si>වෘත්ත චලිතය</x-si><x-en>Circular motion</x-en></button><button class="mo" data-k="3">(3) <x-si>දුන්නේ එල්ලූ ස්කන්ධය</x-si><x-en>Mass on a spring</x-en></button><button class="mo" data-k="4">(4) <x-si>බිත්ති දෙක අතර බෝලය</x-si><x-en>Ball between walls</x-en></button><button class="mo" data-k="5">(5) <x-si>හෘද ස්පන්දනය</x-si><x-en>Heartbeat</x-en></button></div>
+      <div class="btns m-law"><button class="la" data-k="A">(A) F = −5x</button><button class="la" data-k="B">(B) F = 5x</button><button class="la" data-k="C">(C) F = −5x²</button><button class="la" data-k="D">(D) a = −9x</button></div>
+      <div class="full m-law"><label><x-si>මුදා හරින පිහිටුම x₀</x-si><x-en>Release position x₀</x-en> = <span class="v" id="x0v"></span> m</label><input type="range" id="x0" min="-1" max="1" step="0.1"></div>
+      <div class="btns"><button class="go" id="play"></button><button class="solid" id="rev"><x-si>පිළිතුර පෙන්වන්න</x-si><x-en>Show the answer</x-en></button></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>සියලු ශක්ති හානි නොසලකා ඇත. (A)–(C) සඳහා අංශුවේ ස්කන්ධය 1 kg ලෙස ගෙන ඇත.</x-si><x-en>All energy losses are neglected. The particle in (A)–(C) is taken as 1 kg.</x-en></span></div>
+    </div>
+    
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+    <div id="under"></div>
+   </div>
+  </div>
+  <h2><x-si>ගැටලු සහ විසඳුම්</x-si><x-en>Questions and solutions</x-en></h2>
+<details><summary><span class="qtag">Q553</span><x-si>ස.අ.ච. වන්නේ කුමන චලිතය ද?</x-si><x-en>Which motion is SHM?</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>පහත දැක්වෙන සෑම චලිතයක්ම නියත කාලාන්තරවලින් නැවත නැවත සිදුවන ආවර්තීය චලිත වේ. ඒවා අතුරින් සරල අනුවර්තී චලිතයක් වන්නේ කුමක් ද? (සියලු ශක්ති හානි නොසලකන්න.)</p><p>(1) තිරස් පොළොවක් මත නැවත නැවත එකම උසට පොළා පනින බෝලයක චලිතය.</p><p>(2) ඒකාකාර වේගයෙන් වෘත්තාකාර මාර්ගයක ගමන් කරන අංශුවක චලිතය.</p><p>(3) සැහැල්ලු සර්පිල දුන්නක එල්ලූ ස්කන්ධයක් සිරස්ව මඳක් පහළට ඇද අතහැරි විට එහි චලිතය.</p><p>(4) සමාන්තර බිත්ති දෙකක් අතර නියත වේගයෙන් ගැටෙමින් දෙපසට යන බෝලයක චලිතය.</p><p>(5) විවේකීව සිටින පුද්ගලයෙකුගේ හෘද ස්පන්දනය.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="m3"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p><b>නිවැරදි පිළිතුර: (3)</b></p><p>(1) ස.අ.ච. නොවේ: බෝලය වාතයේ ඇති විට එය මත බලය <span class="mt"><i>m</i><i>g</i></span> නියතයකි. එය විස්ථාපනයට සමානුපාතික නොවේ.<br>(2) ස.අ.ච. නොවේ: මෙය ලක්ෂ්‍යයක් දෙපස සිදුවන දෝලනයක් නොවේ.<br>(3) ස.අ.ච. වේ: සමතුලිත විට දුන්නේ විතතිය <span class="mt"><i>e</i></span> නම් <span class="mt"><i>k</i><i>e</i> = <i>m</i><i>g</i></span> වේ. ස්කන්ධය එතැනින් <span class="mt"><i>x</i></span> දුරක් පහළට ඇද ඇති විට ප්‍රතිසාධන බලයේ විශාලත්වය,<div class="l m"><span class="mt"><i>k</i>(<i>e</i> + <i>x</i>) − <i>m</i><i>g</i> = <i>k</i><i>x</i></span></div>එය විස්ථාපනයට සමානුපාතික වන අතර සෑම විටම සමතුලිතතා පිහිටුම දෙසට යොමු වේ.<br>(4) ස.අ.ච. නොවේ: බිත්ති දෙක අතර දී බෝලය මත සම්ප්‍රයුක්ත බලය ශුන්‍ය වේ.<br>(5) ස.අ.ච. නොවේ: හෘද ස්පන්දනය නියත කාලාන්තරවලින් සිදු වුවත්, එහි දී විස්ථාපනයට සමානුපාතික ප්‍රතිසාධන බලයක් ක්‍රියා නොකරයි.</p></div></x-si><x-en><div class="qtext"><p>All the motions below are periodic motions that repeat at constant intervals of time. Which one of them is a simple harmonic motion? (Neglect all energy losses.)</p><p>(1) The motion of a ball that bounces again and again to the same height on a horizontal floor.</p><p>(2) The motion of a particle travelling along a circular path with uniform speed.</p><p>(3) The motion of a mass hung from a light helical spring, when it is pulled slightly down vertically and released.</p><p>(4) The motion of a ball that moves back and forth with constant speed between two parallel walls, colliding with them.</p><p>(5) The heartbeat of a person at rest.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="m3"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p><b>Correct answer: (3)</b></p><p>(1) Not an SHM: while the ball is in the air the force on it is <span class="mt"><i>m</i><i>g</i></span>, which is constant. It is not proportional to the displacement.<br>(2) Not an SHM: this is not an oscillation about a point.<br>(3) An SHM: if the extension of the spring in equilibrium is <span class="mt"><i>e</i></span>, then <span class="mt"><i>k</i><i>e</i> = <i>m</i><i>g</i></span>. When the mass is pulled down a distance <span class="mt"><i>x</i></span> from there, the magnitude of the restoring force is,<div class="l m"><span class="mt"><i>k</i>(<i>e</i> + <i>x</i>) − <i>m</i><i>g</i> = <i>k</i><i>x</i></span></div>It is proportional to the displacement and is always directed towards the equilibrium position.<br>(4) Not an SHM: between the two walls the resultant force on the ball is zero.<br>(5) Not an SHM: although the heartbeat repeats at constant intervals of time, no restoring force proportional to a displacement acts in it.</p></div></x-en></div></details>
+<details><summary><span class="qtag">Q555</span><x-si>බල සමීකරණ හතර</x-si><x-en>Four force equations</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>සරල රේඛාවක චලනය වන වස්තු හතරක බලය <span class="mt"><i>F</i></span> හෝ ත්වරණය <span class="mt"><i>a</i></span>, අචල ලක්ෂ්‍යයක සිට විස්ථාපනය <span class="mt"><i>x</i></span> සමඟ වෙනස් වන ආකාරය පහත දැක්වේ.<br>(A) <span class="mt"><i>F</i> = −5<i>x</i></span><br>(B) <span class="mt"><i>F</i> = 5<i>x</i></span><br>(C) <span class="mt"><i>F</i> = −5<i>x</i><sup>2</sup></span><br>(D) <span class="mt"><i>a</i> = −9<i>x</i></span><br>සරල අනුවර්තී චලිතයක් සිදු විය හැක්කේ,</p><p>(1) A හි පමණි.  (2) A හා B හි පමණි.</p><p>(3) A හා C හි පමණි.  (4) A හා D හි පමණි.</p><p>(5) A, C හා D හි පමණි.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="lC"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><p>(A) ස.අ.ච. වේ: බලය <span class="mt"><i>x</i></span> ට සමානුපාතික වන අතර සෘණ ලකුණ නිසා සෑම විටම කේන්ද්‍රය දෙසට යොමු වේ.<br>(B) ස.අ.ච. නොවේ: බලය <span class="mt"><i>x</i></span> ට සමානුපාතික වුවත් එය කේන්ද්‍රයෙන් ඉවතට යොමු වේ.<br>(C) ස.අ.ච. නොවේ: බලය <span class="mt"><i>x</i></span> ට නොව <span class="mt"><i>x</i><sup>2</sup></span> ට සමානුපාතික වේ.<br>(D) ස.අ.ච. වේ: ත්වරණය <span class="mt"><i>x</i></span> ට සමානුපාතික වන අතර සෑම විටම කේන්ද්‍රය දෙසට යොමු වේ.</p></div></x-si><x-en><div class="qtext"><p>The force <span class="mt"><i>F</i></span> or the acceleration <span class="mt"><i>a</i></span> of four objects moving along a straight line varies with the displacement <span class="mt"><i>x</i></span> from a fixed point as given below.<br>(A) <span class="mt"><i>F</i> = −5<i>x</i></span><br>(B) <span class="mt"><i>F</i> = 5<i>x</i></span><br>(C) <span class="mt"><i>F</i> = −5<i>x</i><sup>2</sup></span><br>(D) <span class="mt"><i>a</i> = −9<i>x</i></span><br>Simple harmonic motion is possible in,</p><p>(1) A only.&emsp;&emsp;(2) A and B only.</p><p>(3) A and C only.&emsp;&emsp;(4) A and D only.</p><p>(5) A, C and D only.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="lC"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p><b>Correct answer: (4)</b></p><p>(A) An SHM: the force is proportional to <span class="mt"><i>x</i></span>, and the negative sign shows that it is always directed towards the centre.<br>(B) Not an SHM: although the force is proportional to <span class="mt"><i>x</i></span>, it is directed away from the centre.<br>(C) Not an SHM: the force is proportional to <span class="mt"><i>x</i><sup>2</sup></span>, not to <span class="mt"><i>x</i></span>.<br>(D) An SHM: the acceleration is proportional to <span class="mt"><i>x</i></span> and is always directed towards the centre.</p></div></x-en></div></details>
+</div>
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// ===================== language =====================
+let LG = new URLSearchParams(location.search).get('lang');
+if (LG !== 'en' && LG !== 'si') { try { LG = localStorage.getItem('sim-lang'); } catch (e) {} }
+if (LG !== 'en') LG = 'si';
+const T = (s, e) => LG === 'en' ? e : s;
+function setLang(l) {
+  LG = l; document.documentElement.lang = l; $('lang').textContent = T('English', 'සිංහල');
+  try { localStorage.setItem('sim-lang', l); } catch (e) {}
+}
+$('lang').addEventListener('click', () => { setLang(T('en', 'si')); syncUI(); });
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');   // true minus sign
+const COL = { F: '#d63031', a: '#e17055', v: '#00b894', x: '#6c5ce7', u: '#0984e3' };
+
+// ===================== oscillation x = A cos φ =====================
+const O = { A: 1, w: 1, phi: 0, run: false, speed: 1, t: 0, n0: 0 };
+const pos = () => Math.abs(Math.cos(O.phi)) < 1e-9 ? 0 : O.A * Math.cos(O.phi);
+const vel = () => -O.A * O.w * Math.sin(O.phi);
+function step(dt) { if (O.run) { O.phi += O.w * dt * O.speed; O.t += dt * O.speed; } }
+// frac = x/A from −1 to 1; the direction of motion is kept
+function goTo(frac) { const back = Math.sin(O.phi) < -1e-9; O.phi = (back ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, frac))); O.t = 0; O.n0 = O.phi; }
+function wireOsc(fmtX) {
+  $('play').addEventListener('click', () => { O.run = !O.run; syncOsc(); });
+  document.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { O.run = false; O.phi = 0; goTo(+b.dataset.pos); $('xs').value = 100 * b.dataset.pos; syncOsc(); }));
+  document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => { O.speed = +b.dataset.s; syncOsc(); }));
+  $('xs').addEventListener('input', e => { O.run = false; goTo(e.target.value / 100); syncOsc(); });
+  O.fmtX = fmtX;
+}
+function syncOsc() {
+  $('play').textContent = O.run ? T('⏸ නවත්වන්න', '⏸ Pause') : T('▶ මුදා හරින්න', '▶ Release');
+  document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', +b.dataset.s === O.speed));
+}
+function tickOsc() { if (O.run) $('xs').value = Math.round(100 * pos() / O.A); show('xv', O.fmtX(pos())); }
+
+// ===================== shapes and graphs =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function spring(c, x1, y1, x2, y2, n = 12, r = 11) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = 10;
+  c.strokeStyle = '#636e72'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function hatch(c, x1, y1, x2, y2, dx, dy) { ln(c, x1, y1, x2, y2, '#2d3436', 3); const L = Math.hypot(x2 - x1, y2 - y1); for (let s = 6; s < L; s += 14) { const x = x1 + (x2 - x1) * s / L, y = y1 + (y2 - y1) * s / L; ln(c, x, y, x + dx, y + dy, '#636e72', 1.5); } }
+function nice(v) { const e = 10 ** Math.floor(Math.log10(v) + 1e-9), f = v / e; return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 5.0001 ? 5 : 10) * e; }
+// axes centred at (ox, oy); hx, hy = half lengths; xm, ym = value at the last tick
+function axes(c, ox, oy, hx, hy, xm, ym, xl, yl, col) {
+  const sx = (hx - 58) / xm, sy = (hy - 26) / ym, dg = v => v < 0.1 ? 3 : v < 1 ? 2 : 1;
+  arrow(c, ox - hx, oy, ox + hx, oy, '#2d3436', 2); arrow(c, ox, oy + hy, ox, oy - hy, '#2d3436', 2);
+  for (const f of [-1, -.5, .5, 1]) {
+    ln(c, ox + f * xm * sx, oy - 5, ox + f * xm * sx, oy + 5, '#2d3436', 1.5); ln(c, ox - 5, oy - f * ym * sy, ox + 5, oy - f * ym * sy, '#2d3436', 1.5);
+    text(c, mn(f * xm, dg(xm)), ox + f * xm * sx, oy + (f < 0 ? 18 : -17), '#636e72', 13, 'center', 600);
+    text(c, mn(f * ym, dg(ym)), ox + (f < 0 ? -11 : 11), oy - f * ym * sy, '#636e72', 13, f < 0 ? 'right' : 'left', 600);
+  }
+  text(c, xl, ox + hx, oy + 20, '#2c3e50', 15, 'right', 800); text(c, yl, ox + 14, oy - hy + 2, col || '#2c3e50', 15, 'left', 800);
+  return { X: x => ox + x * sx, Y: y => oy - y * sy };
+}
+function live(c, G, ox, oy, x, y, col) { ln(c, G.X(x), oy, G.X(x), G.Y(y), col, 1.5, [5, 4]); ln(c, ox, G.Y(y), G.X(x), G.Y(y), col, 1.5, [5, 4]); dot(c, G.X(x), G.Y(y), 8, col); }
+function start(frame) {
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { PRESETS[b.dataset.preset](); syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  setLang(LG); syncUI();
+  let last = performance.now();
+  const loop = now => { frame(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+const W = 900, H = 560, cS = stage($('cv'), W, H), S = { mode: 'mot', k: 1, law: 'A', x0: 0.8, x: 0.8, v: 0, out: false, t: 0, run: true, rev: false };
+const LAW = { A: { f: x => -5 * x, e: 'F = −5x' }, B: { f: x => 5 * x, e: 'F = 5x' }, C: { f: x => -5 * x * x, e: 'F = −5x²' }, D: { f: x => -9 * x, e: 'a = −9x' } };
+const PRESETS = { m3: () => { S.mode = 'mot'; S.k = 3; S.rev = true; S.run = true; S.t = 0; }, lC: () => { S.mode = 'law'; S.law = 'C'; S.x0 = .8; S.rev = true; place(); S.run = true; } };
+const LIM = 1.6; // m, edge of the track
+function place() { S.x = S.x0; S.v = 0; S.out = false; S.run = false; }
+function step(dt) {
+  if (!S.run) return;
+  if (S.mode === 'mot') { S.t += dt; return; }
+  const f = LAW[S.law].f, n = Math.max(1, Math.ceil(dt / .001)), h = dt / n;
+  for (let i = 0; i < n && !S.out; i++) { S.v += f(S.x) * h / 2; S.x += S.v * h; S.v += f(S.x) * h / 2; if (Math.abs(S.x) > LIM) { S.out = true; S.run = false; syncUI(); } }
+}
+function panel(c, yl, xl) { arrow(c, 560, 400, 560, 70, '#2d3436', 2); text(c, yl, 572, 66, COL.F, 16, 'left', 800); }
+function drawMot() {
+  const c = cS.ctx; ln(c, 510, 20, 510, 540, '#dfe6e9', 2);
+  const L = 580, R = 860, cy = 240, cap = (a, b) => { text(c, a, 705, 470, '#2c3e50', 15, 'center', 800); if (b) text(c, b, 705, 496, '#636e72', 14, 'center'); };
+  const ax = (xl, yl) => { arrow(c, 560, 400, 560, 60, '#2d3436', 2); arrow(c, 560, cy, 885, cy, '#2d3436', 2); text(c, xl, 885, cy - 20, '#2c3e50', 14, 'right', 800); text(c, yl, 574, 62, COL.F, 15, 'left', 800); text(c, '0', 550, cy, '#636e72', 14, 'right'); };
+  if (S.k === 1) {
+    const u = S.t / 1.6 % 1, h = 4 * u * (1 - u), y = 440 - 24 - h * 300, hit = u < .035 || u > .965; hatch(c, 60, 440, 450, 440, -9, 9);
+    dot(c, 250, y, 24, '#e17055'); harrow(c, 250, y, 250, y + 62, COL.F, 5); text(c, 'mg', 262, y + 50, COL.F, 16, 'left', 800);
+    if (hit) { harrow(c, 215, 440, 215, 320, COL.u, 6); text(c, T('පොළොවෙන් බලය', 'Force from the floor'), 200, 310, COL.u, 14, 'center', 800); }
+    ax(T('උස', 'Height'), 'F'); ln(c, 560, 330, R, 330, COL.F, 4); text(c, '−mg', 550, 330, COL.F, 14, 'right', 800); dot(c, 560 + h * (R - 560), 330, 9, COL.x);
+    cap(T('වාතයේ ඇති විට F = mg, නියතයි', 'In the air F = mg, constant'), T('උස වෙනස් වුවත් බලය වෙනස් නොවේ', 'The height changes but the force does not'));
+  } else if (S.k === 2) {
+    const q = S.t / 3 % 1, th = q * 2 * Math.PI, x = 250 + 150 * Math.cos(th), y = 270 - 150 * Math.sin(th); c.strokeStyle = '#b2bec3'; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); c.arc(250, 270, 150, 0, 7); c.stroke(); c.setLineDash([]);
+    dot(c, 250, 270, 5, '#2d3436'); harrow(c, x, y, x + (250 - x) * .55, y + (270 - y) * .55, COL.F, 5); text(c, 'F', x + (250 - x) * .68, y + (270 - y) * .68, COL.F, 18, 'center', 800); dot(c, x, y, 13, COL.x);
+    ax(T('පථය දිගේ දුර', 'Distance along path'), T('F හි විශාලත්වය', 'Magnitude of F')); ln(c, 560, 140, R, 140, COL.F, 4); dot(c, 560 + q * (R - 560), 140, 9, COL.x);
+    cap(T('බලයේ විශාලත්වය නියතයි', 'The magnitude of the force is constant'), T('එකම දිශාවට වටේ යයි – ආපසු නොඑයි', 'It goes round one way – it never turns back'));
+  } else if (S.k === 3) {
+    const u = Math.cos(2 * Math.PI * S.t / 1.6), e = 90, x = 65 * u, y = 280 + x, fx = v => 710 + v * 2.1;     // x positive downwards
+    hatch(c, 150, 50, 350, 50, 9, -9); spring(c, 250, 50, 250, y - 24, 14, 13); c.fillStyle = '#74b9ff'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(218, y - 24, 64, 48); c.strokeRect(218, y - 24, 64, 48);
+    ln(c, 90, 280, 410, 280, COL.x, 2, [6, 5]); text(c, 'O', 78, 280, COL.x, 18, 'center', 800);
+    ln(c, 300, 190, 410, 190, '#636e72', 1.5, [5, 4]); text(c, 'e', 400, 236, '#636e72', 17, 'left', 800); arrow(c, 390, 236, 390, 192, '#636e72', 2); arrow(c, 390, 236, 390, 278, '#636e72', 2);
+    if (Math.abs(x) > 6) { arrow(c, 390, 280, 390, y, COL.x, 3); text(c, 'x', 402, (280 + y) / 2, COL.x, 17, 'left', 800); }
+    const K = .9; harrow(c, 250, y - 24, 250, y - 24 - (e + x) * K, COL.u, 5); text(c, T('දුන්නේ බලය', 'Spring force'), 232, y - 24 - (e + x) * K / 2, COL.u, 14, 'right', 800); harrow(c, 250, y + 24, 250, y + 24 + e * K, COL.F, 5); text(c, 'mg', 264, y + 24 + e * K / 2, COL.F, 16, 'left', 800);
+    arrow(c, 540, cy, 885, cy, '#2d3436', 2); arrow(c, 710, 400, 710, 60, '#2d3436', 2); text(c, 'x', 882, cy + 22, '#2c3e50', 16, 'right', 800); text(c, T('F (සම්ප්‍රයුක්ත)', 'F (resultant)'), 724, 62, COL.F, 15, 'left', 800); text(c, 'O', 698, cy + 16, '#636e72', 14, 'center');
+    ln(c, fx(-65), cy - 130, fx(65), cy + 130, COL.F, 4); dot(c, fx(x), cy + 2 * x, 9, COL.x);
+    cap('ke = mg   →   k(e + x) − mg = kx', T('පහළට x හා F ධන ලෙස ගෙන ඇත', 'x and F are positive downwards'));
+  } else if (S.k === 4) {
+    const p = S.t / 2 % 1, q = p < .5 ? 2 * p : 2 - 2 * p, x = 114 + q * 272, w = q < .04 ? 1 : q > .96 ? -1 : 0; hatch(c, 90, 370, 90, 170, -9, 9); hatch(c, 410, 370, 410, 170, 9, 9);
+    dot(c, x, 270, 24, '#e17055'); harrow(c, x, 225, x + (p < .5 ? 60 : -60), 225, COL.v, 5); text(c, 'v', x + (p < .5 ? 74 : -74), 225, COL.v, 18, 'center', 800);
+    if (w) { harrow(c, w > 0 ? 90 : 410, 310, (w > 0 ? 90 : 410) + w * 90, 310, COL.F, 6); text(c, T('බිත්තියෙන් බලය', 'Force from the wall'), 250, 345, COL.F, 14, 'center', 800); } else text(c, 'F = 0', x, 312, COL.F, 17, 'center', 800);
+    ax(T('පිහිටුම', 'Position'), 'F'); ln(c, 566, cy, R, cy, COL.F, 5); ln(c, 566, cy, 566, 110, COL.F, 4); ln(c, R, cy, R, 370, COL.F, 4); dot(c, 566 + q * (R - 566), cy, 9, COL.x);
+    cap(T('බිත්ති අතර දී F = 0', 'Between the walls F = 0'), T('බලයක් ඇත්තේ ගැටෙන මොහොතේ පමණි', 'A force acts only while it hits a wall'));
+  } else {
+    const p = S.t / .85 % 1, b = Math.exp(-(((p - .12) / .05) ** 2)) + .6 * Math.exp(-(((p - .36) / .06) ** 2)), s = 9 * (1 + .13 * b); c.save(); c.translate(250, 270); c.scale(s, s); c.fillStyle = '#e74c3c'; c.beginPath();
+    for (let i = 0; i <= 60; i++) { const t = i / 60 * 2 * Math.PI, X = 16 * Math.sin(t) ** 3 * .75, Y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .75; i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.fill(); c.restore();
+    text(c, T('නියත කාලාන්තරවලින් නැවත සිදු වේ', 'It repeats at constant intervals'), 250, 440, '#2c3e50', 16, 'center', 800);
+    text(c, T('F – x ප්‍රස්තාරයක් ඇඳිය නොහැක', 'No F – x graph can be drawn'), 705, 200, COL.F, 18, 'center', 800);
+    cap(T('x ට සමානුපාතික ප්‍රතිසාධන බලයක් නැත', 'There is no restoring force proportional to x'));
+  }
+}
+function drawLaw() {
+  const c = cS.ctx, f = LAW[S.law].f, F = f(S.x), D = S.law === 'D', ox = 450, oy = 370, ym = D || S.law === 'C' ? 20 : 10, G = axes(c, ox, oy, 420, 175, 1.6, ym, 'x (m)', D ? 'a (m s⁻²)' : 'F (N)', COL.F), y = 105, x = G.X(S.x);
+  text(c, LAW[S.law].e, 90, 40, COL.x, 26, 'left', 800); ln(c, 30, y + 16, 870, y + 16, '#2d3436', 3); ln(c, ox, y + 8, ox, y + 26, COL.x, 3); text(c, 'O', ox, y + 42, COL.x, 18, 'center', 800);
+  c.save(); c.beginPath(); c.rect(20, oy - 170, 860, 340); c.clip(); c.strokeStyle = COL.F; c.lineWidth = 3.5; c.beginPath(); for (let q = -1.6; q <= 1.601; q += .02) q === -1.6 ? c.moveTo(G.X(q), G.Y(f(q))) : c.lineTo(G.X(q), G.Y(f(q))); c.stroke(); c.restore();
+  if (Math.abs(S.x) <= 1.6) live(c, G, ox, oy, S.x, F, COL.x);
+  dot(c, x, y, 14, COL.x); if (Math.abs(F) > .15) { const L = Math.sign(F) * Math.min(150, 30 + Math.abs(F) * 16); harrow(c, x, y - 32, x + L, y - 32, COL.F, 6); text(c, D ? 'a' : 'F', x + L + Math.sign(L) * 14, y - 32, COL.F, 20, 'center', 800); }
+  const away = F * S.x > 0;
+  text(c, S.out ? T('ආපසු නොඑයි – දෝලනයක් නොවේ', 'It never comes back – not an oscillation') : Math.abs(S.x) < .02 ? T('O හි දී බලය ශුන්‍යයි', 'At O the force is zero') : away ? T('බලය O ගෙන් ඉවතට', 'Force is away from O') : T('බලය O දෙසට', 'Force is towards O'), 870, 40, S.out || away ? COL.F : '#00915f', 18, 'right', 800);
+}
+function draw() { cS.ctx.clearRect(0, 0, W, H); S.mode === 'mot' ? drawMot() : drawLaw(); }
+// [periodic, F ∝ x, towards the centre, verdict text]
+const VM = () => ({
+  1: [1, 0, 0, T('වාතයේ ඇති විට බලය mg, නියතයකි. එය සෑම විටම පහළට ය.', 'In the air the force is mg, which is constant and always downwards.')],
+  2: [1, 0, 0, T('බලයේ විශාලත්වය නියතයි. මෙය ලක්ෂ්‍යයක් දෙපස සිදුවන දෝලනයක් නොවේ.', 'The magnitude of the force is constant. This is not an oscillation about a point.')],
+  3: [1, 1, 1, T('ප්‍රතිසාධන බලය kx වන අතර සෑම විටම O දෙසට ය.', 'The restoring force is kx and is always towards O.')],
+  4: [1, 0, 0, T('බිත්ති අතර දී සම්ප්‍රයුක්ත බලය ශුන්‍යයි.', 'Between the walls the resultant force is zero.')],
+  5: [1, 0, 0, T('x ට සමානුපාතික ප්‍රතිසාධන බලයක් ක්‍රියා නොකරයි.', 'No restoring force proportional to a displacement acts.')] })[S.k];
+const VL = () => ({
+  A: [1, 1, 1, T('F, x ට සමානුපාතිකයි; සෘණ ලකුණ නිසා සෑම විටම O දෙසට ය.', 'F is proportional to x, and the negative sign keeps it towards O.')],
+  B: [0, 1, 0, T('F, x ට සමානුපාතික වුවත් O ගෙන් ඉවතට ය.', 'F is proportional to x, but it is directed away from O.')],
+  C: [0, 0, 0, T('F, x² ට සමානුපාතිකයි. x සෘණ වන විට ද F වමට ම නිසා අංශුව ආපසු නොඑයි.', 'F is proportional to x². It is to the left even when x is negative, so the particle never comes back.')],
+  D: [1, 1, 1, T('a, x ට සමානුපාතිකයි; සෑම විටම O දෙසට ය.', 'a is proportional to x and always towards O.')] })[S.law];
+function verdict() {
+  const v = S.mode === 'mot' ? VM() : VL(), q = [T('ආවර්තීය ද?', 'Is it periodic?'), T('බලය (හෝ ත්වරණය) විස්ථාපනයට සමානුපාතික ද?', 'Is the force (or acceleration) proportional to the displacement?'), T('එය සෑම විටම දෝලන කේන්ද්‍රය දෙසට ද?', 'Is it always towards the centre of oscillation?')];
+  const m = i => !S.rev ? '<b>?</b>' : v[i] ? '<b class="yes">✓</b>' : '<b class="no">✗</b>', ok = v[1] && v[2];
+  $('under').innerHTML = '<div class="verd">' + q.map((t, i) => `<div class="r">${m(i)}<span>${t}</span></div>`).join('') + (S.rev ? `<div style="font-weight:700;margin-top:6px" class="${ok ? 'yes' : 'no'}">${ok ? T('ස.අ.ච. වේ', 'SHM') : T('ස.අ.ච. නොවේ', 'Not SHM')}</div><div>${v[3]}</div>` : '') + '</div>';
+}
+function syncUI() {
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode)); for (const m of ['mot', 'law']) document.querySelectorAll('.m-' + m).forEach(e => e.classList.toggle('hide', S.mode !== m));
+  document.querySelectorAll('.mo').forEach(b => b.classList.toggle('on', +b.dataset.k === S.k)); document.querySelectorAll('.la').forEach(b => b.classList.toggle('on', b.dataset.k === S.law));
+  $('x0').value = S.x0; show('x0v', mn(S.x0, 1)); $('rev').classList.toggle('hide', S.rev);
+  $('play').textContent = S.run ? T('⏸ නවත්වන්න', '⏸ Pause') : S.out ? T('↺ නැවත', '↺ Again') : S.mode === 'law' ? T('▶ මුදා හරින්න', '▶ Release') : T('▶ ධාවනය', '▶ Play'); verdict();
+}
+document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m; S.rev = false; if (S.mode === 'law') place(); else S.run = true; syncUI(); }));
+document.querySelectorAll('.mo').forEach(b => b.addEventListener('click', () => { S.k = +b.dataset.k; S.t = 0; S.run = true; S.rev = false; syncUI(); }));
+document.querySelectorAll('.la').forEach(b => b.addEventListener('click', () => { S.law = b.dataset.k; S.rev = false; place(); syncUI(); }));
+$('x0').addEventListener('input', e => { S.x0 = +e.target.value; place(); syncUI(); });
+$('play').addEventListener('click', () => { if (S.out) { place(); } S.run = !S.run; syncUI(); });
+$('rev').addEventListener('click', () => { S.rev = true; syncUI(); });
+window.sim = { S, step, draw, PRESETS, syncUI, setLang, place };
+start(dt => { step(dt); draw(); });
+
+</script>
+</body>
+</html>

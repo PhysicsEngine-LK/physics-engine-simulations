@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ලාක්ෂණික සමීකරණය a = −ω²x | Characteristic equation (Q558–560) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  html[lang=en] x-si, html[lang=si] x-en { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.7; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.75; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; }
+  .dbox .l.m .mt { font-size: 1em; } sup, sub { line-height: 0; }
+  .full { grid-column: 1 / -1; }
+  .verd { margin-top: 12px; border: 2px solid #d6d2ff; border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+  .verd .r { display: flex; gap: 10px; padding: 4px 0; } .verd .r b { min-width: 24px; font-size: 18px; } .yes { color: #00915f; } .no { color: #d63031; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a><button id="lang"></button></div>
+  <div class="qtags"><span class="qtag"><x-si>Q558–560 · ලාක්ෂණික සමීකරණය හා විස්තාරය</x-si><x-en>Q558–560 · Characteristic equation and amplitude</x-en></span></div>
+  <h1><x-si>ස.අ.ච.යේ ලාක්ෂණික සමීකරණය – a = −ω²x</x-si><x-en>Characteristic Equation of SHM – a = −ω²x</x-en></h1>
+  <p class="sub"><x-si>ආවර්ත කාලය T හා විස්තාරය A වෙනස් කරන්න. ත්වරණය අන්තවල දී උපරිම (ω²A) වන අතර දෝලන කේන්ද්‍රයේ දී ශුන්‍ය වේ. <b>විස්තාරය යනු එක් පැත්තකට ඇති දුර</b> පමණි.</x-si><x-en>Change the period T and the amplitude A. The acceleration is maximum (ω²A) at the ends and zero at the centre of oscillation. <b>The amplitude is the distance to one side only.</b></x-en></p>
+  <div class="modes"><button class="md" data-m="par"><x-si>P – Q අතර අංශුව (Q558, 559)</x-si><x-en>Particle between P and Q (Q558, 559)</x-en></button><button class="md" data-m="ndl"><x-si>මහන මැෂිමේ ඉඳිකටුව (Q560)</x-si><x-en>Sewing machine needle (Q560)</x-en></button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns"><button data-preset="Q558">Q558</button><button data-preset="Q559">Q559</button><button data-preset="Q560">Q560</button></div>
+      <div class="btns"><button class="go" id="play"></button><button data-pos="-1">P</button><button data-pos="0">O</button><button data-pos="1">Q</button></div>
+      <div class="full"><label><x-si>පිහිටුම x</x-si><x-en>Position x</x-en> = <span class="v" id="xv"></span></label><input type="range" id="xs" min="-100" max="100" step="1"></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>වේගය:</x-si><x-en>Speed:</x-en></span><button class="sp" data-s="1">1×</button><button class="sp" data-s="0.5">½×</button><button class="sp" data-s="0.25">¼×</button><button class="sp" data-s="0.1">⅒×</button></div>
+      <div class="full "><label><x-si>ආවර්ත කාලය T</x-si><x-en>Period T</x-en> = <span class="v" id="Tv"></span> s</label><input type="range" id="T" min="0.1" max="4" step="0.1"></div>
+      <div class="full "><label><x-si>විස්තාරය A</x-si><x-en>Amplitude A</x-en> = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="1" max="10" step="1"></div>
+
+      <div class="btns"><span class="note" style="margin:0"><x-si>π² = 10 ලෙස ගෙන ඇත. ඉඳිකටුවේ ස්කන්ධය 5 g; එහි ඉහළට x ධන ලෙස ගෙන ඇත.</x-si><x-en>π² is taken as 10. The needle has mass 5 g; x is positive upwards for it.</x-en></span></div>
+    </div>
+    <div class="status ok" id="status"><div><small><x-si>ලාක්ෂණික සමීකරණය</x-si><x-en>Characteristic equation</x-en></small><span id="s0">–</span></div><div><small><x-si>ω = 2π/T</x-si><x-en>ω = 2π/T</x-en></small><span id="s1">–</span></div><div><small><x-si>සංඛ්‍යාතය f</x-si><x-en>Frequency f</x-en></small><span id="s2">–</span></div><div><small><x-si>දැන් ත්වරණය a</x-si><x-en>Acceleration a now</x-en></small><span id="s3">–</span></div><div><small><x-si>උපරිම ත්වරණය ω²A</x-si><x-en>Maximum acceleration ω²A</x-en></small><span id="s4">–</span></div><div><small><x-si>ගත වූ කාලය</x-si><x-en>Time elapsed</x-en></small><span id="s5">–</span></div><div><small><x-si>සම්පූර්ණ කළ දෝලන</x-si><x-en>Oscillations completed</x-en></small><span id="s6">–</span></div><div><small><x-si>ඉඳිකටුවේ බලය F = ma</x-si><x-en>Force on needle F = ma</x-en></small><span id="s7">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+    <div id="under"></div>
+   </div>
+  </div>
+  <h2><x-si>ගැටලු සහ විසඳුම්</x-si><x-en>Questions and solutions</x-en></h2>
+<details><summary><span class="qtag">Q558</span><x-si>a = −16π²x</x-si><x-en>a = −16π²x</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>ස.අ.ච.යක යෙදෙන අංශුවක ලාක්ෂණික සමීකරණය <span class="mt"><i>a</i> = −16π<sup>2</sup> <i>x</i></span> වේ. එහි විස්තාරය <span class="mt">5&nbsp;cm</span> කි.<br>(i) කෝණික සංඛ්‍යාතය <span class="mt">π</span> ඇසුරින් සොයන්න.<br>(ii) ආවර්ත කාලය හා සංඛ්‍යාතය සොයන්න.<br>(iii) විස්ථාපනය <span class="mt">2&nbsp;cm</span> වන විට ත්වරණය සොයන්න.<br>(iv) උපරිම ත්වරණයේ විශාලත්වය සොයන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q558"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) <span class="mt"><i>a</i> = −ω<sup>2</sup> <i>x</i></span> සමඟ සසඳන විට,<br></p><div class="l m"><span class="mt">ω<sup>2</sup> = 16π<sup>2</sup></span></div><div class="l m"><span class="mt">ω = 4π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>2π</span><span>ω</span></span> = <span class="fr"><span>2π</span><span>4π</span></span> = 0.5&nbsp;s</span></div><div class="l m"><span class="mt"><i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span> = 2&nbsp;Hz</span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −16 × 10 × 0.02 = −3.2&nbsp;m&nbsp;s<sup>−2</sup></span></div>සෘණ ලකුණෙන් ත්වරණය දෝලන කේන්ද්‍රය දෙසට ඇති බව පෙන්වයි.<br>(iv)<div class="l m"><span class="mt">|<i>a</i>|<sub>උපරිම</sub> = ω<sup>2</sup> <i>A</i> = 16 × 10 × 0.05 = 8&nbsp;m&nbsp;s<sup>−2</sup></span></div><p></p></div></x-si><x-en><div class="qtext"><p>The characteristic equation of a particle in SHM is <span class="mt"><i>a</i> = −16π<sup>2</sup> <i>x</i></span>. Its amplitude is <span class="mt">5&nbsp;cm</span>.<br>(i) Find the angular frequency in terms of <span class="mt">π</span>.<br>(ii) Find the period and the frequency.<br>(iii) Find the acceleration when the displacement is <span class="mt">2&nbsp;cm</span>.<br>(iv) Find the magnitude of the maximum acceleration.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q558"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) Comparing with <span class="mt"><i>a</i> = −ω<sup>2</sup> <i>x</i></span>,<div class="l m"><span class="mt">ω<sup>2</sup> = 16π<sup>2</sup></span></div><div class="l m"><span class="mt">ω = 4π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>2π</span><span>ω</span></span> = <span class="fr"><span>2π</span><span>4π</span></span> = 0.5&nbsp;s</span></div><div class="l m"><span class="mt"><i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span> = 2&nbsp;Hz</span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −16 × 10 × 0.02 = −3.2&nbsp;m&nbsp;s<sup>−2</sup></span></div>The negative sign shows that the acceleration is towards the centre of oscillation.<br>(iv)<div class="l m"><span class="mt">|<i>a</i>|<sub>max</sub> = ω<sup>2</sup> <i>A</i> = 16 × 10 × 0.05 = 8&nbsp;m&nbsp;s<sup>−2</sup></span></div></p></div></x-en></div></details>
+<details><summary><span class="qtag">Q559</span><x-si>P හා Q අතර ස.අ.ච.</x-si><x-en>SHM between P and Q</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>අංශුවක් <span class="mt">10&nbsp;cm</span> ක් දුරින් පිහිටි <span class="mt"><i>P</i></span> හා <span class="mt"><i>Q</i></span> ලක්ෂ්‍ය දෙක අතර ස.අ.ච.යක යෙදේ. <span class="mt"><i>O</i></span> යනු දෝලන කේන්ද්‍රයයි. අංශුව <span class="mt">20&nbsp;s</span> ක දී දෝලන <span class="mt">10</span> ක් සම්පූර්ණ කරයි. <span class="mt"><i>O</i></span> සිට <span class="mt"><i>Q</i></span> දෙසට විස්ථාපනය ධන ලෙස ගන්න.<br>(i) විස්තාරය සොයන්න.<br>(ii) කෝණික සංඛ්‍යාතය <span class="mt">π</span> ඇසුරින් සොයන්න.<br>(iii) <span class="mt"><i>O</i></span> සිට <span class="mt">3&nbsp;cm</span> ක් දුරින් පිහිටි <span class="mt"><i>R</i></span> හි දී අංශුවේ ත්වරණය සොයන්න.<br>(iv) <span class="mt"><i>O</i></span>, <span class="mt"><i>P</i></span> හා <span class="mt"><i>Q</i></span> හි දී අංශුවේ ත්වරණය සොයන්න.<br>(v) <span class="mt"><i>P</i></span> සිට <span class="mt"><i>Q</i></span> දක්වා ත්වරණය – විස්ථාපනය ප්‍රස්තාරය ඇඳ, අන්තවල අගයන් දක්වන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q559"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) <span class="mt"><i>P</i><i>Q</i></span> යනු එක් අන්තයක සිට අනෙක් අන්තයට ඇති දුර නිසා,<br></p><div class="l m"><span class="mt"><i>A</i> = <span class="fr"><span>10</span><span>2</span></span> = 5&nbsp;cm</span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>20</span><span>10</span></span> = 2&nbsp;s</span></div><div class="l m"><span class="mt">ω = <span class="fr"><span>2π</span><span><i>T</i></span></span> = π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −ω<sup>2</sup> <i>x</i> = −10 × 0.03 = −0.3&nbsp;m&nbsp;s<sup>−2</sup></span></div>ත්වරණය <span class="mt"><i>R</i></span> සිට <span class="mt"><i>O</i></span> දෙසට වේ.<br>(iv) <span class="mt"><i>O</i></span> හි දී <span class="mt"><i>x</i> = 0</span> නිසා <span class="mt"><i>a</i> = 0</span> වේ.<br><span class="mt"><i>P</i></span> හි දී <span class="mt"><i>x</i> = −0.05&nbsp;m</span> නිසා,<div class="l m"><span class="mt"><i>a</i> = −10 × (−0.05) = +0.5&nbsp;m&nbsp;s<sup>−2</sup></span></div><span class="mt"><i>Q</i></span> හි දී <span class="mt"><i>x</i> = +0.05&nbsp;m</span> නිසා,<div class="l m"><span class="mt"><i>a</i> = −10 × 0.05 = −0.5&nbsp;m&nbsp;s<sup>−2</sup></span></div>(v) මූල ලක්ෂ්‍යය හරහා යන, සෘණ අනුක්‍රමණයක් සහිත සරල රේඛාවකි. එය <span class="mt">(−0.05&nbsp;m,&nbsp;+0.5&nbsp;m&nbsp;s<sup>−2</sup>)</span> සිට <span class="mt">(+0.05&nbsp;m,&nbsp;−0.5&nbsp;m&nbsp;s<sup>−2</sup>)</span> දක්වා ඇඳිය යුතු ය.<p></p></div></x-si><x-en><div class="qtext"><p>A particle performs SHM between two points <span class="mt"><i>P</i></span> and <span class="mt"><i>Q</i></span> which are <span class="mt">10&nbsp;cm</span> apart. <span class="mt"><i>O</i></span> is the centre of oscillation. The particle completes <span class="mt">10</span> oscillations in <span class="mt">20&nbsp;s</span>. Take the displacement from <span class="mt"><i>O</i></span> towards <span class="mt"><i>Q</i></span> as positive.<br>(i) Find the amplitude.<br>(ii) Find the angular frequency in terms of <span class="mt">π</span>.<br>(iii) Find the acceleration of the particle at <span class="mt"><i>R</i></span>, which is <span class="mt">3&nbsp;cm</span> from <span class="mt"><i>O</i></span>.<br>(iv) Find the acceleration of the particle at <span class="mt"><i>O</i></span>, <span class="mt"><i>P</i></span> and <span class="mt"><i>Q</i></span>.<br>(v) Draw the acceleration – displacement graph from <span class="mt"><i>P</i></span> to <span class="mt"><i>Q</i></span> and mark the values at the ends.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q559"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) Since <span class="mt"><i>P</i><i>Q</i></span> is the distance from one end to the other,<div class="l m"><span class="mt"><i>A</i> = <span class="fr"><span>10</span><span>2</span></span> = 5&nbsp;cm</span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>20</span><span>10</span></span> = 2&nbsp;s</span></div><div class="l m"><span class="mt">ω = <span class="fr"><span>2π</span><span><i>T</i></span></span> = π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −ω<sup>2</sup> <i>x</i> = −10 × 0.03 = −0.3&nbsp;m&nbsp;s<sup>−2</sup></span></div>The acceleration is from <span class="mt"><i>R</i></span> towards <span class="mt"><i>O</i></span>.<br>(iv) At <span class="mt"><i>O</i></span>, <span class="mt"><i>a</i> = 0</span> since <span class="mt"><i>x</i> = 0</span>.<br>At <span class="mt"><i>P</i></span>, since <span class="mt"><i>x</i> = −0.05&nbsp;m</span>,<div class="l m"><span class="mt"><i>a</i> = −10 × (−0.05) = +0.5&nbsp;m&nbsp;s<sup>−2</sup></span></div>At <span class="mt"><i>Q</i></span>, since <span class="mt"><i>x</i> = +0.05&nbsp;m</span>,<div class="l m"><span class="mt"><i>a</i> = −10 × 0.05 = −0.5&nbsp;m&nbsp;s<sup>−2</sup></span></div>(v) It is a straight line through the origin with a negative gradient. It must be drawn from <span class="mt">(−0.05&nbsp;m,&nbsp;+0.5&nbsp;m&nbsp;s<sup>−2</sup>)</span> to <span class="mt">(+0.05&nbsp;m,&nbsp;−0.5&nbsp;m&nbsp;s<sup>−2</sup>)</span>.</p></div></x-en></div></details>
+<details><summary><span class="qtag">Q560</span><x-si>මහන මැෂිමේ ඉඳිකටුව</x-si><x-en>Sewing machine needle</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>මහන මැෂිමක ඉඳිකටුවක් සිරස්ව ස.අ.ච.යක යෙදේ. එහි ඉහළම හා පහළම පිහිටුම් අතර දුර <span class="mt">2&nbsp;cm</span> ද, සංඛ්‍යාතය <span class="mt">5&nbsp;Hz</span> ද, ස්කන්ධය <span class="mt">5&nbsp;g</span> ද වේ.<br>(i) විස්තාරය සොයන්න.<br>(ii) කෝණික සංඛ්‍යාතය <span class="mt">π</span> ඇසුරින් සොයන්න.<br>(iii) උපරිම ත්වරණයේ විශාලත්වය සොයන්න. එය ලැබෙන්නේ කුමන පිහිටුම්වල දී ද?<br>(iv) දෝලන කේන්ද්‍රයේ සිට <span class="mt">0.5&nbsp;cm</span> ක් දුරින් දී ත්වරණයේ විශාලත්වය සොයන්න.<br>(v) ඉඳිකටුව මත ක්‍රියා කරන උපරිම ප්‍රතිසාධන බලය සොයන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q560"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i)<br></p><div class="l m"><span class="mt"><i>A</i> = <span class="fr"><span>2</span><span>2</span></span> = 1&nbsp;cm</span></div>(ii)<div class="l m"><span class="mt">ω = 2π <i>f</i> = 2π × 5 = 10π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt">|<i>a</i>|<sub>උපරිම</sub> = ω<sup>2</sup> <i>A</i> = 100 × 10 × 0.01 = 10&nbsp;m&nbsp;s<sup>−2</sup></span></div>එය ලැබෙන්නේ ඉහළම හා පහළම පිහිටුම්වල දී ය.<br>(iv)<div class="l m"><span class="mt">|<i>a</i>| = ω<sup>2</sup> <i>x</i> = 1000 × 0.005 = 5&nbsp;m&nbsp;s<sup>−2</sup></span></div>(v)<div class="l m"><span class="mt"><i>F</i> = <i>m</i><i>a</i> = 5 × 10<sup>−3</sup> × 10 = 0.05&nbsp;N</span></div><p></p></div></x-si><x-en><div class="qtext"><p>The needle of a sewing machine performs SHM vertically. The distance between its highest and lowest positions is <span class="mt">2&nbsp;cm</span>, its frequency is <span class="mt">5&nbsp;Hz</span> and its mass is <span class="mt">5&nbsp;g</span>.<br>(i) Find the amplitude.<br>(ii) Find the angular frequency in terms of <span class="mt">π</span>.<br>(iii) Find the magnitude of the maximum acceleration. At which positions does it occur?<br>(iv) Find the magnitude of the acceleration at a distance of <span class="mt">0.5&nbsp;cm</span> from the centre of oscillation.<br>(v) Find the maximum restoring force acting on the needle.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q560"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i)<div class="l m"><span class="mt"><i>A</i> = <span class="fr"><span>2</span><span>2</span></span> = 1&nbsp;cm</span></div>(ii)<div class="l m"><span class="mt">ω = 2π <i>f</i> = 2π × 5 = 10π&nbsp;rad&nbsp;s<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt">|<i>a</i>|<sub>max</sub> = ω<sup>2</sup> <i>A</i> = 100 × 10 × 0.01 = 10&nbsp;m&nbsp;s<sup>−2</sup></span></div>It occurs at the highest and lowest positions.<br>(iv)<div class="l m"><span class="mt">|<i>a</i>| = ω<sup>2</sup> <i>x</i> = 1000 × 0.005 = 5&nbsp;m&nbsp;s<sup>−2</sup></span></div>(v)<div class="l m"><span class="mt"><i>F</i> = <i>m</i><i>a</i> = 5 × 10<sup>−3</sup> × 10 = 0.05&nbsp;N</span></div></p></div></x-en></div></details>
+</div>
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// ===================== language =====================
+let LG = new URLSearchParams(location.search).get('lang');
+if (LG !== 'en' && LG !== 'si') { try { LG = localStorage.getItem('sim-lang'); } catch (e) {} }
+if (LG !== 'en') LG = 'si';
+const T = (s, e) => LG === 'en' ? e : s;
+function setLang(l) {
+  LG = l; document.documentElement.lang = l; $('lang').textContent = T('English', 'සිංහල');
+  try { localStorage.setItem('sim-lang', l); } catch (e) {}
+}
+$('lang').addEventListener('click', () => { setLang(T('en', 'si')); syncUI(); });
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');   // true minus sign
+const COL = { F: '#d63031', a: '#e17055', v: '#00b894', x: '#6c5ce7', u: '#0984e3' };
+
+// ===================== oscillation x = A cos φ =====================
+const O = { A: 1, w: 1, phi: 0, run: false, speed: 1, t: 0, n0: 0 };
+const pos = () => Math.abs(Math.cos(O.phi)) < 1e-9 ? 0 : O.A * Math.cos(O.phi);
+const vel = () => -O.A * O.w * Math.sin(O.phi);
+function step(dt) { if (O.run) { O.phi += O.w * dt * O.speed; O.t += dt * O.speed; } }
+// frac = x/A from −1 to 1; the direction of motion is kept
+function goTo(frac) { const back = Math.sin(O.phi) < -1e-9; O.phi = (back ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, frac))); O.t = 0; O.n0 = O.phi; }
+function wireOsc(fmtX) {
+  $('play').addEventListener('click', () => { O.run = !O.run; syncOsc(); });
+  document.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { O.run = false; O.phi = 0; goTo(+b.dataset.pos); $('xs').value = 100 * b.dataset.pos; syncOsc(); }));
+  document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => { O.speed = +b.dataset.s; syncOsc(); }));
+  $('xs').addEventListener('input', e => { O.run = false; goTo(e.target.value / 100); syncOsc(); });
+  O.fmtX = fmtX;
+}
+function syncOsc() {
+  $('play').textContent = O.run ? T('⏸ නවත්වන්න', '⏸ Pause') : T('▶ මුදා හරින්න', '▶ Release');
+  document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', +b.dataset.s === O.speed));
+}
+function tickOsc() { if (O.run) $('xs').value = Math.round(100 * pos() / O.A); show('xv', O.fmtX(pos())); }
+
+// ===================== shapes and graphs =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function spring(c, x1, y1, x2, y2, n = 12, r = 11) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = 10;
+  c.strokeStyle = '#636e72'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function hatch(c, x1, y1, x2, y2, dx, dy) { ln(c, x1, y1, x2, y2, '#2d3436', 3); const L = Math.hypot(x2 - x1, y2 - y1); for (let s = 6; s < L; s += 14) { const x = x1 + (x2 - x1) * s / L, y = y1 + (y2 - y1) * s / L; ln(c, x, y, x + dx, y + dy, '#636e72', 1.5); } }
+function nice(v) { const e = 10 ** Math.floor(Math.log10(v) + 1e-9), f = v / e; return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 5.0001 ? 5 : 10) * e; }
+// axes centred at (ox, oy); hx, hy = half lengths; xm, ym = value at the last tick
+function axes(c, ox, oy, hx, hy, xm, ym, xl, yl, col) {
+  const sx = (hx - 58) / xm, sy = (hy - 26) / ym, dg = v => v < 0.1 ? 3 : v < 1 ? 2 : 1;
+  arrow(c, ox - hx, oy, ox + hx, oy, '#2d3436', 2); arrow(c, ox, oy + hy, ox, oy - hy, '#2d3436', 2);
+  for (const f of [-1, -.5, .5, 1]) {
+    ln(c, ox + f * xm * sx, oy - 5, ox + f * xm * sx, oy + 5, '#2d3436', 1.5); ln(c, ox - 5, oy - f * ym * sy, ox + 5, oy - f * ym * sy, '#2d3436', 1.5);
+    text(c, mn(f * xm, dg(xm)), ox + f * xm * sx, oy + (f < 0 ? 18 : -17), '#636e72', 13, 'center', 600);
+    text(c, mn(f * ym, dg(ym)), ox + (f < 0 ? -11 : 11), oy - f * ym * sy, '#636e72', 13, f < 0 ? 'right' : 'left', 600);
+  }
+  text(c, xl, ox + hx, oy + 20, '#2c3e50', 15, 'right', 800); text(c, yl, ox + 14, oy - hy + 2, col || '#2c3e50', 15, 'left', 800);
+  return { X: x => ox + x * sx, Y: y => oy - y * sy };
+}
+function live(c, G, ox, oy, x, y, col) { ln(c, G.X(x), oy, G.X(x), G.Y(y), col, 1.5, [5, 4]); ln(c, ox, G.Y(y), G.X(x), G.Y(y), col, 1.5, [5, 4]); dot(c, G.X(x), G.Y(y), 8, col); }
+function start(frame) {
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { PRESETS[b.dataset.preset](); syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  setLang(LG); syncUI();
+  let last = performance.now();
+  const loop = now => { frame(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// ω = (2/T)π, so ω² = 4π²/T² = 40/T² with π² = 10
+const W = 900, H = 620, cS = stage($('cv'), W, H), S = { mode: 'par', T: 2, R: false };
+function put(mode, T, A, sp, R) { S.mode = mode; S.T = T; S.R = !!R; O.A = A / 100; O.speed = sp; O.phi = 0; O.t = 0; O.n0 = 0; O.run = false; $('xs').value = 100; }
+const PRESETS = { Q558: () => put('par', 0.5, 5, 0.25), Q559: () => put('par', 2, 5, 1, true), Q560: () => put('ndl', 0.2, 1, 0.1) };
+function compute() { const w2 = 40 / S.T ** 2, x = pos(), a = -w2 * x; O.w = 2 * Math.PI / S.T; return { x, a: a || 0, wp: 2 / S.T, w2, am: w2 * O.A, f: 1 / S.T, n: Math.floor((O.phi - O.n0) / 2 / Math.PI + 1e-9) }; }
+function draw() {
+  const c = cS.ctx, C = compute(), A = O.A, near = Math.abs(C.x) < .04 * A, u = C.x / A; c.clearRect(0, 0, W, H);
+  const xm = nice(A), ym = nice(C.am);
+  if (S.mode === 'par') {
+    const ox = 450, oy = 410, G = axes(c, ox, oy, 420, 180, xm, ym, 'x (m)', 'a (m s⁻²)', COL.a), y = 110, xp = G.X(-A), xq = G.X(A), x = G.X(C.x);
+    ln(c, xp, y, xq, y, '#2d3436', 3);
+    for (const [q, n] of [[xp, 'P'], [ox, 'O'], [xq, 'Q']]) { ln(c, q, y - 9, q, y + 9, n === 'O' ? COL.x : '#2d3436', 3); text(c, n, q, y + 27, n === 'O' ? COL.x : '#2d3436', 19, 'center', 800); ln(c, q, y + 42, q, oy, '#dfe6e9', 1.5, [4, 5]); }
+    if (S.R && A > .03) { const r = G.X(.03); ln(c, r, y - 7, r, y + 7, '#00a8a8', 3); text(c, 'R', r, y + 27, '#00a8a8', 18, 'center', 800); dot(c, r, G.Y(-C.w2 * .03), 5, '#00a8a8'); text(c, `R: ${mn(-C.w2 * .03, 2)} m s⁻²`, r + 12, G.Y(-C.w2 * .03) - 4, '#00a8a8', 14, 'left', 800); }
+    arrow(c, (ox + xq) / 2, 34, ox + 2, 34, COL.x, 2.5); arrow(c, (ox + xq) / 2, 34, xq - 2, 34, COL.x, 2.5); text(c, `${T('විස්තාරය', 'Amplitude')} A = ${nf(A * 100)} cm`, (ox + xq) / 2, 16, COL.x, 15, 'center', 800);
+    text(c, `PQ = 2A = ${nf(A * 200)} cm`, (ox + xp) / 2, 34, '#636e72', 15, 'center', 800);
+    dot(c, x, y, 13, COL.x);
+    if (!near) { harrow(c, x, y - 32, x - u * 130, y - 32, COL.a, 5); text(c, 'a', x - u * 130 - Math.sign(u) * 14, y - 32, COL.a, 20, 'center', 800); } else text(c, 'a = 0', x, y - 32, COL.a, 18, 'center', 800);
+    ln(c, xp, G.Y(C.am), xq, G.Y(-C.am), COL.a, 3.5); live(c, G, ox, oy, C.x, C.a, COL.x);
+    text(c, `+ω²A = ${nf(C.am, 2)}`, xp + 12, G.Y(C.am) - 8, COL.a, 15, 'left', 800); text(c, `−ω²A = −${nf(C.am, 2)}`, xq - 12, G.Y(-C.am) + 12, COL.a, 15, 'right', 800);
+  } else {
+    const Pm = A <= .0101 ? 9000 : 90 / A, oy = 280, tip = oy - C.x * Pm, nx = 190;
+    c.fillStyle = '#dfe6e9'; c.strokeStyle = '#636e72'; c.lineWidth = 2; c.beginPath(); c.roundRect(110, 30, 160, 60, 10); c.fill(); c.stroke();
+    c.fillStyle = '#b2bec3'; c.fillRect(nx - 9, 60, 18, tip - 150 - 60 + 30); c.strokeRect(nx - 9, 60, 18, tip - 150 - 60 + 30);
+    c.fillStyle = '#636e72'; c.beginPath(); c.moveTo(nx - 5, tip - 120); c.lineTo(nx + 5, tip - 120); c.lineTo(nx + 3, tip - 22); c.lineTo(nx, tip); c.lineTo(nx - 3, tip - 22); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(nx, tip - 24, 1.3, 6, 0, 0, 7); c.fill();
+    c.fillStyle = '#a29bfe'; c.fillRect(60, 316, 114, 8); c.fillRect(206, 316, 114, 8); c.fillStyle = '#b2bec3'; c.fillRect(60, 324, 114, 16); c.fillRect(206, 324, 114, 16);
+    for (const [f, n] of [[1, T('ඉහළම', 'Highest')], [0, 'O'], [-1, T('පහළම', 'Lowest')]]) { const y = oy - f * A * Pm; ln(c, 200, y, 300, y, f ? '#636e72' : COL.x, 1.5, [5, 4]); text(c, n, 306, y, f ? '#2d3436' : COL.x, 15, 'left', 800); }
+    if (!near) { harrow(c, 90, tip, 90, tip + u * 80, COL.a, 5); text(c, 'a', 72, tip + u * 45, COL.a, 20, 'center', 800); } else text(c, 'a = 0', 84, tip, COL.a, 17, 'center', 800);
+    text(c, `${T('ඉහළම – පහළම දුර', 'Highest to lowest')} = 2A = ${nf(A * 200)} cm`, 200, 440, '#2c3e50', 15, 'center', 800); text(c, `A = ${nf(A * 100)} cm`, 200, 466, COL.x, 17, 'center', 800);
+    text(c, T('(ඉඳිකටුවේ තුඩේ චලිතය විශාල කර ඇත)', '(The motion of the needle tip is enlarged)'), 200, 494, '#636e72', 13, 'center', 600);
+    ln(c, 400, 20, 400, 600, '#dfe6e9', 2);
+    const gx = 655, gy = 310, G = axes(c, gx, gy, 225, 250, xm, ym, 'x (m)', 'a (m s⁻²)', COL.a);
+    ln(c, G.X(-A), G.Y(C.am), G.X(A), G.Y(-C.am), COL.a, 3.5); live(c, G, gx, gy, C.x, C.a, COL.x);
+    text(c, `ω²A = ${nf(C.am, 2)} m s⁻²`, gx + 70, 110, COL.a, 16, 'left', 800);
+  }
+}
+function syncUI() {
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  const nd = S.mode === 'ndl'; $('A').max = nd ? 3 : 10; $('T').value = S.T; $('A').value = Math.round(O.A * 100); show('Tv', nf(S.T, 1)); show('Av', Math.round(O.A * 100));
+  document.querySelectorAll('[data-pos]').forEach(b => { b.textContent = nd ? { '-1': T('පහළම', 'Lowest'), 0: 'O', 1: T('ඉහළම', 'Highest') }[b.dataset.pos] : { '-1': 'P', 0: 'O', 1: 'Q' }[b.dataset.pos]; });
+  $('s7').parentElement.classList.toggle('hide', !nd); syncOsc();
+}
+function updateStatus() {
+  const C = compute(); tickOsc();
+  show('s0', `a = −${nf(C.w2, 1)} x`); show('s1', `${nf(C.wp, 2) === '1' ? '' : nf(C.wp, 2)}π rad s⁻¹`); show('s2', `${nf(C.f, 2)} Hz`); show('s3', `${mn(C.a, 2)} m s⁻²`); show('s4', `${nf(C.am, 2)} m s⁻²`);
+  show('s5', `${O.t.toFixed(1)} s`); show('s6', C.n); show('s7', `${mn(5e-3 * C.a, 3)} N`);
+}
+wireOsc(x => `${mn(x * 100, 1)} cm`);
+$('T').addEventListener('input', e => { S.T = +e.target.value; O.t = 0; O.n0 = O.phi; syncUI(); });
+$('A').addEventListener('input', e => { O.A = e.target.value / 100; syncUI(); });
+document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { PRESETS[b.dataset.m === 'ndl' ? 'Q560' : 'Q559'](); syncUI(); }));
+PRESETS.Q559(); window.sim = { O, S, step, compute, draw, PRESETS, updateStatus, syncUI, setLang };
+start(dt => { compute(); step(dt); draw(); updateStatus(); });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>දුන්න සහ ට්‍රොලිය – F = −kx | Spring and trolley (Q554, 556, 557) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  html[lang=en] x-si, html[lang=si] x-en { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.7; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.75; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; }
+  .dbox .l.m .mt { font-size: 1em; } sup, sub { line-height: 0; }
+  .full { grid-column: 1 / -1; }
+  .verd { margin-top: 12px; border: 2px solid #d6d2ff; border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+  .verd .r { display: flex; gap: 10px; padding: 4px 0; } .verd .r b { min-width: 24px; font-size: 18px; } .yes { color: #00915f; } .no { color: #d63031; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a><button id="lang"></button></div>
+  <div class="qtags"><span class="qtag"><x-si>Q554, 556, 557 · සරල අනුවර්තී චලිතය</x-si><x-en>Q554, 556, 557 · Simple harmonic motion</x-en></span></div>
+  <h1><x-si>දුන්න සහ ට්‍රොලිය – F = −kx, a = −(k/m)x</x-si><x-en>Spring and Trolley – F = −kx, a = −(k/m)x</x-en></h1>
+  <p class="sub"><x-si>ට්‍රොලිය දෝලනය වන විට ප්‍රස්තාරවල තිත බලන්න. බලය හා ත්වරණය සෑම විටම <b>O දෙසට</b> ය; O හි දී දෙකම ශුන්‍ය වේ. k හා m වෙනස් කර අනුක්‍රමණ වෙනස් වන හැටි බලන්න.</x-si><x-en>Watch the dots on the graphs as the trolley oscillates. The force and the acceleration are always <b>towards O</b>, and both are zero at O. Change k and m to see how the gradients change.</x-en></p>
+  
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns"><button data-preset="Q554">Q554</button><button data-preset="Q556">Q556</button><button data-preset="Q557">Q557</button></div>
+      <div class="btns"><button class="go" id="play"></button><button data-pos="-1">A</button><button data-pos="0">O</button><button data-pos="1">B</button></div>
+      <div class="full"><label><x-si>පිහිටුම x</x-si><x-en>Position x</x-en> = <span class="v" id="xv"></span></label><input type="range" id="xs" min="-100" max="100" step="1"></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>වේගය:</x-si><x-en>Speed:</x-en></span><button class="sp" data-s="1">1×</button><button class="sp" data-s="0.5">½×</button><button class="sp" data-s="0.25">¼×</button><button class="sp" data-s="0.1">⅒×</button></div>
+      <div class="full "><label>k = <span class="v" id="kv"></span> N m⁻¹</label><input type="range" id="k" min="10" max="400" step="1"></div>
+      <div class="full "><label>m = <span class="v" id="mv"></span> kg</label><input type="range" id="m" min="0.5" max="4" step="0.5"></div>
+      <div class="full "><label><x-si>විස්තාරය A</x-si><x-en>Amplitude A</x-en> = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="1" max="20" step="1"></div>
+      <div class="btns"><label class="chk"><input type="checkbox" id="cf" checked> F</label><label class="chk"><input type="checkbox" id="ca"> a</label><label class="chk"><input type="checkbox" id="cv1"> v</label></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>දකුණට x, F, a හා v ධන ලෙස ගෙන ඇත. මේසය සුමට ය. Q554 සඳහා T = 0.8 s ලැබෙන සේ k හා m තෝරා ඇත.</x-si><x-en>x, F, a and v are taken as positive to the right. The table is smooth. For Q554, k and m are chosen to give T = 0.8 s.</x-en></span></div>
+    </div>
+    <div class="status ok" id="status"><div><small><x-si>ට්‍රොලිය</x-si><x-en>Trolley</x-en></small><span id="s0">–</span></div><div><small><x-si>F = −kx</x-si><x-en>F = −kx</x-en></small><span id="s1">–</span></div><div><small><x-si>a = F/m</x-si><x-en>a = F/m</x-en></small><span id="s2">–</span></div><div><small><x-si>ආවර්ත කාලය T</x-si><x-en>Period T</x-en></small><span id="s3">–</span></div><div><small><x-si>සංඛ්‍යාතය f</x-si><x-en>Frequency f</x-en></small><span id="s4">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+    <div id="under"></div>
+   </div>
+  </div>
+  <h2><x-si>ගැටලු සහ විසඳුම්</x-si><x-en>Questions and solutions</x-en></h2>
+<details><summary><span class="qtag">Q554</span><x-si>A හා B අතර දෝලනය වන ට්‍රොලිය</x-si><x-en>Trolley oscillating between A and B</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>සුමට තිරස් මේසයක් මත දුන්නකට සම්බන්ධ කළ ට්‍රොලියක් <span class="mt"><i>O</i></span> සමතුලිතතා පිහිටුමේ සිට <span class="mt"><i>B</i></span> දක්වා ඇද මුදා හරිනු ලැබේ. ඉන්පසු ට්‍රොලිය <span class="mt"><i>A</i></span> හා <span class="mt"><i>B</i></span> අතර දෝලනය වේ. <span class="mt"><i>B</i></span> සිට <span class="mt"><i>A</i></span> දක්වා යාමට <span class="mt">0.4&nbsp;s</span> ක් ගතවේ.<br>(i) ට්‍රොලිය <span class="mt"><i>B</i></span> හි ඇති විටත්, <span class="mt"><i>A</i></span> හි ඇති විටත් එය මත ප්‍රතිසාධන බලයේ දිශාව ලියන්න.<br>(ii) <span class="mt"><i>O</i></span> හි දී ප්‍රතිසාධන බලය කොපමණ ද?<br>(iii) <span class="mt"><i>O</i></span> හි දී ට්‍රොලිය නොනවතින්නේ ඇයි?<br>(iv) ආවර්ත කාලය සොයන්න.<br>(v) සංඛ්‍යාතය සොයන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q554"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) <span class="mt"><i>B</i></span> හි දී දුන්න ඇදී ඇති නිසා බලය වමට, එනම් <span class="mt"><i>O</i></span> දෙසට වේ. <span class="mt"><i>A</i></span> හි දී දුන්න සම්පීඩනය වී ඇති නිසා බලය දකුණට, එනම් <span class="mt"><i>O</i></span> දෙසට වේ.<br>(ii) ශුන්‍ය වේ. <span class="mt"><i>O</i></span> හි දී දුන්න ඇදී හෝ සම්පීඩනය වී නැත.<br>(iii) <span class="mt"><i>O</i></span> වෙත පැමිණෙන විට ට්‍රොලියට ප්‍රවේගයක් ඇත. එබැවින් එය <span class="mt"><i>O</i></span> හි නොනැවතී ඉදිරියට ගමන් කරයි.<br>(iv) <span class="mt"><i>B</i></span> සිට <span class="mt"><i>A</i></span> දක්වා ගොස් නැවත <span class="mt"><i>B</i></span> වෙත පැමිණි විට එක් දෝලනයක් සම්පූර්ණ වේ.<br></p><div class="l m"><span class="mt"><i>T</i> = 2 × 0.4 = 0.8&nbsp;s</span></div>(v)<div class="l m"><span class="mt"><i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span> = <span class="fr"><span>1</span><span>0.8</span></span> = 1.25&nbsp;Hz</span></div><p></p></div></x-si><x-en><div class="qtext"><p>A trolley attached to a spring on a smooth horizontal table is pulled from its equilibrium position <span class="mt"><i>O</i></span> to <span class="mt"><i>B</i></span> and released. The trolley then oscillates between <span class="mt"><i>A</i></span> and <span class="mt"><i>B</i></span>. It takes <span class="mt">0.4&nbsp;s</span> to move from <span class="mt"><i>B</i></span> to <span class="mt"><i>A</i></span>.<br>(i) Write down the direction of the restoring force on the trolley when it is at <span class="mt"><i>B</i></span> and when it is at <span class="mt"><i>A</i></span>.<br>(ii) What is the restoring force at <span class="mt"><i>O</i></span>?<br>(iii) Why does the trolley not stop at <span class="mt"><i>O</i></span>?<br>(iv) Find the period.<br>(v) Find the frequency.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q554"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) At <span class="mt"><i>B</i></span> the spring is stretched, so the force is to the left, that is, towards <span class="mt"><i>O</i></span>. At <span class="mt"><i>A</i></span> the spring is compressed, so the force is to the right, that is, towards <span class="mt"><i>O</i></span>.<br>(ii) It is zero. At <span class="mt"><i>O</i></span> the spring is neither stretched nor compressed.<br>(iii) The trolley has a velocity when it reaches <span class="mt"><i>O</i></span>. Therefore it does not stop at <span class="mt"><i>O</i></span> but moves on.<br>(iv) One oscillation is completed when the trolley goes from <span class="mt"><i>B</i></span> to <span class="mt"><i>A</i></span> and returns to <span class="mt"><i>B</i></span>.<div class="l m"><span class="mt"><i>T</i> = 2 × 0.4 = 0.8&nbsp;s</span></div>(v)<div class="l m"><span class="mt"><i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span> = <span class="fr"><span>1</span><span>0.8</span></span> = 1.25&nbsp;Hz</span></div></p></div></x-en></div></details>
+<details><summary><span class="qtag">Q556</span><x-si>F – x ප්‍රස්තාරයෙන් k සෙවීම</x-si><x-en>Finding k from the F – x graph</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>ස්කන්ධය <span class="mt">2&nbsp;kg</span> වන වස්තුවක් මත ක්‍රියා කරන ප්‍රතිසාධන බලය <span class="mt"><i>F</i></span>, දෝලන කේන්ද්‍රයේ සිට විස්ථාපනය <span class="mt"><i>x</i></span> සමඟ වෙනස් වන ආකාරය ප්‍රස්තාරයේ දැක්වේ.<br>(i) වස්තුවේ චලිතය සරල අනුවර්තී වන බව ප්‍රස්තාරයෙන් පෙන්වන හේතු දෙකක් ලියන්න.<br>(ii) <span class="mt"><i>k</i></span> නියතයේ අගය සොයන්න.<br>(iii) <span class="mt"><i>x</i> = 0.05&nbsp;m</span> වන විට වස්තුව මත බලය සොයන්න.<br>(iv) එම මොහොතේ වස්තුවේ ත්වරණය සොයන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q556"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) ප්‍රස්තාරය මූල ලක්ෂ්‍යය හරහා යන සරල රේඛාවක් නිසා බලය විස්ථාපනයට අනුලෝමව සමානුපාතික වේ. අනුක්‍රමණය සෘණ නිසා බලය සෑම විටම දෝලන කේන්ද්‍රය දෙසට යොමු වේ.<br>(ii) අනුක්‍රමණය <span class="mt">−<i>k</i></span> නිසා,<br></p><div class="l m"><span class="mt">−<i>k</i> = <span class="fr"><span>−20 − 0</span><span>0.1 − 0</span></span> = −200</span></div><div class="l m"><span class="mt"><i>k</i> = 200&nbsp;N&nbsp;m<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><i>F</i> = −<i>k</i><i>x</i> = −200 × 0.05 = −10&nbsp;N</span></div>(iv)<div class="l m"><span class="mt"><i>a</i> = <span class="fr"><span><i>F</i></span><span><i>m</i></span></span> = <span class="fr"><span>−10</span><span>2</span></span> = −5&nbsp;m&nbsp;s<sup>−2</sup></span></div>සෘණ ලකුණෙන් බලය හා ත්වරණය දෝලන කේන්ද්‍රය දෙසට ඇති බව පෙන්වයි.<p></p></div></x-si><x-en><div class="qtext"><p>The graph shows how the restoring force <span class="mt"><i>F</i></span> acting on an object of mass <span class="mt">2&nbsp;kg</span> varies with the displacement <span class="mt"><i>x</i></span> from the centre of oscillation.<br>(i) Write down two reasons, shown by the graph, why the motion of the object is simple harmonic.<br>(ii) Find the value of the constant <span class="mt"><i>k</i></span>.<br>(iii) Find the force on the object when <span class="mt"><i>x</i> = 0.05&nbsp;m</span>.<br>(iv) Find the acceleration of the object at that instant.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q556"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) Since the graph is a straight line through the origin, the force is directly proportional to the displacement. Since the gradient is negative, the force is always directed towards the centre of oscillation.<br>(ii) Since the gradient is <span class="mt">−<i>k</i></span>,<div class="l m"><span class="mt">−<i>k</i> = <span class="fr"><span>−20 − 0</span><span>0.1 − 0</span></span> = −200</span></div><div class="l m"><span class="mt"><i>k</i> = 200&nbsp;N&nbsp;m<sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><i>F</i> = −<i>k</i><i>x</i> = −200 × 0.05 = −10&nbsp;N</span></div>(iv)<div class="l m"><span class="mt"><i>a</i> = <span class="fr"><span><i>F</i></span><span><i>m</i></span></span> = <span class="fr"><span>−10</span><span>2</span></span> = −5&nbsp;m&nbsp;s<sup>−2</sup></span></div>The negative sign shows that the force and the acceleration are towards the centre of oscillation.</p></div></x-en></div></details>
+<details><summary><span class="qtag">Q557</span><x-si>a – x ප්‍රස්තාරය</x-si><x-en>The a – x graph</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>ස.අ.ච.යක යෙදෙන ස්කන්ධය <span class="mt">0.5&nbsp;kg</span> වන වස්තුවක ත්වරණය <span class="mt"><i>a</i></span>, විස්ථාපනය <span class="mt"><i>x</i></span> සමඟ වෙනස් වන ආකාරය ප්‍රස්තාරයේ දැක්වේ.<br>(i) ප්‍රස්තාරයේ අනුක්‍රමණය සොයන්න.<br>(ii) <span class="mt"><i>a</i></span> හා <span class="mt"><i>x</i></span> අතර සමීකරණය ලියන්න.<br>(iii) <span class="mt"><i>x</i> = −0.01&nbsp;m</span> වන විට ත්වරණය සොයන්න.<br>(iv) <span class="mt"><i>k</i></span> නියතයේ අගය සොයන්න.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q557"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i)<br></p><div class="l m"><span class="mt">අනුක්‍රමණය = <span class="fr"><span>−8 − 0</span><span>0.02 − 0</span></span> = −400&nbsp;s<sup>−2</sup></span></div>(ii)<div class="l m"><span class="mt"><i>a</i> = −400<i>x</i></span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −400 × (−0.01) = +4&nbsp;m&nbsp;s<sup>−2</sup></span></div>විස්ථාපනය සෘණ පැත්තට නිසා ත්වරණය ධන දිශාවට, එනම් දෝලන කේන්ද්‍රය දෙසට වේ.<br>(iv)<div class="l m"><span class="mt"><span class="fr"><span><i>k</i></span><span><i>m</i></span></span> = 400</span></div><div class="l m"><span class="mt"><i>k</i> = 400 × 0.5 = 200&nbsp;N&nbsp;m<sup>−1</sup></span></div><p></p></div></x-si><x-en><div class="qtext"><p>The graph shows how the acceleration <span class="mt"><i>a</i></span> of an object of mass <span class="mt">0.5&nbsp;kg</span> in SHM varies with the displacement <span class="mt"><i>x</i></span>.<br>(i) Find the gradient of the graph.<br>(ii) Write down the equation relating <span class="mt"><i>a</i></span> and <span class="mt"><i>x</i></span>.<br>(iii) Find the acceleration when <span class="mt"><i>x</i> = −0.01&nbsp;m</span>.<br>(iv) Find the value of the constant <span class="mt"><i>k</i></span>.</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q557"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i)<div class="l m"><span class="mt">Gradient = <span class="fr"><span>−8 − 0</span><span>0.02 − 0</span></span> = −400&nbsp;s<sup>−2</sup></span></div>(ii)<div class="l m"><span class="mt"><i>a</i> = −400<i>x</i></span></div>(iii)<div class="l m"><span class="mt"><i>a</i> = −400 × (−0.01) = +4&nbsp;m&nbsp;s<sup>−2</sup></span></div>Since the displacement is on the negative side, the acceleration is in the positive direction, that is, towards the centre of oscillation.<br>(iv)<div class="l m"><span class="mt"><span class="fr"><span><i>k</i></span><span><i>m</i></span></span> = 400</span></div><div class="l m"><span class="mt"><i>k</i> = 400 × 0.5 = 200&nbsp;N&nbsp;m<sup>−1</sup></span></div></p></div></x-en></div></details>
+</div>
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// ===================== language =====================
+let LG = new URLSearchParams(location.search).get('lang');
+if (LG !== 'en' && LG !== 'si') { try { LG = localStorage.getItem('sim-lang'); } catch (e) {} }
+if (LG !== 'en') LG = 'si';
+const T = (s, e) => LG === 'en' ? e : s;
+function setLang(l) {
+  LG = l; document.documentElement.lang = l; $('lang').textContent = T('English', 'සිංහල');
+  try { localStorage.setItem('sim-lang', l); } catch (e) {}
+}
+$('lang').addEventListener('click', () => { setLang(T('en', 'si')); syncUI(); });
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');   // true minus sign
+const COL = { F: '#d63031', a: '#e17055', v: '#00b894', x: '#6c5ce7', u: '#0984e3' };
+
+// ===================== oscillation x = A cos φ =====================
+const O = { A: 1, w: 1, phi: 0, run: false, speed: 1, t: 0, n0: 0 };
+const pos = () => Math.abs(Math.cos(O.phi)) < 1e-9 ? 0 : O.A * Math.cos(O.phi);
+const vel = () => -O.A * O.w * Math.sin(O.phi);
+function step(dt) { if (O.run) { O.phi += O.w * dt * O.speed; O.t += dt * O.speed; } }
+// frac = x/A from −1 to 1; the direction of motion is kept
+function goTo(frac) { const back = Math.sin(O.phi) < -1e-9; O.phi = (back ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, frac))); O.t = 0; O.n0 = O.phi; }
+function wireOsc(fmtX) {
+  $('play').addEventListener('click', () => { O.run = !O.run; syncOsc(); });
+  document.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { O.run = false; O.phi = 0; goTo(+b.dataset.pos); $('xs').value = 100 * b.dataset.pos; syncOsc(); }));
+  document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => { O.speed = +b.dataset.s; syncOsc(); }));
+  $('xs').addEventListener('input', e => { O.run = false; goTo(e.target.value / 100); syncOsc(); });
+  O.fmtX = fmtX;
+}
+function syncOsc() {
+  $('play').textContent = O.run ? T('⏸ නවත්වන්න', '⏸ Pause') : T('▶ මුදා හරින්න', '▶ Release');
+  document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', +b.dataset.s === O.speed));
+}
+function tickOsc() { if (O.run) $('xs').value = Math.round(100 * pos() / O.A); show('xv', O.fmtX(pos())); }
+
+// ===================== shapes and graphs =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function spring(c, x1, y1, x2, y2, n = 12, r = 11) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = 10;
+  c.strokeStyle = '#636e72'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function hatch(c, x1, y1, x2, y2, dx, dy) { ln(c, x1, y1, x2, y2, '#2d3436', 3); const L = Math.hypot(x2 - x1, y2 - y1); for (let s = 6; s < L; s += 14) { const x = x1 + (x2 - x1) * s / L, y = y1 + (y2 - y1) * s / L; ln(c, x, y, x + dx, y + dy, '#636e72', 1.5); } }
+function nice(v) { const e = 10 ** Math.floor(Math.log10(v) + 1e-9), f = v / e; return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 5.0001 ? 5 : 10) * e; }
+// axes centred at (ox, oy); hx, hy = half lengths; xm, ym = value at the last tick
+function axes(c, ox, oy, hx, hy, xm, ym, xl, yl, col) {
+  const sx = (hx - 58) / xm, sy = (hy - 26) / ym, dg = v => v < 0.1 ? 3 : v < 1 ? 2 : 1;
+  arrow(c, ox - hx, oy, ox + hx, oy, '#2d3436', 2); arrow(c, ox, oy + hy, ox, oy - hy, '#2d3436', 2);
+  for (const f of [-1, -.5, .5, 1]) {
+    ln(c, ox + f * xm * sx, oy - 5, ox + f * xm * sx, oy + 5, '#2d3436', 1.5); ln(c, ox - 5, oy - f * ym * sy, ox + 5, oy - f * ym * sy, '#2d3436', 1.5);
+    text(c, mn(f * xm, dg(xm)), ox + f * xm * sx, oy + (f < 0 ? 18 : -17), '#636e72', 13, 'center', 600);
+    text(c, mn(f * ym, dg(ym)), ox + (f < 0 ? -11 : 11), oy - f * ym * sy, '#636e72', 13, f < 0 ? 'right' : 'left', 600);
+  }
+  text(c, xl, ox + hx, oy + 20, '#2c3e50', 15, 'right', 800); text(c, yl, ox + 14, oy - hy + 2, col || '#2c3e50', 15, 'left', 800);
+  return { X: x => ox + x * sx, Y: y => oy - y * sy };
+}
+function live(c, G, ox, oy, x, y, col) { ln(c, G.X(x), oy, G.X(x), G.Y(y), col, 1.5, [5, 4]); ln(c, ox, G.Y(y), G.X(x), G.Y(y), col, 1.5, [5, 4]); dot(c, G.X(x), G.Y(y), 8, col); }
+function start(frame) {
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { PRESETS[b.dataset.preset](); syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  setLang(LG); syncUI();
+  let last = performance.now();
+  const loop = now => { frame(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+const W = 900, H = 660, cS = stage($('cv'), W, H), S = { k: 62, m: 1 };
+function put(k, m, A, sp) { S.k = k; S.m = m; O.A = A / 100; O.speed = sp; O.phi = 0; O.run = false; O.t = 0; $('xs').value = 100; }
+const PRESETS = { Q554: () => put(62, 1, 10, 0.5), Q556: () => put(200, 2, 10, 0.5), Q557: () => put(200, 0.5, 2, 0.25) };
+function compute() { const x = pos(), F = -S.k * x, w = Math.sqrt(S.k / S.m); O.w = w; return { x, F: F || 0, a: F / S.m || 0, v: vel(), T: 2 * Math.PI / w, f: w / 2 / Math.PI }; }
+function draw() {
+  const c = cS.ctx, C = compute(), A = O.A, P = A <= .0501 ? 4000 : A <= .1001 ? 2000 : 1000, ox = 480, fl = 205, x = ox + C.x * P, near = Math.abs(C.x) < .04 * A;
+  c.clearRect(0, 0, W, H);
+  const msg = near ? T('O හි දී: දුන්න ඇදී හෝ සම්පීඩනය වී නැත, F = 0', 'At O: the spring is neither stretched nor compressed, F = 0') + (Math.abs(C.v) > 1e-6 ? T(' — නමුත් ප්‍රවේගයක් ඇති නිසා නොනවතී', ' — but it has a velocity, so it does not stop') : '')
+    : C.x > 0 ? T('දුන්න ඇදී ඇත — බලය වමට, O දෙසට', 'Spring stretched — force to the left, towards O') : T('දුන්න සම්පීඩනය වී ඇත — බලය දකුණට, O දෙසට', 'Spring compressed — force to the right, towards O');
+  text(c, msg, W / 2, 24, COL.x, 17, 'center', 800);
+  hatch(c, 60, fl, 60, 90, -9, 9); hatch(c, 60, fl, 850, fl, -9, 9);
+  spring(c, 60, 165, x - 42, 165);
+  c.fillStyle = '#f1e7d1'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - 42, 140, 84, 48); c.strokeRect(x - 42, 140, 84, 48);
+  for (const d of [-24, 24]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x + d, fl - 10, 9, 0, 7); c.fill(); c.stroke(); }
+  for (const [f, n] of [[-1, 'A'], [0, 'O'], [1, 'B']]) { const q = ox + f * A * P; ln(c, q, 75, q, fl, f ? '#b2bec3' : COL.x, 1.5, [5, 5]); ln(c, q, fl, q, fl + 14, f ? '#2d3436' : COL.x, 2.5); text(c, n, q, fl + 28, f ? '#2d3436' : COL.x, 18, 'center', 800); text(c, `${mn(f * A * 100, 1)} cm`, q, fl + 48, '#636e72', 13, 'center', 600); }
+  if (Math.abs(C.x * P) > 8) { arrow(c, ox, fl + 66, x, fl + 66, COL.x, 3); text(c, 'x', (ox + x) / 2, fl + 80, COL.x, 16, 'center', 800); }
+  const u = C.x / A;
+  if ($('cf').checked && !near) { harrow(c, x, 164, x - u * 130, 164, COL.F, 6); text(c, 'F', x - u * 130 - Math.sign(u) * 14, 164, COL.F, 20, 'center', 800); }
+  if ($('ca').checked && !near) { harrow(c, x, 118, x - u * 100, 118, COL.a, 5); text(c, 'a', x - u * 100 - Math.sign(u) * 14, 118, COL.a, 20, 'center', 800); }
+  const q = C.v / (A * O.w); if ($('cv1').checked && Math.abs(q) > .06) { harrow(c, x, 84, x + q * 100, 84, COL.v, 5); text(c, 'v', x + q * 100 + Math.sign(q) * 14, 84, COL.v, 20, 'center', 800); }
+  const xm = nice(A), Fm = S.k * A, am = Fm / S.m, oy = 478;
+  for (const [cx, ym, y, n, un, col, gr] of [[225, Fm, C.F, 'F', 'N', COL.F, `−k = −${nf(S.k)}`], [675, am, C.a, 'a', 'm s⁻²', COL.a, `−k/m = −${nf(S.k / S.m, 1)}`]]) {
+    const G = axes(c, cx, oy, 200, 165, xm, nice(ym), 'x (m)', `${n} (${un})`, col);
+    ln(c, G.X(-A), G.Y(ym), G.X(A), G.Y(-ym), col, 3); live(c, G, cx, oy, C.x, y, COL.x);
+    text(c, T('අනුක්‍රමණය', 'Gradient'), cx + 60, 344, '#2c3e50', 14, 'left'); text(c, gr, cx + 60, 366, col, 16, 'left', 800);
+  }
+}
+function syncUI() { $('k').value = S.k; $('m').value = S.m; $('A').value = Math.round(O.A * 100); show('kv', S.k); show('mv', nf(S.m, 1)); show('Av', Math.round(O.A * 100)); syncOsc(); }
+function updateStatus() {
+  const C = compute(); tickOsc(); const n = Math.abs(C.x) < 5e-4;
+  show('s0', n ? T('O හි', 'At O') : C.x > 0 ? T('O ට දකුණින්', 'Right of O') : T('O ට වමින්', 'Left of O'));
+  show('s1', `${mn(C.F, 1)} N`); show('s2', `${mn(C.a, 1)} m s⁻²`); show('s3', `${C.T.toFixed(2)} s`); show('s4', `${C.f.toFixed(2)} Hz`);
+}
+wireOsc(x => `${mn(x * 100, 1)} cm`);
+for (const i of ['k', 'm']) $(i).addEventListener('input', e => { S[i] = +e.target.value; syncUI(); });
+$('A').addEventListener('input', e => { O.A = e.target.value / 100; syncUI(); });
+PRESETS.Q554(); window.sim = { O, S, step, compute, draw, PRESETS, updateStatus, syncUI, setLang };
+start(dt => { compute(); step(dt); draw(); updateStatus(); });
+
+</script>
+</body>
+</html>

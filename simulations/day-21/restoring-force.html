@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ප්‍රතිසාධන බලය – පාවෙන කුට්ටිය | Restoring force (Q552) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  html[lang=en] x-si, html[lang=si] x-en { display: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.7; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.75; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; }
+  .dbox .l.m .mt { font-size: 1em; } sup, sub { line-height: 0; }
+  .full { grid-column: 1 / -1; }
+  .verd { margin-top: 12px; border: 2px solid #d6d2ff; border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+  .verd .r { display: flex; gap: 10px; padding: 4px 0; } .verd .r b { min-width: 24px; font-size: 18px; } .yes { color: #00915f; } .no { color: #d63031; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a><button id="lang"></button></div>
+  <div class="qtags"><span class="qtag"><x-si>Q552 · ප්‍රතිසාධන බලය</x-si><x-en>Q552 · Restoring force</x-en></span></div>
+  <h1><x-si>ප්‍රතිසාධන බලය – පාවෙන ලී කුට්ටියේ දෝලනය</x-si><x-en>Restoring Force – a Bobbing Wooden Block</x-en></h1>
+  <p class="sub"><x-si>කුට්ටිය පහළට තල්ලු කර මුදා හරින්න. සමතුලිතතා පිහිටුමට පහළින් <b>u &gt; mg</b>, ඉහළින් <b>u &lt; mg</b>. සම්ප්‍රයුක්ත බලය සෑම විටම සමතුලිතතා පිහිටුම දෙසට ය.</x-si><x-en>Push the block down and release it. Below the equilibrium position <b>u &gt; mg</b>, above it <b>u &lt; mg</b>. The resultant force is always towards the equilibrium position.</x-en></p>
+  
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns"><button class="go" id="play"></button><button data-pos="0"><x-si>(a) සමතුලිතයි</x-si><x-en>(a) Equilibrium</x-en></button><button data-pos="-1"><x-si>(b) පහළින්</x-si><x-en>(b) Below</x-en></button><button data-pos="1"><x-si>(c) ඉහළින්</x-si><x-en>(c) Above</x-en></button></div>
+      <div class="full"><label><x-si>පිහිටුම x</x-si><x-en>Position x</x-en> = <span class="v" id="xv"></span></label><input type="range" id="xs" min="-100" max="100" step="1"></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>වේගය:</x-si><x-en>Speed:</x-en></span><button class="sp" data-s="1">1×</button><button class="sp" data-s="0.5">½×</button><button class="sp" data-s="0.25">¼×</button><button class="sp" data-s="0.1">⅒×</button></div>
+      <div class="full "><label><x-si>තල්ලු කළ දුර</x-si><x-en>Distance pushed</x-en> = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="0.5" max="3" step="0.5"></div>
+      <div class="btns"><label class="chk"><input type="checkbox" id="cv1" checked> <x-si>ප්‍රවේගය</x-si><x-en>Velocity</x-en></label><label class="chk"><input type="checkbox" id="cg"> <x-si>F – x ප්‍රස්තාරය</x-si><x-en>F – x graph</x-en></label></div>
+      <div class="btns"><span class="note" style="margin:0"><x-si>පතුලේ වර්ගඵලය 0.01 m², උස 8 cm, ස්කන්ධය 0.5 kg, g = 10 m s⁻². ශක්ති හානි නොසලකා ඇත.</x-si><x-en>Base area 0.01 m², height 8 cm, mass 0.5 kg, g = 10 m s⁻². Energy losses are neglected.</x-en></span></div>
+    </div>
+    <div class="status ok" id="status"><div><small><x-si>සම්ප්‍රයුක්ත බලය</x-si><x-en>Resultant force</x-en></small><span id="s0">–</span></div><div><small><x-si>උඩුකුරු තෙරපුම u</x-si><x-en>Upthrust u</x-en></small><span id="s1">–</span></div><div><small><x-si>බර mg</x-si><x-en>Weight mg</x-en></small><span id="s2">–</span></div><div><small><x-si>ගිලී ඇති ගැඹුර</x-si><x-en>Submerged depth</x-en></small><span id="s3">–</span></div><div><small><x-si>පිහිටුම</x-si><x-en>Position</x-en></small><span id="s4">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="cvs"><canvas id="cv" class="scene"></canvas></div>
+    <div id="under"></div>
+   </div>
+  </div>
+  <h2><x-si>ගැටලු සහ විසඳුම්</x-si><x-en>Questions and solutions</x-en></h2>
+<details><summary><span class="qtag">Q552</span><x-si>පාවෙන ලී කුට්ටියේ ප්‍රතිසාධන බලය</x-si><x-en>Restoring force on the floating block</x-en></summary><div class="dbox" style="margin:4px 12px 12px"><x-si><div class="qtext"><p>පතුලේ වර්ගඵලය <span class="mt">0.01&nbsp;m<sup>2</sup></span> ද, උස <span class="mt">8&nbsp;cm</span> ද, ස්කන්ධය <span class="mt">0.5&nbsp;kg</span> ද වන ලී කුට්ටියක් ජලයේ සිරස්ව පාවේ.<br>(i) සමතුලිත විට ගිලී ඇති ගැඹුර සොයන්න.<br>(ii) කුට්ටිය තවත් <span class="mt">2&nbsp;cm</span> ක් පහළට තල්ලු කර මුදා හළ විගස එය මත ප්‍රතිසාධන බලයේ විශාලත්වය හා දිශාව සොයන්න.<br>(iii) කුට්ටිය සමතුලිතතා පිහිටුමට <span class="mt">2&nbsp;cm</span> ක් ඉහළින් ඇති විට ප්‍රතිසාධන බලයේ විශාලත්වය හා දිශාව සොයන්න.<br>(iv) සමතුලිතතා පිහිටුමේ දී සම්ප්‍රයුක්ත බලය ශුන්‍ය වුවත් කුට්ටිය එතැන නොනවතින්නේ ඇයි?</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q552"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) පාවෙන විට <span class="mt"><i>u</i> = <i>m</i><i>g</i></span> නිසා, ගිලී ඇති ගැඹුර <span class="mt"><i>h</i></span> නම්,<div class="l m"><span class="mt">0.01 × <i>h</i> × 1000 × 10 = 0.5 × 10</span></div><div class="l m"><span class="mt"><i>h</i> = 0.05&nbsp;m = 5&nbsp;cm</span></div>(ii) ගිලී ඇති ගැඹුර <span class="mt">7&nbsp;cm</span> වේ.<div class="l m"><span class="mt"><i>u</i>&#x27; = 0.01 × 0.07 × 1000 × 10 = 7&nbsp;N</span></div><div class="l m"><span class="mt"><i>u</i>&#x27; − <i>m</i><i>g</i> = 7 − 5 = 2&nbsp;N</span></div>බලය ඉහළට, එනම් සමතුලිතතා පිහිටුම දෙසට ක්‍රියා කරයි.<br>(iii) ගිලී ඇති ගැඹුර <span class="mt">3&nbsp;cm</span> වේ.<div class="l m"><span class="mt"><i>u</i>&#x27;&#x27; = 0.01 × 0.03 × 1000 × 10 = 3&nbsp;N</span></div><div class="l m"><span class="mt"><i>m</i><i>g</i> − <i>u</i>&#x27;&#x27; = 5 − 3 = 2&nbsp;N</span></div>බලය පහළට, එනම් සමතුලිතතා පිහිටුම දෙසට ක්‍රියා කරයි.<br>(iv) සමතුලිතතා පිහිටුමට පැමිණෙන විට කුට්ටියට ප්‍රවේගයක් ඇත. එබැවින් එය එතැනින් නොනැවතී ඉදිරියට ගමන් කරයි.</p></div></x-si><x-en><div class="qtext"><p>A wooden block of base area <span class="mt">0.01&nbsp;m<sup>2</sup></span>, height <span class="mt">8&nbsp;cm</span> and mass <span class="mt">0.5&nbsp;kg</span> floats upright in water.<br>(i) Find the submerged depth of the block in equilibrium.<br>(ii) The block is pushed down a further <span class="mt">2&nbsp;cm</span> and released. Find the magnitude and direction of the restoring force on it at the instant of release.<br>(iii) Find the magnitude and direction of the restoring force when the block is <span class="mt">2&nbsp;cm</span> above the equilibrium position.<br>(iv) Although the resultant force is zero at the equilibrium position, why does the block not stop there?</p></div><div class="btns" style="margin:0 0 6px"><button data-preset="Q552"><x-si>▶ සිමියුලේෂනයේ බලන්න</x-si><x-en>▶ See it in the simulation</x-en></button></div><div class="l"><p>(i) Since <span class="mt"><i>u</i> = <i>m</i><i>g</i></span> when floating, if the submerged depth is <span class="mt"><i>h</i></span>,<div class="l m"><span class="mt">0.01 × <i>h</i> × 1000 × 10 = 0.5 × 10</span></div><div class="l m"><span class="mt"><i>h</i> = 0.05&nbsp;m = 5&nbsp;cm</span></div>(ii) The submerged depth is <span class="mt">7&nbsp;cm</span>.<div class="l m"><span class="mt"><i>u</i>&#x27; = 0.01 × 0.07 × 1000 × 10 = 7&nbsp;N</span></div><div class="l m"><span class="mt"><i>u</i>&#x27; − <i>m</i><i>g</i> = 7 − 5 = 2&nbsp;N</span></div>The force acts upwards, that is, towards the equilibrium position.<br>(iii) The submerged depth is <span class="mt">3&nbsp;cm</span>.<div class="l m"><span class="mt"><i>u</i>&#x27;&#x27; = 0.01 × 0.03 × 1000 × 10 = 3&nbsp;N</span></div><div class="l m"><span class="mt"><i>m</i><i>g</i> − <i>u</i>&#x27;&#x27; = 5 − 3 = 2&nbsp;N</span></div>The force acts downwards, that is, towards the equilibrium position.<br>(iv) The block has a velocity when it reaches the equilibrium position. Therefore it does not stop there but moves on.</p></div></x-en></div></details>
+</div>
+<script>
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+function show(id, t) { const e = $(id); if (e) e.textContent = t; }
+// ===================== language =====================
+let LG = new URLSearchParams(location.search).get('lang');
+if (LG !== 'en' && LG !== 'si') { try { LG = localStorage.getItem('sim-lang'); } catch (e) {} }
+if (LG !== 'en') LG = 'si';
+const T = (s, e) => LG === 'en' ? e : s;
+function setLang(l) {
+  LG = l; document.documentElement.lang = l; $('lang').textContent = T('English', 'සිංහල');
+  try { localStorage.setItem('sim-lang', l); } catch (e) {}
+}
+$('lang').addEventListener('click', () => { setLang(T('en', 'si')); syncUI(); });
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');   // true minus sign
+const COL = { F: '#d63031', a: '#e17055', v: '#00b894', x: '#6c5ce7', u: '#0984e3' };
+
+// ===================== oscillation x = A cos φ =====================
+const O = { A: 1, w: 1, phi: 0, run: false, speed: 1, t: 0, n0: 0 };
+const pos = () => Math.abs(Math.cos(O.phi)) < 1e-9 ? 0 : O.A * Math.cos(O.phi);
+const vel = () => -O.A * O.w * Math.sin(O.phi);
+function step(dt) { if (O.run) { O.phi += O.w * dt * O.speed; O.t += dt * O.speed; } }
+// frac = x/A from −1 to 1; the direction of motion is kept
+function goTo(frac) { const back = Math.sin(O.phi) < -1e-9; O.phi = (back ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, frac))); O.t = 0; O.n0 = O.phi; }
+function wireOsc(fmtX) {
+  $('play').addEventListener('click', () => { O.run = !O.run; syncOsc(); });
+  document.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => { O.run = false; O.phi = 0; goTo(+b.dataset.pos); $('xs').value = 100 * b.dataset.pos; syncOsc(); }));
+  document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => { O.speed = +b.dataset.s; syncOsc(); }));
+  $('xs').addEventListener('input', e => { O.run = false; goTo(e.target.value / 100); syncOsc(); });
+  O.fmtX = fmtX;
+}
+function syncOsc() {
+  $('play').textContent = O.run ? T('⏸ නවත්වන්න', '⏸ Pause') : T('▶ මුදා හරින්න', '▶ Release');
+  document.querySelectorAll('.sp').forEach(b => b.classList.toggle('on', +b.dataset.s === O.speed));
+}
+function tickOsc() { if (O.run) $('xs').value = Math.round(100 * pos() / O.A); show('xv', O.fmtX(pos())); }
+
+// ===================== shapes and graphs =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function spring(c, x1, y1, x2, y2, n = 12, r = 11) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = 10;
+  c.strokeStyle = '#636e72'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function hatch(c, x1, y1, x2, y2, dx, dy) { ln(c, x1, y1, x2, y2, '#2d3436', 3); const L = Math.hypot(x2 - x1, y2 - y1); for (let s = 6; s < L; s += 14) { const x = x1 + (x2 - x1) * s / L, y = y1 + (y2 - y1) * s / L; ln(c, x, y, x + dx, y + dy, '#636e72', 1.5); } }
+function nice(v) { const e = 10 ** Math.floor(Math.log10(v) + 1e-9), f = v / e; return (f <= 1.0001 ? 1 : f <= 2.0001 ? 2 : f <= 5.0001 ? 5 : 10) * e; }
+// axes centred at (ox, oy); hx, hy = half lengths; xm, ym = value at the last tick
+function axes(c, ox, oy, hx, hy, xm, ym, xl, yl, col) {
+  const sx = (hx - 58) / xm, sy = (hy - 26) / ym, dg = v => v < 0.1 ? 3 : v < 1 ? 2 : 1;
+  arrow(c, ox - hx, oy, ox + hx, oy, '#2d3436', 2); arrow(c, ox, oy + hy, ox, oy - hy, '#2d3436', 2);
+  for (const f of [-1, -.5, .5, 1]) {
+    ln(c, ox + f * xm * sx, oy - 5, ox + f * xm * sx, oy + 5, '#2d3436', 1.5); ln(c, ox - 5, oy - f * ym * sy, ox + 5, oy - f * ym * sy, '#2d3436', 1.5);
+    text(c, mn(f * xm, dg(xm)), ox + f * xm * sx, oy + (f < 0 ? 18 : -17), '#636e72', 13, 'center', 600);
+    text(c, mn(f * ym, dg(ym)), ox + (f < 0 ? -11 : 11), oy - f * ym * sy, '#636e72', 13, f < 0 ? 'right' : 'left', 600);
+  }
+  text(c, xl, ox + hx, oy + 20, '#2c3e50', 15, 'right', 800); text(c, yl, ox + 14, oy - hy + 2, col || '#2c3e50', 15, 'left', 800);
+  return { X: x => ox + x * sx, Y: y => oy - y * sy };
+}
+function live(c, G, ox, oy, x, y, col) { ln(c, G.X(x), oy, G.X(x), G.Y(y), col, 1.5, [5, 4]); ln(c, ox, G.Y(y), G.X(x), G.Y(y), col, 1.5, [5, 4]); dot(c, G.X(x), G.Y(y), 8, col); }
+function start(frame) {
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { PRESETS[b.dataset.preset](); syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  setLang(LG); syncUI();
+  let last = performance.now();
+  const loop = now => { frame(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// floating block: x = height above the equilibrium position (cm). 1 cm of submerged depth gives 1 N of upthrust.
+const W = 900, H = 580, SUB = 5, HB = 8, MG = 5, cS = stage($('cv'), W, H);
+const PRESETS = { Q552: () => { O.A = 2; O.w = Math.sqrt(200); O.speed = 0.25; O.phi = Math.PI; O.run = false; $('xs').value = -100; } };
+function compute() { const x = pos(), s = SUB - x, u = s; return { x, s, u, net: u - MG }; }
+function draw() {
+  const c = cS.ctx, C = compute(), P = 24, lv = 270, bx = 235, bw = 190, bot = lv + C.s * P, top = bot - HB * P;
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = 'rgba(116,185,255,.45)'; c.fillRect(50, lv, 430, 240);
+  c.fillStyle = '#e1b382'; c.fillRect(bx - bw / 2, top, bw, HB * P);
+  c.fillStyle = 'rgba(116,185,255,.45)'; c.fillRect(bx - bw / 2, lv, bw, bot - lv);
+  c.strokeStyle = '#8d5524'; c.lineWidth = 2; c.strokeRect(bx - bw / 2, top, bw, HB * P);
+  ln(c, 50, lv, 480, lv, '#0984e3', 2);
+  // mark on the block that meets the water surface in equilibrium
+  const mk = bot - SUB * P; ln(c, bx - bw / 2, mk, bx + bw / 2, mk, COL.x, 3, [9, 5]);
+  c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.beginPath(); c.moveTo(48, 150); c.lineTo(48, 512); c.lineTo(482, 512); c.lineTo(482, 150); c.stroke();
+  text(c, T('ඉරි රේඛාව = සමතුලිත විට ජල මට්ටම පිහිටන තැන', 'Dashed line = water level on the block in equilibrium'), 265, 540, COL.x, 14, 'center');
+  // x from equilibrium
+  if (Math.abs(C.x) > .15) { arrow(c, bx + bw / 2 + 24, lv, bx + bw / 2 + 24, mk, COL.x, 3); text(c, `${mn(Math.abs(C.x), 1)} cm`, bx + bw / 2 + 36, (lv + mk) / 2 + (C.x > 0 ? -4 : 4), COL.x, 15); }
+  // forces, 16 px per newton
+  const K = 16, gy = (top + bot) / 2;
+  harrow(c, bx - 55, bot, bx - 55, bot - C.u * K, COL.u, 5); text(c, `u = ${nf(C.u, 1)} N`, bx - 55, bot + 16, COL.u, 15, 'center', 800);
+  harrow(c, bx + 8, gy, bx + 8, gy + MG * K, COL.F, 5); text(c, 'mg = 5 N', bx + 20, gy + MG * K / 2 + 6, COL.F, 15, 'left', 800);
+  if ($('cv1').checked && Math.abs(vel()) > .6) { const v = vel() / 42; harrow(c, 100, lv - 60, 100, lv - 60 - v * 90, COL.v, 5); text(c, 'v', 116, lv - 60 - v * 45, COL.v, 18, 'left', 800); }
+  ln(c, 505, 20, 505, 560, '#dfe6e9', 2);
+  const big = Math.abs(C.net) < .1, X = 700;
+  text(c, T('ප්‍රතිසාධන බලය (සම්ප්‍රයුක්ත බලය)', 'Restoring force (resultant force)'), X, 36, '#2c3e50', 17, 'center', 800);
+  if ($('cg').checked) {
+    const G = axes(c, X, 320, 180, 200, 4, 4, 'x (cm)', 'F (N)', COL.F);
+    ln(c, G.X(-O.A), G.Y(O.A), G.X(O.A), G.Y(-O.A), COL.F, 3); live(c, G, X, 320, C.x, C.net, COL.x);
+    text(c, `F = ${mn(C.net, 1)} N`, X, 74, COL.F, 20, 'center', 800);
+    text(c, T('ඉහළට x හා F ධන වේ', 'x and F are positive upwards'), X, 555, '#636e72', 14, 'center');
+  } else {
+    const cmp = big ? 'u = mg' : C.net > 0 ? 'u > mg' : 'u < mg'; text(c, cmp, X, 84, COL.x, 28, 'center', 800);
+    c.fillStyle = '#e1b382'; c.strokeStyle = '#8d5524'; c.lineWidth = 2; c.fillRect(X - 45, 265, 90, 70); c.strokeRect(X - 45, 265, 90, 70);
+    if (!big) harrow(c, X, 300, X, 300 - C.net * 50, COL.F, 9);
+    text(c, big ? T('සම්ප්‍රයුක්ත බලය = 0', 'Resultant force = 0') : C.net > 0 ? `u − mg = ${nf(C.net, 1)} N ↑` : `mg − u = ${nf(-C.net, 1)} N ↓`, X, 495, COL.F, 22, 'center', 800);
+    text(c, big ? (O.run || Math.abs(vel()) > 1 ? T('ප්‍රවේගයක් ඇති නිසා නොනවතී', 'It has a velocity, so it does not stop') : T('සමතුලිතයි', 'In equilibrium')) : T('සමතුලිතතා පිහිටුම දෙසට', 'Towards the equilibrium position'), X, 528, '#2c3e50', 16, 'center');
+  }
+}
+function syncUI() { $('A').value = O.A; show('Av', nf(O.A, 1)); syncOsc(); }
+function updateStatus() {
+  const C = compute(); tickOsc();
+  show('s0', Math.abs(C.net) < .05 ? '0' : `${nf(Math.abs(C.net), 1)} N ${C.net > 0 ? '↑' : '↓'}`); show('s1', `${nf(C.u, 1)} N`); show('s2', '5 N'); show('s3', `${nf(C.s, 1)} cm`);
+  show('s4', Math.abs(C.x) < .05 ? T('සමතුලිතතා පිහිටුම', 'Equilibrium position') : C.x > 0 ? T('ඉහළින්', 'Above') : T('පහළින්', 'Below'));
+}
+wireOsc(x => `${mn(x, 1)} cm`);
+$('A').addEventListener('input', e => { O.A = +e.target.value; O.run = false; O.phi = Math.PI; $('xs').value = -100; syncUI(); });
+PRESETS.Q552(); window.sim = { O, step, compute, draw, PRESETS, updateStatus, syncUI, setLang };
+start(dt => { step(dt); draw(); updateStatus(); });
+
+</script>
+</body>
+</html>
