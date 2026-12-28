@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>කලාව (Q571, 579, 580) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q571, 579, 580 · සරල අනුවර්තී චලිතය</span></div>
+  <h1>කලාව සහ කලා අන්තරය</h1>
+  <p class="sub">φ වෙනස් කර භ්‍රමණය වන අරය දෙක සහ x – t වක්‍ර බලන්න. φ ධන නම් චලිතය ඉදිරියෙන් ද, සෘණ නම් පසුපසින් ද ඇත.</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="ph1">Q571</button><button data-preset="pair">Q579</button><button data-preset="phi">Q580</button></div>
+  <div class="modes"><button class="md" data-m="two">චලිත දෙකක් (කලා අන්තරය)</button><button class="md" data-m="one">එක් චලිතයක් (කාලාරම්භක කෝණය)</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="btns" id="chkrow"><span id="k1"></span><span id="k2"></span></div>
+      <div class="full"><label for="phi">φ = <span class="v" id="phiv"></span> <span id="phid"></span></label><input type="range" id="phi" min="-180" max="180" step="15"></div>
+      <div class="btns"><button data-phi="0">0</button><button data-phi="30">π/6</button><button data-phi="60">π/3</button><button data-phi="90">π/2</button><button data-phi="120">2π/3</button><button data-phi="150">5π/6</button><button data-phi="180">π</button></div>
+      <div class="full "><label for="T">ආවර්ත කාලය T = <span class="v" id="Tv"></span> s</label><input type="range" id="T" min="0.3" max="4" step="0.1"></div>
+
+      <div class="btns"><span class="note" style="margin:0">විස්තාරය A = 5 cm. ඉහළට x ධන ය. උපරිම ත්වරණය සඳහා π² = 10 ලෙස ගෙන ඇත.</span></div>
+    </div>
+    <div class="status ok" id="status"><div><small>සමීකරණය</small><span id="s0">–</span></div><div class="m-two"><small>කලා අන්තරය</small><span id="s1">–</span></div><div class="m-two"><small>කාල අන්තරය t = (φ/2π) × T</small><span id="s2">–</span></div><div class="m-two"><small>ඉදිරියෙන් ඇති චලිතය</small><span id="s3">–</span></div><div class="m-one"><small>t = 0 දී x</small><span id="s4">–</span></div><div class="m-one"><small>t = 0 දී චලිත දිශාව</small><span id="s5">–</span></div><div class="m-one"><small>T, f</small><span id="s6">–</span></div><div class="m-one"><small>ω</small><span id="s7">–</span></div><div class="m-one"><small>උපරිම වේගය Aω</small><span id="s8">–</span></div><div class="m-one"><small>උපරිම ත්වරණය ω²A</small><span id="s9">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="stick"><canvas id="cv" class="scene"></canvas><div class="bar"><button class="go" id="play"></button><input type=range id=ts min=0 max=1000 step=1 aria-label=කාලය><button id="spd" title="වේගය"></button></div></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q571</span>x = A sin(ωt + φ) සමීකරණය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ස.අ.ච.යක යෙදෙන අංශුවක විස්ථාපනය <span class="mt"><i>x</i> = 0.05&nbsp;sin&nbsp;(4π <i>t</i> + <span class="fr"><span>π</span><span>6</span></span>)</span> මගින් දෙනු ලැබේ. <span class="mt"><i>x</i></span> මීටරවලින් ද, <span class="mt"><i>t</i></span> තත්පරවලින් ද ඇත. (<span class="mt">π<sup>2</sup> = 10</span>)<br>(i) විස්තාරය, කෝණික සංඛ්‍යාතය හා කාලාරම්භක කෝණය ලියන්න.<br>(ii) ආවර්ත කාලය හා සංඛ්‍යාතය සොයන්න.<br>(iii) <span class="mt"><i>t</i> = 0</span> දී විස්ථාපනය සොයන්න.<br>(iv) උපරිම වේගය <span class="mt">π</span> ඇසුරින් සොයන්න.<br>(v) උපරිම ත්වරණයේ විශාලත්වය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="ph1">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) <span class="mt"><i>x</i> = <i>A</i>&nbsp;sin&nbsp;(ω <i>t</i> + φ)</span> සමඟ සසඳන විට,<br></p><div class="l m"><span class="mt"><i>A</i> = 0.05<span class="tx">&nbsp;m</span>, &emsp; ω = 4π<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup>, &emsp; φ = <span class="fr"><span>π</span><span>6</span></span></span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>2π</span><span>4π</span></span> = 0.5<span class="tx">&nbsp;s</span></span></div><div class="l m"><span class="mt"><i>f</i> = <span class="fr"><span>1</span><span>0.5</span></span> = 2<span class="tx">&nbsp;Hz</span></span></div>(iii)<div class="l m"><span class="mt"><i>x</i> = 0.05&nbsp;sin&nbsp;<span class="fr"><span>π</span><span>6</span></span> = 0.05 × <span class="fr"><span>1</span><span>2</span></span> = 0.025<span class="tx">&nbsp;m</span></span></div>(iv)<div class="l m"><span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> = <i>A</i>ω = 0.05 × 4π = 0.2π<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span></div>(v)<div class="l m"><span class="mt">|<i>a</i>|<sub><span class="tx">උපරිම</span></sub> = ω<sup>2</sup> <i>A</i> = 16 × 10 × 0.05 = 8<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q579</span>කලා අන්තරයෙන් කාල අන්තරය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ආවර්ත කාලය <span class="mt">1.2<span class="tx">&nbsp;s</span></span> බැගින් වූ ස.අ.ච. දෙකක විස්ථාපන <span class="mt"><i>x</i><sub>1</sub> = <i>A</i>&nbsp;sin&nbsp;ω <i>t</i></span> හා <span class="mt"><i>x</i><sub>2</sub> = <i>A</i>&nbsp;sin&nbsp;(ω <i>t</i> + <span class="fr"><span>π</span><span>3</span></span>)</span> මගින් දෙනු ලැබේ. නිවැරදි ප්‍රකාශය වන්නේ,</p><p>(1) <span class="mt"><i>x</i><sub>1</sub></span> චලිතය <span class="mt"><i>x</i><sub>2</sub></span> ට වඩා <span class="mt">0.1<span class="tx">&nbsp;s</span></span> කින් ඉදිරියෙන් ඇත.</p><p>(2) <span class="mt"><i>x</i><sub>1</sub></span> චලිතය <span class="mt"><i>x</i><sub>2</sub></span> ට වඩා <span class="mt">0.2<span class="tx">&nbsp;s</span></span> කින් ඉදිරියෙන් ඇත.</p><p>(3) <span class="mt"><i>x</i><sub>2</sub></span> චලිතය <span class="mt"><i>x</i><sub>1</sub></span> ට වඩා <span class="mt">0.1<span class="tx">&nbsp;s</span></span> කින් ඉදිරියෙන් ඇත.</p><p>(4) <span class="mt"><i>x</i><sub>2</sub></span> චලිතය <span class="mt"><i>x</i><sub>1</sub></span> ට වඩා <span class="mt">0.2<span class="tx">&nbsp;s</span></span> කින් ඉදිරියෙන් ඇත.</p><p>(5) <span class="mt"><i>x</i><sub>2</sub></span> චලිතය <span class="mt"><i>x</i><sub>1</sub></span> ට වඩා <span class="mt">0.4<span class="tx">&nbsp;s</span></span> කින් ඉදිරියෙන් ඇත.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="pair">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><p><span class="mt"><i>x</i><sub>2</sub></span> හි කලාව <span class="mt"><span class="fr"><span>π</span><span>3</span></span></span> කින් වැඩි නිසා <span class="mt"><i>x</i><sub>2</sub></span> ඉදිරියෙන් ඇත.<br></p><div class="l m"><span class="mt"><i>t</i> = <span class="fr"><span>π/3</span><span>2π</span></span> × 1.2 = <span class="fr"><span>1.2</span><span>6</span></span> = 0.2<span class="tx">&nbsp;s</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q580</span>කාලාරම්භක කෝණය සෙවීම</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p><span class="mt"><i>x</i> = <i>A</i>&nbsp;sin&nbsp;(ω <i>t</i> + φ)</span> මගින් දැක්වෙන ස.අ.ච.යක යෙදෙන අංශුවක් <span class="mt"><i>t</i> = 0</span> දී <span class="mt"><i>x</i> = +<span class="fr"><span><i>A</i></span><span>2</span></span></span> හි සිටිමින් දෝලන කේන්ද්‍රය දෙසට ගමන් කරයි. <span class="mt">φ</span> හි අගය වන්නේ,</p><p>(1) <span class="mt"><span class="fr"><span>π</span><span>6</span></span></span>  (2) <span class="mt"><span class="fr"><span>π</span><span>3</span></span></span>  (3) <span class="mt"><span class="fr"><span>π</span><span>2</span></span></span>  (4) <span class="mt"><span class="fr"><span>2π</span><span>3</span></span></span>  (5) <span class="mt"><span class="fr"><span>5π</span><span>6</span></span></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="phi">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (5)</b></p><p><span class="mt"><i>t</i> = 0</span> දී,<br></p><div class="l m"><span class="mt">&nbsp;sin&nbsp;φ = <span class="fr"><span>1</span><span>2</span></span></span></div>එබැවින් <span class="mt">φ = <span class="fr"><span>π</span><span>6</span></span></span> හෝ <span class="mt">φ = <span class="fr"><span>5π</span><span>6</span></span></span> විය හැක.<br>අංශුව දෝලන කේන්ද්‍රය දෙසට, එනම් සෘණ දිශාවට ගමන් කරන නිසා <span class="mt"><i>v</i> = <i>A</i>ω&nbsp;cos&nbsp;φ</span> සෘණ විය යුතු ය. <span class="mt">&nbsp;cos&nbsp;φ</span> සෘණ වන්නේ <span class="mt">φ = <span class="fr"><span>5π</span><span>6</span></span></span> විට ය.</div></details></div></details>
+</div>
+<script>
+const QN = {"ph1": 571, "pair": 579, "phi": 580};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// x1 = A sin ωt and x2 = A sin(ωt + φ). "one" mode studies x2 alone; x1 stays as a faint reference.
+const S = { mode: 'two', A: 5, T: 1.2, phi: 60, sym: false, chk: false };
+const set = (mode, T, phi, o = {}) => { Object.assign(S, { mode, T, phi, A: 5, sym: false, chk: false }, o); K.p = 0; K.speed = 0.5; };
+const PRESETS = { ph1: () => set('one', 0.5, 30), pair: () => set('two', 1.2, 60), phi: () => set('one', 2, 0, { sym: true, chk: true }) };
+const rad = d => d * Math.PI / 180, C1 = '#4b5563', C2 = COL.x;
+function compute() { const wt = K.p * PI2, z = q => Math.abs(q) < 1e-9 ? 0 : q, f = rad(S.phi); return { wt, x1: z(S.A * Math.sin(wt)), x2: z(S.A * Math.sin(wt + f)), v2: z(Math.cos(wt + f)), x0: z(S.A * Math.sin(f)), v0: z(Math.cos(f)), dt: S.phi / 360 * S.T, vm: 2 * S.A / 100 / S.T, am: 40 / S.T ** 2 * S.A / 100 }; }
+const cS = canvas('cv', w => w < 560 ? 226 : 440);
+function geo() { const W = cS.W, H = cS.H, ph = W < 560, r = ph ? Math.min(62, W * 0.18) : Math.min(H / 2 - 60, W * 0.17), cx = r + (ph ? 8 : 40), gx = cx + r + (ph ? 40 : 90); return { W, H, ph, r, cx, cy: H / 2 + 6, gx, gw: W - gx - 24 }; }
+function draw() {
+  const c = cS.ctx, C = compute(), { W, H, ph, r, cx, cy, gx, gw } = geo(), one = S.mode === 'one', f = rad(S.phi), fs = ph ? 13 : 16, Y = q => cy - q / S.A * r, tm = hold('t', 1.5 * S.T), X = t => gx + t / tm * gw, om = PI2 / S.T;
+  c.clearRect(0, 0, W, H); c.fillStyle = '#fff'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.stroke(); ln(c, cx - r, cy, cx + r, cy, '#b2bec3', 1.3, [4, 4]);
+  if (S.phi) { wedge(c, cx, cy, r * 0.42, C.wt, C.wt + f, 'rgba(232,67,147,.22)', '#e84393'); const m = C.wt + f / 2; halo(c, 'φ', cx + r * 0.6 * Math.cos(m), cy - r * 0.6 * Math.sin(m), '#c2185b', fs + 2, 'center'); }
+  const pts = [[C.wt, C1, C.x1, 1], [C.wt + f, C2, C.x2, 2]];
+  // graph
+  arrow(c, gx, cy, gx + gw + 16, cy, '#2d3436', 1.8); arrow(c, gx, cy + r + 10, gx, cy - r - 26, '#2d3436', 1.8); text(c, 'x', gx + 11, cy - r - 22, '#2d3436', 16, 'left', 800); 
+  const st = S.T / 4; let last = -99; for (let i = 1; i * st <= tm * 1.001; i++) { const x = X(i * st); ln(c, x, cy - r, x, cy + r, '#ccd3d8', 1, [4, 4]); if (ph && i % 2) continue; const l = S.sym ? frac(i, 4, 'T') : nf(i * st, 3); c.font = "600 13px 'Segoe UI'"; const w = c.measureText(l).width / 2; if (x - w > last + 6) { text(c, l, x, cy + r + 15, COL.g, 13, 'center', 600); last = x + w; } }
+  for (const [q, l] of [[S.A, S.sym ? 'A' : `${S.A}`], [-S.A, S.sym ? '−A' : `−${S.A}`]]) text(c, l, gx - 6, Y(q), COL.g, 13, 'right', 600);
+  if (S.chk) { ln(c, cx - r, Y(S.A / 2), gx + gw, Y(S.A / 2), '#d35400', 1.6, [7, 5]); halo(c, 'A/2', gx + gw + 20, Y(S.A / 2) - 12, '#d35400', 14, 'right'); }
+  curve(c, t => S.A * Math.sin(om * t), 0, tm, X, Y, one ? '#aab4bd' : C1, one ? 2 : 3, one ? [6, 5] : null); curve(c, t => S.A * Math.sin(om * t + f), 0, tm, X, Y, C2, 3.2);
+  const tn = ((K.p % K.loop) + K.loop) % K.loop * S.T;
+  for (const [a, col, x, i] of pts) {
+    const px = cx + r * Math.cos(a), py = cy - r * Math.sin(a), soft = one && i === 1; ln(c, cx, cy, px, py, soft ? '#aab4bd' : col, soft ? 2 : 3); if (soft) { dot(c, px, py, 5, '#aab4bd'); continue; }
+    ln(c, px, py, X(tn), py, col, 1.2, [4, 5]); dot(c, px, py, 8, col); dot(c, X(tn), py, 8, col); if (!(one && ph)) halo(c, one ? 'x' : 'x_' + i, px + 17 * Math.cos(a), py - 17 * Math.sin(a) - (Math.abs(Math.sin(a)) < 0.4 ? 12 : 0), col, fs + 1, 'center');
+  }
+  ln(c, X(tn), cy - r, X(tn), cy + r, '#a29bfe', 1.3); halo(c, S.sym ? 't' : 't (s)', gx + gw + 20, cy - 15, '#2d3436', 14, 'right');
+  if (one && S.phi) dot(c, gx, Y(C.x0), 5, '#e84393');
+  if (one && Math.abs(C.v2) > 0.05) { const px = cx + r * Math.cos(C.wt + f), y = Y(C.x2), xx = gx - (ph ? 27 : 46); arrow(c, xx, y, xx, y - C.v2 * r * 0.55, COL.v, 4); halo(c, 'v', xx - (ph ? 0 : 12), y - C.v2 * r * 0.55 - Math.sign(C.v2) * (ph ? 11 : 0), COL.v, fs + 1, 'center'); }
+  if (!one && S.phi && Math.abs(S.phi) <= 180) { // time difference between matching peaks
+    const p1 = 0.25 * S.T + (C.dt > 0.25 * S.T + 1e-9 ? S.T : 0), p2 = p1 - C.dt, y = cy - r - 9; for (const [p, col] of [[p1, C1], [p2, C2]]) ln(c, X(p), y - 7, X(p), Y(S.A), col, 2); const a = X(Math.min(p1, p2)), z = X(Math.max(p1, p2)); arrow(c, (a + z) / 2, y, a, y, '#c2185b', 2.4); arrow(c, (a + z) / 2, y, z, y, '#c2185b', 2.4); halo(c, S.sym ? frac(Math.abs(S.phi), 360, 'T') : `${nf(Math.abs(C.dt), 3)} s`, Math.max((a + z) / 2, gx + 56), y - 16, '#c2185b', fs, 'center');
+  }
+}
+const eqn = (d, one) => { const s = d > 0 ? ' + ' : ' − ', p = piDeg(Math.abs(d)); return d ? `A sin(ωt${s}${p})` : 'A sin ωt'; };
+function syncUI() {
+  K.loop = hold('t', 1.5 * S.T) / S.T; K.rate = () => 1 / S.T;
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode)); for (const m of ['one', 'two']) document.querySelectorAll('.m-' + m).forEach(e => e.classList.toggle('hide', S.mode !== m));
+  $('chkrow').classList.toggle('hide', !S.chk); $('phi').value = S.phi; $('T').value = S.T; show('phiv', piDeg(S.phi)); show('phid', `(${mn(S.phi)}°)`); show('Tv', nf(S.T, 1));
+  document.querySelectorAll('[data-phi]').forEach(b => b.classList.toggle('on', +b.dataset.phi === S.phi)); syncBar();
+}
+function update() {
+  const C = compute(), ab = Math.abs(S.phi), t = S.sym ? frac(ab, 360, 'T') : `${nf(Math.abs(C.dt), 3)} s`;
+  show('s0', S.mode === 'one' ? `x = ${eqn(S.phi)}` : `x₁ = A sin ωt,  x₂ = ${eqn(S.phi)}`);
+  if (S.mode === 'two') {
+    show('s1', piDeg(ab)); show('s2', t); show('s3', ab === 0 || ab === 180 ? '–' : S.phi > 0 ? 'x₂' : 'x₁');
+    show('say', ab === 0 ? 'කලා අන්තරය ශුන්‍ය ය: චලිත දෙක එකම කලාවේ ඇත.' : ab === 180 ? 'කලා අන්තරය π: චලිත දෙක සෑම විටම O දෙපස ප්‍රතිවිරුද්ධ පිහිටුම්වල ඇත.' : S.phi > 0 ? `x₂ චලිතය x₁ ට වඩා ${t} කින් ඉදිරියෙන් ඇත: x₂ උපරිමයට පළමුව පැමිණේ.` : `x₂ චලිතය x₁ ට වඩා ${t} කින් පසුපසින් ඇත: x₁ උපරිමයට පළමුව පැමිණේ.`);
+  } else {
+    show('s4', S.sym ? `${mn(C.x0 / S.A, 2)} A` : `${mn(C.x0, 2)} cm`); show('s5', C.v0 === 0 ? 'ශුන්‍ය' : C.v0 > 0 ? 'ධන දිශාවට ↑' : 'සෘණ දිශාවට ↓');
+    show('s6', `${nf(S.T, 2)} s, ${nf(1 / S.T, 2)} Hz`); show('s7', `${piW(2 / S.T)} rad s⁻¹`); show('s8', `${piW(C.vm)} m s⁻¹`); show('s9', `${nf(C.am, 2)} m s⁻²`);
+    const p = Math.abs(C.x0 - S.A / 2) < 1e-6, q = C.v0 < 0; show('k1', (p ? '✓' : '✗') + ' t = 0 දී x = +A/2'); show('k2', (q ? '✓' : '✗') + (S.phi === 0 || C.x0 <= 0 ? ' සෘණ දිශාවට චලනය' : ' දෝලන කේන්ද්‍රය දෙසට චලනය')); $('k1').className = p ? 'yes' : 'no'; $('k2').className = q ? 'yes' : 'no';
+    show('say', S.chk ? (p && q ? `කොන්දේසි දෙකම සපුරා ඇත: φ = ${piDeg(S.phi)}` : p ? 'පිහිටුම හරි, නමුත් අංශුව අන්තය දෙසට යයි. φ තවත් වෙනස් කරන්න.' : 'φ වෙනස් කර කොන්දේසි දෙකම සපුරන්න.') : `t = 0 දී කලාව φ = ${piDeg(S.phi)}. එවිට x = A sin φ = ${mn(C.x0, 2)} cm`);
+  }
+}
+wireBar(); rngs({ phi: v => { S.phi = v; if (S.chk) { K.run = false; K.p = 0; } }, T: v => { S.T = v; S.sym = false; } });
+document.querySelectorAll('[data-phi]').forEach(b => b.addEventListener('click', () => { S.phi = +b.dataset.phi; if (S.chk) { K.run = false; K.p = 0; } syncUI(); }));
+document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = b.dataset.m === 'one' ? 'ph1' : 'pair'; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+drag(cS.cv, x => { const g = geo(); if (x < g.gx - 10) return; K.run = false; K.p = Math.max(0, Math.min(0.99999, (x - g.gx) / g.gw)) * K.loop; syncUI(); });
+PRESETS.pair(); window.CUR = 'pair'; window.sim = { S, K, step, compute, draw, update, PRESETS };
+start(update);
+
+</script>
+</body>
+</html>

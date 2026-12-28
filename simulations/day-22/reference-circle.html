@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>නිර්දේශ වෘත්තය (Q561–563, 565, 572, 573) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q561–563, 565, 572, 573 · සරල අනුවර්තී චලිතය</span></div>
+  <h1>නිර්දේශ වෘත්තය – ප්‍රක්ෂේපණය, වේගය සහ කාලය</h1>
+  <p class="sub">වෘත්තයේ ලක්ෂ්‍යය නියත කෝණික ප්‍රවේගයෙන් භ්‍රමණය වන විට එහි සිරස් ප්‍රක්ෂේපණය ස.අ.ච.යක යෙදේ. ඇඟිල්ලෙන් ලක්ෂ්‍යය භ්‍රමණය කළ හැක.</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="nail">Q561</button><button data-preset="two">Q562</button><button data-preset="half">Q563</button><button data-preset="times">Q565</button><button data-preset="amp">Q572</button><button data-preset="harb">Q573</button></div>
+  <div class="modes"><button class="md" data-m="cir">x, v හා a</button><button class="md" data-m="tim">පිහිටුම් අතර කාලය</button><button class="md" data-m="har">වරායේ ජල මට්ටම</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="full m-cir"><label for="A">විස්තාරය (අරය) A = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="1" max="10" step="1"></div>
+      <div class="full m-cir"><label for="w">කෝණික ප්‍රවේගය ω = <span class="v" id="wv"></span> rad s⁻¹</label><input type="range" id="w" min="1" max="10" step="0.5"></div>
+      <div class="full m-cir"><label for="x">පිහිටුම x = <span class="v" id="xv"></span> cm</label><input type="range" id="x" min="-10" max="10" step="1"></div>
+      <div class="btns m-cir"><label class="chk"><input type="checkbox" id="cc"> වෘත්තයේ Aω හා Aω² පෙන්වන්න</label></div>
+      <div class="btns m-tim"><span class="cap">ගමන:</span><button data-tr="0,1">0 → A</button><button data-tr="0,h">0 → A/2</button><button data-tr="h,1">A/2 → A</button><button data-tr="m,h">−A/2 → A/2</button><button data-tr="0,r">0 → A/√2</button></div>
+      <div class="full m-tim"><label>ආරම්භක පිහිටුම x</label><div class="btns" id="r1"></div></div>
+      <div class="full m-tim"><label>අවසාන පිහිටුම x</label><div class="btns" id="r2"></div></div>
+      <div class="full m-tim"><label for="T">ආවර්ත කාලය T = <span class="v" id="Tv"></span> s</label><input type="range" id="T" min="0.6" max="6" step="0.6"></div>
+      <div class="full m-tim"><label for="A2">විස්තාරය A = <span class="v" id="A2v"></span> cm</label><input type="range" id="A2" min="1" max="10" step="1"></div>
+      <div class="full m-har"><label for="need">නැවට අවශ්‍ය අවම ගැඹුර = <span class="v" id="needv"></span> m</label><input type="range" id="need" min="8" max="11.5" step="0.5"></div>
+
+      <div class="btns"><span class="note" style="margin:0">ඉහළට x, v, a ධන ය. වරායේ චලිතයේ පැය 12 ක් තිරයේ තත්පර 12 ක් ලෙස පෙන්වයි.</span></div>
+    </div>
+    <div class="status ok" id="status"><div class="m-cir"><small>කෝණය θ = ωt</small><span id="s0">–</span></div><div class="m-cir"><small>විස්ථාපනය x</small><span id="s1">–</span></div><div class="m-cir"><small>ප්‍රවේගය v</small><span id="s2">–</span></div><div class="m-cir"><small>ත්වරණය a</small><span id="s3">–</span></div><div class="m-cir"><small>උපරිම වේගය Aω</small><span id="s4">–</span></div><div class="m-cir"><small>උපරිම ත්වරණය ω²A</small><span id="s5">–</span></div><div class="m-cir"><small>T = 2π/ω</small><span id="s6">–</span></div><div class="m-cir"><small>වේගය / උපරිම වේගය</small><span id="s7">–</span></div><div class="m-tim"><small>භ්‍රමණය වූ කෝණය</small><span id="t0">–</span></div><div class="m-tim"><small>කාලය (T ඇසුරින්)</small><span id="t1">–</span></div><div class="m-tim"><small>ගතවන අවම කාලය</small><span id="t2">–</span></div><div class="m-tim"><small>දැනට ගත වූ කාලය</small><span id="t3">–</span></div><div class="m-har"><small>8 m සිට ඉහළ යාමට පටන් ගත් පසු කාලය</small><span id="h0">–</span></div><div class="m-har"><small>ජල ගැඹුර</small><span id="h1">–</span></div><div class="m-har"><small>8 m සිට අවශ්‍ය ගැඹුරට</small><span id="h2">–</span></div><div class="m-har"><small>එතැන් සිට උපරිමයට</small><span id="h3">–</span></div><div class="m-har"><small>එක් වරක රැඳී සිටිය හැකි කාලය</small><span id="h4">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="stick"><canvas id="cv" class="scene"></canvas><div class="bar"><button class="go" id="play"></button><input type=range id=ts min=0 max=1000 step=1 aria-label=කාලය><button id="spd" title="වේගය"></button></div></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q561</span>භ්‍රමණය වන ඇණයේ සෙවණැල්ල</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NTAgMjcwIiB3aWR0aD0iNDUwIiBoZWlnaHQ9IjI3MCI+PGxpbmUgeDE9IjEyLjAiIHkxPSI5MS4xIiB4Mj0iNjQuOCIgeTI9IjkxLjEiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iNzIuMCw5MS4xIDYzLjAsODcuMSA2My4wLDk1LjIiIGZpbGw9IiMxYTFhMWEiLz48bGluZSB4MT0iMTIuMCIgeTE9IjE0MC4wIiB4Mj0iNjQuOCIgeTI9IjE0MC4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjcyLjAsMTQwLjAgNjMuMCwxMzUuOSA2My4wLDE0NC4xIiBmaWxsPSIjMWExYTFhIi8+PGxpbmUgeDE9IjEyLjAiIHkxPSIxODguOSIgeDI9IjY0LjgiIHkyPSIxODguOSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI3Mi4wLDE4OC45IDYzLjAsMTg0LjggNjMuMCwxOTIuOSIgZmlsbD0iIzFhMWExYSIvPjx0ZXh0IHg9IjQyLjAiIHk9IjcxLjEiIGZvbnQtZmFtaWx5PSJBYmhheWEgTGlicmUsIElza29vbGEgUG90YSwgTm90byBTYW5zIFNpbmhhbGEsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPuC2huC2veC3neC2muC2ujwvdGV4dD48Y2lyY2xlIGN4PSIxODUuMCIgY3k9IjE0MC4wIiByPSIxMDAuMCIgZmlsbD0iI2YxZjFmMSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3g9IjE4NS4wIiBjeT0iMTQwLjAiIHI9Ijc2LjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiLz48bGluZSB4MT0iMTg1LjAiIHkxPSIxNDAuMCIgeDI9IjI0My4yIiB5Mj0iOTEuMSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTg1LjAiIGN5PSIxNDAuMCIgcj0iMy41IiBmaWxsPSIjMWExYTFhIi8+PHRleHQgeD0iMjI2LjEiIHk9IjEyOC42IiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPjEwIGNtPC90ZXh0PjxsaW5lIHgxPSIyNTEuMiIgeTE9IjkxLjEiIHgyPSIzOTIuMCIgeTI9IjkxLjEiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1kYXNoYXJyYXk9IjYsNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMjQzLjIiIGN5PSI5MS4xIiByPSI2LjAiIGZpbGw9IiM2MjI1ZTYiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48dGV4dCB4PSIyMzAuMiIgeT0iODYuMSIgZm9udC1mYW1pbHk9IkFiaGF5YSBMaWJyZSwgSXNrb29sYSBQb3RhLCBOb3RvIFNhbnMgU2luaGFsYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9ImVuZCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+4LaH4Lar4La6PC90ZXh0PjxwYXRoIGQ9Ik0xMzEuOSw0MC4yIEExMTMsMTEzIDAgMCAwIDg3LjEsODMuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iODUuMiw4Ni45IDkzLjksODAuMiA4NS45LDc2LjAiIGZpbGw9IiMxYTFhMWEiLz48dGV4dCB4PSI5NC41IiB5PSI0OS41IiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtc3R5bGU9Iml0YWxpYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+z4k8L3RleHQ+PGxpbmUgeDE9IjQwMC4wIiB5MT0iMzIuMCIgeDI9IjQwMC4wIiB5Mj0iMjQ4LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0MDAuMCIgeT0iMTguMCIgZm9udC1mYW1pbHk9IkFiaGF5YSBMaWJyZSwgSXNrb29sYSBQb3RhLCBOb3RvIFNhbnMgU2luaGFsYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+4Lat4LeS4La74La6PC90ZXh0PjxjaXJjbGUgY3g9IjQwMC4wIiBjeT0iOTEuMSIgcj0iNi4wIiBmaWxsPSIjMWExYTFhIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjM4OC4wIiB5PSIxMTEuMSIgZm9udC1mYW1pbHk9IkFiaGF5YSBMaWJyZSwgSXNrb29sYSBQb3RhLCBOb3RvIFNhbnMgU2luaGFsYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9ImVuZCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+4LeD4LeZ4LeA4Lar4LeQ4La94LeK4La9PC90ZXh0Pjwvc3ZnPg==" alt=""><p>තිරස් අක්ෂයක් වටා <span class="mt">5<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup></span> නියත කෝණික ප්‍රවේගයෙන් සිරස් තලයක භ්‍රමණය වන තැටියක, කේන්ද්‍රයේ සිට <span class="mt">10<span class="tx">&nbsp;cm</span></span> ක් දුරින් කුඩා ඇණයක් සවි කර ඇත. තිරස් සමාන්තර ආලෝක කදම්බයක් මගින් ඇණයේ සෙවණැල්ල සිරස් තිරයක් මත ලබා ගනී. සෙවණැල්ල තිරය මත ස.අ.ච.යක යෙදේ.<br>(i) සෙවණැල්ලේ දෝලනයේ විස්තාරය ලියන්න.<br>(ii) සෙවණැල්ලේ ආවර්ත කාලය <span class="mt">π</span> ඇසුරින් සොයන්න.<br>(iii) සෙවණැල්ලේ උපරිම ප්‍රවේගයේ විශාලත්වය සොයන්න.<br>(iv) සෙවණැල්ලේ උපරිම ත්වරණයේ විශාලත්වය සොයන්න.<br>(v) සෙවණැල්ල දෝලන කේන්ද්‍රයේ සිට <span class="mt">6<span class="tx">&nbsp;cm</span></span> ක් දුරින් ඇති විට එහි වේගය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="nail">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) විස්තාරය ඇණය චලනය වන වෘත්තයේ අරයට සමාන වේ.<br></p><div class="l m"><span class="mt"><i>A</i> = 10<span class="tx">&nbsp;cm</span></span></div>(ii)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>2π</span><span>ω</span></span> = <span class="fr"><span>2π</span><span>5</span></span> = 0.4π<span class="tx">&nbsp;s</span></span></div>(iii)<div class="l m"><span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> = <i>A</i>ω = 0.1 × 5 = 0.5<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span></div>(iv)<div class="l m"><span class="mt">|<i>a</i>|<sub><span class="tx">උපරිම</span></sub> = ω<sup>2</sup> <i>A</i> = 25 × 0.1 = 2.5<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span></div>(v)<div class="l m"><span class="mt"><i>v</i> = ω<span class="sq">√<span><i>A</i><sup>2</sup> − <i>x</i><sup>2</sup></span></span> = 5<span class="sq">√<span>(0.1)<sup>2</sup> − (0.06)<sup>2</sup></span></span></span></div><div class="l m"><span class="mt"><i>v</i> = 5 × 0.08 = 0.4<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q562</span>පිහිටුම් දෙකක දී වේගය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjA1IiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwNSI+PGxpbmUgeDE9IjI1LjAiIHkxPSI1NS4wIiB4Mj0iMzg1LjAiIHkyPSI1NS4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNjAuMCIgeTE9IjQ3LjAiIHgyPSI2MC4wIiB5Mj0iNjMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iNDYuMCIgeT0iNDEuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPk88L3RleHQ+PGNpcmNsZSBjeD0iMjQ2LjAiIGN5PSI1NS4wIiByPSI3LjAiIGZpbGw9IiM2MjI1ZTYiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48bGluZSB4MT0iMjQ2LjAiIHkxPSIzNy4wIiB4Mj0iMjk0LjgiIHkyPSIzNy4wIiBzdHJva2U9IiM2MjI1ZTYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjMwMy42LDM3LjAgMjkyLjYsMzIuMCAyOTIuNiw0Mi4wIiBmaWxsPSIjNjIyNWU2Ii8+PHRleHQgeD0iMjY2LjAiIHk9IjE5LjAiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZiIgZm9udC1zaXplPSIxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+MTYgY20gc+KBu8K5PC90ZXh0PjxsaW5lIHgxPSIxNTMuMCIgeTE9Ijc1LjAiIHgyPSI2Ny4yIiB5Mj0iNzUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDc1LjAgNjkuMCw3OS4wIDY5LjAsNzEuMCIgZmlsbD0iIzFhMWExYSIvPjxsaW5lIHgxPSIxNTMuMCIgeTE9Ijc1LjAiIHgyPSIyMzguOCIgeTI9Ijc1LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMjQ2LjAsNzUuMCAyMzcuMCw3MS4wIDIzNy4wLDc5LjAiIGZpbGw9IiMxYTFhMWEiLz48dGV4dCB4PSIxNTMuMCIgeT0iOTAuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj4zIGNtPC90ZXh0PjxsaW5lIHgxPSIyNS4wIiB5MT0iMTU1LjAiIHgyPSIzODUuMCIgeTI9IjE1NS4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNjAuMCIgeTE9IjE0Ny4wIiB4Mj0iNjAuMCIgeTI9IjE2My4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0Ni4wIiB5PSIxNDEuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPk88L3RleHQ+PGNpcmNsZSBjeD0iMzA4LjAiIGN5PSIxNTUuMCIgcj0iNy4wIiBmaWxsPSIjNjIyNWU2IiBzdHJva2U9IiM2MjI1ZTYiIHN0cm9rZS13aWR0aD0iMS4yIi8+PGxpbmUgeDE9IjMwOC4wIiB5MT0iMTM3LjAiIHgyPSIzNDIuNCIgeTI9IjEzNy4wIiBzdHJva2U9IiM2MjI1ZTYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjM1MS4yLDEzNy4wIDM0MC4yLDEzMi4xIDM0MC4yLDE0MS45IiBmaWxsPSIjNjIyNWU2Ii8+PHRleHQgeD0iMzI4LjAiIHk9IjExOS4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPjEyIGNtIHPigbvCuTwvdGV4dD48bGluZSB4MT0iMTg0LjAiIHkxPSIxNzUuMCIgeDI9IjY3LjIiIHkyPSIxNzUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI2MC4wLDE3NS4wIDY5LjAsMTc5LjEgNjkuMCwxNzAuOSIgZmlsbD0iIzFhMWExYSIvPjxsaW5lIHgxPSIxODQuMCIgeTE9IjE3NS4wIiB4Mj0iMzAwLjgiIHkyPSIxNzUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIzMDguMCwxNzUuMCAyOTkuMCwxNzAuOSAyOTkuMCwxNzkuMSIgZmlsbD0iIzFhMWExYSIvPjx0ZXh0IHg9IjE4NC4wIiB5PSIxOTAuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj40IGNtPC90ZXh0Pjwvc3ZnPg==" alt=""><p>ස.අ.ච.යක යෙදෙන අංශුවක් දෝලන කේන්ද්‍රයේ සිට <span class="mt">3<span class="tx">&nbsp;cm</span></span> ක් දුරින් ඇති විට එහි වේගය <span class="mt">16<span class="tx">&nbsp;cm&nbsp;s</span><sup>−1</sup></span> ද, <span class="mt">4<span class="tx">&nbsp;cm</span></span> ක් දුරින් ඇති විට එහි වේගය <span class="mt">12<span class="tx">&nbsp;cm&nbsp;s</span><sup>−1</sup></span> ද වේ.<br>(i) කෝණික සංඛ්‍යාතය සොයන්න.<br>(ii) විස්තාරය සොයන්න.<br>(iii) උපරිම වේගය සොයන්න.<br>(iv) ආවර්ත කාලය <span class="mt">π</span> ඇසුරින් සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="two">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) <span class="mt"><i>v</i><sup>2</sup> = ω<sup>2</sup>(<i>A</i><sup>2</sup> − <i>x</i><sup>2</sup>)</span> යෙදීමෙන්,<br></p><div class="l m"><span class="mt">16<sup>2</sup> = ω<sup>2</sup>(<i>A</i><sup>2</sup> − 9) &emsp;<span class="tx">——&nbsp;(1)</span></span></div><div class="l m"><span class="mt">12<sup>2</sup> = ω<sup>2</sup>(<i>A</i><sup>2</sup> − 16) &emsp;<span class="tx">——&nbsp;(2)</span></span></div>(1) <span class="mt">−</span> (2),<div class="l m"><span class="mt">256 − 144 = 7ω<sup>2</sup></span></div><div class="l m"><span class="mt">ω<sup>2</sup> = 16</span></div><div class="l m"><span class="mt">ω = 4<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup></span></div>(ii) (1) න්,<div class="l m"><span class="mt"><i>A</i><sup>2</sup> − 9 = <span class="fr"><span>256</span><span>16</span></span> = 16</span></div><div class="l m"><span class="mt"><i>A</i> = 5<span class="tx">&nbsp;cm</span></span></div>(iii)<div class="l m"><span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> = <i>A</i>ω = 5 × 4 = 20<span class="tx">&nbsp;cm&nbsp;s</span><sup>−1</sup></span></div>(iv)<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span>2π</span><span>ω</span></span> = <span class="fr"><span>2π</span><span>4</span></span> = 0.5π<span class="tx">&nbsp;s</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q563</span>A/2 දුරින් දී වේගය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMTEwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjExMCI+PGxpbmUgeDE9IjUwLjAiIHkxPSI2Mi4wIiB4Mj0iMzUwLjAiIHkyPSI2Mi4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNTAuMCIgeTE9IjU1LjAiIHgyPSI1MC4wIiB5Mj0iNjkuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iNTAuMCIgeT0iODYuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPuKIkkE8L3RleHQ+PGxpbmUgeDE9IjIwMC4wIiB5MT0iNTUuMCIgeDI9IjIwMC4wIiB5Mj0iNjkuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMjAwLjAiIHk9Ijg2LjAiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC1zdHlsZT0iaXRhbGljIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj5PPC90ZXh0PjxsaW5lIHgxPSIyNzUuMCIgeTE9IjU1LjAiIHgyPSIyNzUuMCIgeTI9IjY5LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjx0ZXh0IHg9IjI3NS4wIiB5PSI4Ni4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtc3R5bGU9Iml0YWxpYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+QS8yPC90ZXh0PjxsaW5lIHgxPSIzNTAuMCIgeTE9IjU1LjAiIHgyPSIzNTAuMCIgeTI9IjY5LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjx0ZXh0IHg9IjM1MC4wIiB5PSI4Ni4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtc3R5bGU9Iml0YWxpYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+QTwvdGV4dD48Y2lyY2xlIGN4PSIyMDAuMCIgY3k9IjYyLjAiIHI9IjcuMCIgZmlsbD0iIzYyMjVlNiIgc3Ryb2tlPSIjNjIyNWU2IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSIyMDAuMCIgeTE9IjQyLjAiIHgyPSIyNTMuMiIgeTI9IjQyLjAiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMjYyLjAsNDIuMCAyNTEuMCwzNy4wIDI1MS4wLDQ3LjAiIGZpbGw9IiM2MjI1ZTYiLz48Y2lyY2xlIGN4PSIyNzUuMCIgY3k9IjYyLjAiIHI9IjcuMCIgZmlsbD0iIzYyMjVlNiIgc3Ryb2tlPSIjNjIyNWU2IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxsaW5lIHgxPSIyNzUuMCIgeTE9IjQyLjAiIHgyPSIzMTYuMiIgeTI9IjQyLjAiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMzI1LjAsNDIuMCAzMTQuMCwzNy4wIDMxNC4wLDQ3LjAiIGZpbGw9IiM2MjI1ZTYiLz48dGV4dCB4PSIzMDEuMCIgeT0iMjQuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiM2MjI1ZTYiPnYgPSA/PC90ZXh0Pjx0ZXh0IHg9IjIyNi4wIiB5PSIyNC4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtc3R5bGU9Iml0YWxpYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzYyMjVlNiI+PHRzcGFuPnY8L3RzcGFuPjx0c3BhbiBkeT0iNS4xIiBmb250LXNpemU9IjExLjEiIGZvbnQtc3R5bGU9Im5vcm1hbCI+MDwvdHNwYW4+PC90ZXh0Pjwvc3ZnPg==" alt=""><p>ස.අ.ච.යක යෙදෙන අංශුවක විස්තාරය <span class="mt"><i>A</i></span> ද, උපරිම වේගය <span class="mt"><i>v</i><sub>0</sub></span> ද වේ. දෝලන කේන්ද්‍රයේ සිට <span class="mt"><span class="fr"><span><i>A</i></span><span>2</span></span></span> දුරින් දී එහි වේගය වන්නේ,</p><p>(1) <span class="mt"><span class="fr"><span><i>v</i><sub>0</sub></span><span>4</span></span></span>  (2) <span class="mt"><span class="fr"><span><i>v</i><sub>0</sub></span><span>2</span></span></span>  (3) <span class="mt"><span class="fr"><span><i>v</i><sub>0</sub></span><span><span class="sq">√<span>2</span></span></span></span></span>  (4) <span class="mt"><span class="fr"><span><span class="sq">√<span>3</span></span>&nbsp;<i>v</i><sub>0</sub></span><span>2</span></span></span>  (5) <span class="mt"><i>v</i><sub>0</sub></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="half">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><div class="l m"><span class="mt"><i>v</i> = ω<span class="sq">√<span><i>A</i><sup>2</sup> − <span class="fr"><span><i>A</i><sup>2</sup></span><span>4</span></span></span></span> = <span class="fr"><span><span class="sq">√<span>3</span></span></span><span>2</span></span>&nbsp;ω <i>A</i></span></div><span class="mt"><i>v</i><sub>0</sub> = ω <i>A</i></span> නිසා,<div class="l m"><span class="mt"><i>v</i> = <span class="fr"><span><span class="sq">√<span>3</span></span>&nbsp;<i>v</i><sub>0</sub></span><span>2</span></span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q565</span>පිහිටුම් අතර කාලය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgOTUiIHdpZHRoPSI0MjAiIGhlaWdodD0iOTUiPjxsaW5lIHgxPSIyMi4wIiB5MT0iNDUuMCIgeDI9IjM4NC44IiB5Mj0iNDUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIzOTIuMCw0NS4wIDM4My4wLDQxLjAgMzgzLjAsNDkuMCIgZmlsbD0iIzFhMWExYSIvPjxsaW5lIHgxPSI0MC4wIiB5MT0iMzcuMCIgeDI9IjQwLjAiIHkyPSI1My4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSI0MC4wIiB5PSI3MC4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPuKIkjg8L3RleHQ+PGxpbmUgeDE9IjEyMC4wIiB5MT0iMzcuMCIgeDI9IjEyMC4wIiB5Mj0iNTMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMTIwLjAiIHk9IjcwLjAiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZiIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+4oiSNDwvdGV4dD48bGluZSB4MT0iMjAwLjAiIHkxPSIzNy4wIiB4Mj0iMjAwLjAiIHkyPSI1My4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSIyMDAuMCIgeT0iNzAuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj4wPC90ZXh0PjxsaW5lIHgxPSIyODAuMCIgeTE9IjM3LjAiIHgyPSIyODAuMCIgeTI9IjUzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjx0ZXh0IHg9IjI4MC4wIiB5PSI3MC4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPjQ8L3RleHQ+PGxpbmUgeDE9IjM2MC4wIiB5MT0iMzcuMCIgeDI9IjM2MC4wIiB5Mj0iNTMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iMzYwLjAiIHk9IjcwLjAiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZiIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+ODwvdGV4dD48dGV4dCB4PSIzODAuMCIgeT0iMjUuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPnggKGNtKTwvdGV4dD48dGV4dCB4PSIyMDAuMCIgeT0iMjUuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPk88L3RleHQ+PC9zdmc+" alt=""><p>අංශුවක් විස්තාරය <span class="mt">8<span class="tx">&nbsp;cm</span></span> ද, ආවර්ත කාලය <span class="mt">2.4<span class="tx">&nbsp;s</span></span> ද වූ ස.අ.ච.යක යෙදේ. <span class="mt"><i>x</i></span> යනු දෝලන කේන්ද්‍රයේ සිට විස්ථාපනයයි. පහත එක් එක් ගමනට ගතවන අවම කාලය සොයන්න.<br>(i) <span class="mt"><i>x</i> = 0</span> සිට <span class="mt"><i>x</i> = 8<span class="tx">&nbsp;cm</span></span> දක්වා<br>(ii) <span class="mt"><i>x</i> = 0</span> සිට <span class="mt"><i>x</i> = 4<span class="tx">&nbsp;cm</span></span> දක්වා<br>(iii) <span class="mt"><i>x</i> = 4<span class="tx">&nbsp;cm</span></span> සිට <span class="mt"><i>x</i> = 8<span class="tx">&nbsp;cm</span></span> දක්වා<br>(iv) <span class="mt"><i>x</i> = −4<span class="tx">&nbsp;cm</span></span> සිට <span class="mt"><i>x</i> = +4<span class="tx">&nbsp;cm</span></span> දක්වා</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="times">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i)<br></p><div class="l m"><span class="mt"><i>t</i> = <span class="fr"><span><i>T</i></span><span>4</span></span> = <span class="fr"><span>2.4</span><span>4</span></span> = 0.6<span class="tx">&nbsp;s</span></span></div>(ii) <span class="mt">4<span class="tx">&nbsp;cm</span> = <span class="fr"><span><i>A</i></span><span>2</span></span></span> නිසා,<div class="l m"><span class="mt">4 = 8&nbsp;sin&nbsp;ω <i>t</i></span></div><div class="l m"><span class="mt">ω <i>t</i> = <span class="fr"><span>π</span><span>6</span></span></span></div><div class="l m"><span class="mt"><i>t</i> = <span class="fr"><span><i>T</i></span><span>12</span></span> = <span class="fr"><span>2.4</span><span>12</span></span> = 0.2<span class="tx">&nbsp;s</span></span></div>(iii)<div class="l m"><span class="mt"><i>t</i> = 0.6 − 0.2 = 0.4<span class="tx">&nbsp;s</span></span></div>(iv) <span class="mt">−4<span class="tx">&nbsp;cm</span></span> සිට <span class="mt">0</span> දක්වා <span class="mt">0.2<span class="tx">&nbsp;s</span></span> ක් ද, <span class="mt">0</span> සිට <span class="mt">+4<span class="tx">&nbsp;cm</span></span> දක්වා <span class="mt">0.2<span class="tx">&nbsp;s</span></span> ක් ද ගත වේ.<div class="l m"><span class="mt"><i>t</i> = 0.2 + 0.2 = 0.4<span class="tx">&nbsp;s</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q572</span>උපරිම වේගය හා උපරිම ත්වරණයෙන් විස්තාරය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ස.අ.ච.යක යෙදෙන අංශුවක උපරිම වේගය <span class="mt">0.4<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span> ද, උපරිම ත්වරණයේ විශාලත්වය <span class="mt">1.6<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span> ද වේ. දෝලනයේ විස්තාරය වන්නේ,</p><p>(1) <span class="mt">2.5<span class="tx">&nbsp;cm</span></span>  (2) <span class="mt">4<span class="tx">&nbsp;cm</span></span>  (3) <span class="mt">10<span class="tx">&nbsp;cm</span></span>  (4) <span class="mt">25<span class="tx">&nbsp;cm</span></span>  (5) <span class="mt">64<span class="tx">&nbsp;cm</span></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="amp">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (3)</b></p><div class="l m"><span class="mt">ω<sup>2</sup> <i>A</i> = 1.6 &emsp;<span class="tx">——&nbsp;(1)</span></span></div><div class="l m"><span class="mt">ω <i>A</i> = 0.4 &emsp;<span class="tx">——&nbsp;(2)</span></span></div>(1), (2) න් බෙදීමෙන්,<div class="l m"><span class="mt">ω = <span class="fr"><span>1.6</span><span>0.4</span></span> = 4<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup></span></div>(2) න්,<div class="l m"><span class="mt"><i>A</i> = <span class="fr"><span>0.4</span><span>4</span></span> = 0.1<span class="tx">&nbsp;m</span> = 10<span class="tx">&nbsp;cm</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q573</span>වරායේ ජල මට්ටම සහ නැව</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjY1IiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjI2NSI+PHJlY3QgeD0iNDUuMCIgeT0iNTcuMCIgd2lkdGg9IjM1NS4wIiBoZWlnaHQ9IjE2OC4wIiByeD0iMCIgZmlsbD0iI2RjZWJmYSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjAuMDEiLz48cmVjdCB4PSIxMi4wIiB5PSIzMS4wIiB3aWR0aD0iMzMuMCIgaGVpZ2h0PSIxOTQuMCIgcng9IjAiIGZpbGw9IiNkY2RjZGMiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48bGluZSB4MT0iMTIuMCIgeTE9IjIyNS4wIiB4Mj0iNDAwLjAiIHkyPSIyMjUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMi4wIiB5MT0iMjI1LjAiIHgyPSIyMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyMi4wIiB5MT0iMjI1LjAiIHgyPSIzMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzMi4wIiB5MT0iMjI1LjAiIHgyPSI0MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0Mi4wIiB5MT0iMjI1LjAiIHgyPSI1MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI1Mi4wIiB5MT0iMjI1LjAiIHgyPSI2MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI2Mi4wIiB5MT0iMjI1LjAiIHgyPSI3MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI3Mi4wIiB5MT0iMjI1LjAiIHgyPSI4MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI4Mi4wIiB5MT0iMjI1LjAiIHgyPSI5MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI5Mi4wIiB5MT0iMjI1LjAiIHgyPSIxMDAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTAyLjAiIHkxPSIyMjUuMCIgeDI9IjExMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMTIuMCIgeTE9IjIyNS4wIiB4Mj0iMTIwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjEyMi4wIiB5MT0iMjI1LjAiIHgyPSIxMzAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTMyLjAiIHkxPSIyMjUuMCIgeDI9IjE0MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNDIuMCIgeTE9IjIyNS4wIiB4Mj0iMTUwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjE1Mi4wIiB5MT0iMjI1LjAiIHgyPSIxNjAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTYyLjAiIHkxPSIyMjUuMCIgeDI9IjE3MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNzIuMCIgeTE9IjIyNS4wIiB4Mj0iMTgwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjE4Mi4wIiB5MT0iMjI1LjAiIHgyPSIxOTAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTkyLjAiIHkxPSIyMjUuMCIgeDI9IjIwMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyMDIuMCIgeTE9IjIyNS4wIiB4Mj0iMjEwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjIxMi4wIiB5MT0iMjI1LjAiIHgyPSIyMjAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjIyLjAiIHkxPSIyMjUuMCIgeDI9IjIzMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyMzIuMCIgeTE9IjIyNS4wIiB4Mj0iMjQwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjI0Mi4wIiB5MT0iMjI1LjAiIHgyPSIyNTAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjUyLjAiIHkxPSIyMjUuMCIgeDI9IjI2MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyNjIuMCIgeTE9IjIyNS4wIiB4Mj0iMjcwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjI3Mi4wIiB5MT0iMjI1LjAiIHgyPSIyODAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjgyLjAiIHkxPSIyMjUuMCIgeDI9IjI5MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyOTIuMCIgeTE9IjIyNS4wIiB4Mj0iMzAwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjMwMi4wIiB5MT0iMjI1LjAiIHgyPSIzMTAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzEyLjAiIHkxPSIyMjUuMCIgeDI9IjMyMC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzMjIuMCIgeTE9IjIyNS4wIiB4Mj0iMzMwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjMzMi4wIiB5MT0iMjI1LjAiIHgyPSIzNDAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzQyLjAiIHkxPSIyMjUuMCIgeDI9IjM1MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzNTIuMCIgeTE9IjIyNS4wIiB4Mj0iMzYwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjM2Mi4wIiB5MT0iMjI1LjAiIHgyPSIzNzAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMzcyLjAiIHkxPSIyMjUuMCIgeDI9IjM4MC4wIiB5Mj0iMjMzLjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzODIuMCIgeTE9IjIyNS4wIiB4Mj0iMzkwLjAiIHkyPSIyMzMuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjM5Mi4wIiB5MT0iMjI1LjAiIHgyPSI0MDAuMCIgeTI9IjIzMy4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNDUuMCIgeTE9IjU3LjAiIHgyPSI0MDAuMCIgeTI9IjU3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0NS4wIiB5MT0iMTY5LjAiIHgyPSI0MDAuMCIgeTI9IjE2OS4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iNjIuMCwzNS4wIDI0Mi4wLDM1LjAgMjE2LjAsMTA1LjAgODAuMCwxMDUuMCIgZmlsbD0iI2YxZTdkMSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9Ijg0LjAiIHk9IjkuMCIgd2lkdGg9Ijc0LjAiIGhlaWdodD0iMjYuMCIgcng9IjAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cmVjdCB4PSI5NS4wIiB5PSIxNi4wIiB3aWR0aD0iOS4wIiBoZWlnaHQ9IjkuMCIgcng9IjAiIGZpbGw9IiNkY2ViZmEiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHJlY3QgeD0iMTEzLjAiIHk9IjE2LjAiIHdpZHRoPSI5LjAiIGhlaWdodD0iOS4wIiByeD0iMCIgZmlsbD0iI2RjZWJmYSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSIxMzEuMCIgeT0iMTYuMCIgd2lkdGg9IjkuMCIgaGVpZ2h0PSI5LjAiIHJ4PSIwIiBmaWxsPSIjZGNlYmZhIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMSIvPjxsaW5lIHgxPSIxODUuMCIgeTE9IjM1LjAiIHgyPSIxODUuMCIgeTI9IjcuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxODUuMCIgeTE9IjcuMCIgeDI9IjIxNS4wIiB5Mj0iMzUuMCIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyNzUuMCIgeTE9IjE5Ny4wIiB4Mj0iMjc1LjAiIHkyPSIyMTcuOCIgc3Ryb2tlPSIjNjIyNWU2IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIyNzUuMCwyMjUuMCAyNzkuMSwyMTYuMCAyNzAuOSwyMTYuMCIgZmlsbD0iIzYyMjVlNiIvPjxsaW5lIHgxPSIyNzUuMCIgeTE9IjE5Ny4wIiB4Mj0iMjc1LjAiIHkyPSIxNzYuMiIgc3Ryb2tlPSIjNjIyNWU2IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIyNzUuMCwxNjkuMCAyNzAuOSwxNzguMCAyNzkuMSwxNzguMCIgZmlsbD0iIzYyMjVlNiIvPjx0ZXh0IHg9IjI4NC4wIiB5PSIxOTcuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiM2MjI1ZTYiPjQgbTwvdGV4dD48bGluZSB4MT0iMzUwLjAiIHkxPSIxNDEuMCIgeDI9IjM1MC4wIiB5Mj0iMjE3LjgiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMzUwLjAsMjI1LjAgMzU0LjEsMjE2LjAgMzQ1LjksMjE2LjAiIGZpbGw9IiM2MjI1ZTYiLz48bGluZSB4MT0iMzUwLjAiIHkxPSIxNDEuMCIgeDI9IjM1MC4wIiB5Mj0iNjQuMiIgc3Ryb2tlPSIjNjIyNWU2IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIzNTAuMCw1Ny4wIDM0NS45LDY2LjAgMzU0LjEsNjYuMCIgZmlsbD0iIzYyMjVlNiIvPjx0ZXh0IHg9IjM1OS4wIiB5PSIxMTMuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiM2MjI1ZTYiPjEyIG08L3RleHQ+PHRleHQgeD0iMzMwLjAiIHk9IjQ1LjAiIGZvbnQtZmFtaWx5PSJBYmhheWEgTGlicmUsIElza29vbGEgUG90YSwgTm90byBTYW5zIFNpbmhhbGEsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiMxYTFhMWEiPuC2i+C2tOC2u+C3kuC2uCDgtrjgtqfgt4rgtqfgtrg8L3RleHQ+PHRleHQgeD0iMjg1LjAiIHk9IjE1OC4wIiBmb250LWZhbWlseT0iQWJoYXlhIExpYnJlLCBJc2tvb2xhIFBvdGEsIE5vdG8gU2FucyBTaW5oYWxhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj7gtoXgt4Dgtrgg4La44Lan4LeK4Lan4La4PC90ZXh0Pjwvc3ZnPg==" alt=""><p>වරායක ජල මට්ටම ආවර්ත කාලය පැය <span class="mt">12</span> ක් වූ ස.අ.ච.යක් ලෙස ඉහළ පහළ යයි. ජලයේ අවම ගැඹුර <span class="mt">4<span class="tx">&nbsp;m</span></span> ද, උපරිම ගැඹුර <span class="mt">12<span class="tx">&nbsp;m</span></span> ද වේ. නැවකට වරායේ රැඳී සිටීමට අවම වශයෙන් <span class="mt">10<span class="tx">&nbsp;m</span></span> ජල ගැඹුරක් අවශ්‍ය ය.<br>(i) දෝලන කේන්ද්‍රයට අනුරූප ජල ගැඹුර හා විස්තාරය සොයන්න.<br>(ii) ජල මට්ටම ඉහළ යන විට, ගැඹුර <span class="mt">8<span class="tx">&nbsp;m</span></span> සිට <span class="mt">10<span class="tx">&nbsp;m</span></span> දක්වා වැඩි වීමට ගතවන කාලය සොයන්න.<br>(iii) ගැඹුර <span class="mt">10<span class="tx">&nbsp;m</span></span> සිට උපරිමය දක්වා වැඩි වීමට ගතවන කාලය සොයන්න.<br>(iv) එක් වරක දී නැවට වරායේ රැඳී සිටිය හැකි උපරිම කාලය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="harb">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i)<br></p><div class="l m"><span class="mt"><span class="tx">කේන්ද්‍රයේ&nbsp;ගැඹුර</span> = <span class="fr"><span>4 + 12</span><span>2</span></span> = 8<span class="tx">&nbsp;m</span></span></div><div class="l m"><span class="mt"><i>A</i> = 12 − 8 = 4<span class="tx">&nbsp;m</span></span></div>(ii) <span class="mt">10<span class="tx">&nbsp;m</span></span> ගැඹුරේ දී <span class="mt"><i>x</i> = 10 − 8 = 2<span class="tx">&nbsp;m</span> = <span class="fr"><span><i>A</i></span><span>2</span></span></span> වේ.<div class="l m"><span class="mt"><i>t</i> = <span class="fr"><span><i>T</i></span><span>12</span></span> = <span class="fr"><span>12</span><span>12</span></span> = 1<span class="tx">&nbsp;h</span></span></div>(iii)<div class="l m"><span class="mt"><i>t</i> = <span class="fr"><span><i>T</i></span><span>4</span></span> − 1 = 3 − 1 = 2<span class="tx">&nbsp;h</span></span></div>(iv) ගැඹුර <span class="mt">10<span class="tx">&nbsp;m</span></span> සිට උපරිමයට ගොස් නැවත <span class="mt">10<span class="tx">&nbsp;m</span></span> දක්වා අඩු වන තෙක් නැවට රැඳී සිටිය හැක.<div class="l m"><span class="mt"><i>t</i> = 2 + 2 = 4<span class="tx">&nbsp;h</span></span></div></div></details></div></details>
+</div>
+<script>
+const QN = {"nail": 561, "two": 562, "half": 563, "times": 565, "harb": 573, "amp": 572};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// The rotating point starts on the horizontal radius: θ = ωt, x = A sin θ (upwards positive)
+const S = { mode: 'cir', A: 10, w: 5, x1: 0, x2: 0.5, T: 2.4, need: 10, sym: false };
+const M = m => { S.mode = m; S.sym = false; K.speed = 1; };
+const cir = (A, w, x, sp = 0.5) => { M('cir'); S.A = A; S.w = w; K.speed = sp; K.p = Math.asin(x / A) / PI2; };
+const tim = (a, b, A = 8, T = 2.4) => { M('tim'); S.A = A; S.T = T; S.x1 = a; S.x2 = b; K.p = 0; K.speed = 0.5; };
+const PRESETS = {
+  nail: () => cir(10, 5, 6), two: () => cir(5, 4, 3), half: () => { cir(10, 4, 5); S.sym = true; }, amp: () => cir(10, 4, 0),
+  times: () => tim(0, 0.5), harb: () => { M('har'); S.need = 10; K.p = 0; },
+};
+const FR = [[-1, '−A'], [-R2, '−A/√2'], [-0.5, '−A/2'], [0, '0'], [0.5, 'A/2'], [R2, 'A/√2'], [1, 'A']], FN = f => FR.find(q => Math.abs(q[0] - f) < 1e-6)[1];
+for (const [id, k] of [['r1', 'x1'], ['r2', 'x2']]) { $(id).innerHTML = FR.map(([f, l]) => `<button data-v="${f}">${l}</button>`).join(''); $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[k] = +b.dataset.v; K.p = 0; K.run = false; syncUI(); }); }
+function path() { const a = Math.asin(S.x1), b = Math.asin(S.x2), up = S.x2 >= S.x1; return up ? { a, b, deg: (b - a) * 360 / PI2 } : { a: Math.PI - a, b: Math.PI - b, deg: (a - b) * 360 / PI2 }; }
+const theta = () => { if (S.mode === 'tim') { const P = path(); return P.a + (P.b - P.a) * Math.min(1, K.p / K.loop); } return K.p * PI2; };
+function compute() {
+  const th = theta(), z = v => Math.abs(v) < 1e-9 ? 0 : v, A = S.mode === 'har' ? 4 : S.A, w = S.mode === 'cir' ? S.w : PI2 / (S.mode === 'tim' ? S.T : 12), x = z(A * Math.sin(th));
+  const c = { th, A, w, x, v: z(A * w * Math.cos(th)), a: z(-w * w * x), T: PI2 / w };
+  if (S.mode === 'tim') { const P = path(); c.deg = Math.round(P.deg); c.t = c.deg / 360 * S.T; }
+  if (S.mode === 'har') { c.d = 8 + x; c.t = ((K.p % 1) + 1) % 1 * 12; const s = Math.asin((S.need - 8) / 4); c.up = s / PI2 * 12; c.top = 3 - c.up; c.stay = 2 * c.top; }
+  return c;
+}
+const cS = canvas('cv', w => S.mode === 'har' ? (w < 560 ? 320 : 480) : w < 560 ? 300 : 440);
+function geo() { const W = cS.W, H = cS.H, ph = W < 560, har = S.mode === 'har', r = har ? (H - 64) / 3.1 : Math.min(H / 2 - 44, W * 0.27); return { W, H, ph, har, r: Math.min(r, W * 0.24), cx: Math.min(r, W * 0.24) + (ph ? 26 : 74), cy: har ? Math.min(r, W * 0.24) + 34 : H / 2, lx: har ? W * (ph ? 0.6 : 0.52) : ph ? W - 78 : W * 0.55 }; }
+function draw() {
+  const c = cS.ctx, C = compute(), { W, H, ph, r, cx, cy, lx } = geo(), px = cx + r * Math.cos(C.th), py = cy - r * Math.sin(C.th), Y = f => cy - f * r, fs = ph ? 14 : 17;
+  c.clearRect(0, 0, W, H);
+  if (S.mode === 'har') return harbour(c, C, W, H, ph, r, cx, cy, lx, px, py);
+  c.fillStyle = '#fff'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.stroke();
+  ln(c, cx - r, cy, cx + r, cy, '#b2bec3', 1.4, [5, 5]);
+  if (S.mode === 'tim') {
+    const P = path(); if (C.deg) { wedge(c, cx, cy, r, P.a, P.b, 'rgba(0,184,148,.2)'); wedge(c, cx, cy, r, P.a, C.th, 'rgba(0,184,148,.35)'); c.strokeStyle = '#00b894'; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r, -P.a, -P.b, P.b > P.a); c.stroke(); const m = (P.a + P.b) / 2; halo(c, `${C.deg}°`, cx + r * 0.62 * Math.cos(m), cy - r * 0.62 * Math.sin(m), '#00856a', fs + 3, 'center'); }
+    for (const [an, x, l] of [[P.a, S.x1, 'ආරම්භය'], [P.b, S.x2, 'අවසානය']]) { ln(c, cx, cy, cx + r * Math.cos(an), Y(Math.sin(an)), '#00856a', 2); ln(c, cx + r * Math.cos(an), Y(x), lx, Y(x), '#00856a', 1.3, [4, 4]); }
+  } else {
+    wedge(c, cx, cy, r * 0.24, 0, ((C.th % PI2) + PI2) % PI2, 'rgba(108,92,231,.18)', COL.x); text(c, 'θ', cx + r * 0.36 * Math.cos(0.3), cy - r * 0.36 * Math.sin(0.3) , COL.x, fs, 'center', 800);
+  }
+  ln(c, cx, cy, px, py, COL.x, 3); dot(c, cx, cy, 4, '#2d3436'); text(c, 'O', cx - 12, cy + 14, '#2d3436', fs, 'center', 800);
+  if (S.mode === 'cir') { const m = C.th; halo(c, 'A', cx + r * 0.6 * Math.cos(m) - 13 * Math.sin(m), cy - r * 0.6 * Math.sin(m) - 13 * Math.cos(m), COL.x, fs, 'center'); }
+  // projection line
+  ln(c, lx, Y(1), lx, Y(-1), '#2d3436', 3); ln(c, px, py, lx, py, COL.x, 1.6, [6, 5]);
+  const un = v => S.sym ? null : `${mn(v, 1)} cm`;
+  for (const [f, n] of [[1, 'P'], [0, "O'"], [-1, 'Q']]) { ln(c, lx - 8, Y(f), lx + 8, Y(f), f ? '#2d3436' : COL.x, 2.5); text(c, n, lx - 13, Y(f) + (f ? -13 * f : 14), f ? '#2d3436' : COL.x, fs, 'right', 800); }
+  if (S.mode === 'tim') for (const f of new Set([S.x1, S.x2])) { ln(c, lx - 7, Y(f), lx + 7, Y(f), '#00856a', 3); halo(c, `${FN(f)}`, lx + 14, Y(f), '#00856a', fs, 'left'); }
+  if (S.mode === 'cir') {
+    if ($('cc').checked) {
+      const L = r * 0.55, sx = Math.sin(C.th), kx = Math.cos(C.th);
+      arrow(c, px, py, px - L * sx, py - L * kx, COL.v, 3.5); halo(c, 'Aω', px - (L + 16) * sx, py - (L + 14) * kx, COL.v, fs - 1, 'center'); arrow(c, px, py, px - L * kx, py + L * sx, COL.a, 3.5); halo(c, 'Aω²', px - L * 0.75 * kx + 18 * sx, py + L * 0.75 * sx + 16 * kx, COL.a, fs - 1, 'center');
+    }
+    const u = C.x / C.A, q = C.v / (C.A * C.w), L = r * 0.55;
+    if (Math.abs(q) > 0.04) { arrow(c, lx + 20, py, lx + 20, py - q * L, COL.v, 4); text(c, 'v', lx + 20, py - q * L - Math.sign(q) * 11, COL.v, fs + 1, 'center', 800); }
+    if (Math.abs(u) > 0.04) { arrow(c, lx + 44, py, lx + 44, py + u * L, COL.a, 4); text(c, 'a', lx + 44, py + u * L + Math.sign(u) * 11, COL.a, fs + 1, 'center', 800); }
+    if (Math.abs(u) > 0.09) { arrow(c, lx - 17, cy, lx - 17, py, COL.x, 3); halo(c, 'x', lx - 29, (cy + py) / 2, COL.x, fs + 1, 'center'); }
+  }
+  dot(c, px, py, 9, COL.x); dot(c, lx, py, 9, COL.x);
+  if (!ph) { // the matching x – t curve, on the same vertical scale
+    const gx = lx + 120, gw = W - gx - 34, tm = C.T, X = t => gx + t / tm * gw, sinT = t => Math.sin(PI2 * t / tm);
+    arrow(c, gx, cy, gx + gw + 22, cy, '#2d3436', 1.8); arrow(c, gx, Y(-1) + 8, gx, Y(1) - 24, '#2d3436', 1.8); text(c, 'x', gx + 12, Y(1) - 20, COL.x, 16, 'left', 800); text(c, 't', gx + gw + 18, cy + 18, '#2d3436', 16, 'right', 800);
+    for (const [f, l] of [[.25, 'T/4'], [.5, 'T/2'], [.75, '3T/4'], [1, 'T']]) { ln(c, X(f * tm), Y(1), X(f * tm), Y(-1), '#ccd3d8', 1, [4, 4]); text(c, l, X(f * tm), Y(-1) + 15, COL.g, 13, 'center', 600); }
+    curve(c, sinT, 0, tm, X, Y, COL.x, 2.6); const tn = ((C.th / PI2 % 1) + 1) % 1;
+    if (S.mode === 'tim' && C.deg) {
+      const P = path(); let a = P.a / PI2, b = P.b / PI2; const lo = Math.min(a, b); if (lo < -1e-9) { a += 1; b += 1; }
+      if (Math.max(a, b) > 1 + 1e-9) { curve(c, sinT, a * tm, tm, X, Y, '#00b894', 6); curve(c, sinT, 0, (b - 1) * tm, X, Y, '#00b894', 6); } else curve(c, sinT, a * tm, b * tm, X, Y, '#00b894', 6);
+    }
+    ln(c, lx, py, X(tn * tm), py, COL.x, 1, [3, 6]); dot(c, X(tn * tm), py, 8, COL.x);
+  }
+}
+function harbour(c, C, W, H, ph, r, cx, cy, lx, px, py) {
+  const Y = d => cy - (d - 8) / 4 * r, fs = ph ? 13 : 16, ok = C.d >= S.need - 1e-6, wy = Y(C.d), s = Math.asin((S.need - 8) / 4), bed = Y(0);
+  wedge(c, cx, cy, r, s, Math.PI - s, 'rgba(0,184,148,.22)'); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke();
+  c.strokeStyle = '#00b894'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, r, -s, -Math.PI + s, true); c.stroke();
+  c.fillStyle = '#cfe6fa'; c.fillRect(lx, wy, W - lx, bed - wy); ln(c, lx, wy, W, wy, '#0878c9', 2.5); ln(c, lx, Y(13), lx, bed, '#636e72', 5); ln(c, lx, bed, W, bed, '#8d6e63', 5);
+  for (const [d, col] of [[12, '#2d3436'], [8, COL.x], [4, '#2d3436']]) { ln(c, cx - r, Y(d), lx, Y(d), '#b2bec3', 1.2, [4, 5]); halo(c, `${d} m`, lx - 7, Y(d) - 9, col, fs, 'right'); }
+  halo(c, '0', lx - 9, bed - 8, '#2d3436', fs, 'right');
+  ln(c, cx - r, Y(S.need), W, Y(S.need), '#00856a', 2, [8, 5]); if (![12, 8, 4].includes(S.need)) halo(c, `${nf(S.need, 1)} m`, lx - 7, Y(S.need) - 9, '#00856a', fs, 'right');
+  const sx = (lx + W) / 2 + (ph ? 0 : 20), hw = ph ? 40 : 82, hh = ph ? 24 : 42;
+  c.save(); c.translate(sx, wy); c.fillStyle = '#f1e7d1'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.moveTo(-hw, -hh * 0.55); c.lineTo(hw, -hh * 0.55); c.lineTo(hw * 0.76, hh * 0.45); c.lineTo(-hw * 0.76, hh * 0.45); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#fff'; c.fillRect(-hw * 0.55, -hh * 1.05, hw * 0.75, hh * 0.5); c.strokeRect(-hw * 0.55, -hh * 1.05, hw * 0.75, hh * 0.5); c.restore();
+  ln(c, cx, cy, px, py, COL.x, 3); ln(c, px, py, lx, py, COL.x, 1.6, [6, 5]); dot(c, cx, cy, 4, '#2d3436'); dot(c, px, py, 9, COL.x); dot(c, lx, py, 7, COL.x);
+  const gx = (lx + W) / 2; arrow(c, W - 16, (wy + bed) / 2, W - 16, wy + 2, '#0878c9', 2); arrow(c, W - 16, (wy + bed) / 2, W - 16, bed - 3, '#0878c9', 2); halo(c, `${nf(C.d, 1)} m`, W - 24, (wy + bed) / 2 + 12, '#0878c9', fs + 2, 'right');
+  text(c, ok ? '✓ නැවට සිටිය හැක' : '✗ ගැඹුර මදි', gx, bed + 18, ok ? '#00856a' : '#d63031', fs + 1, 'center', 800);
+}
+function syncUI() {
+  K.loop = S.mode === 'tim' ? Math.max(path().deg, 0.001) / 360 : 1; K.stop = S.mode === 'tim' ? K.loop : null;
+  K.rate = () => S.mode === 'har' ? 1 / 12 : S.mode === 'cir' ? S.w / PI2 : 1 / S.T;
+  document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  for (const m of ['cir', 'tim', 'har']) document.querySelectorAll('.m-' + m).forEach(e => e.classList.toggle('hide', S.mode !== m));
+  $('A').value = S.A; $('w').value = S.w; $('T').value = S.T; $('need').value = S.need; $('x').min = -S.A; $('x').max = S.A; show('Av', S.A); show('wv', nf(S.w, 1)); show('A2v', S.A); $('A2').value = S.A; show('Tv', nf(S.T, 1)); show('needv', nf(S.need, 1));
+  for (const [id, k] of [['r1', 'x1'], ['r2', 'x2']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', Math.abs(b.dataset.v - S[k]) < 1e-6));
+  cS.fit(); syncBar();
+}
+function update() {
+  const C = compute(), h = t => `${nf(t, 2)} පැය`;
+  if (S.mode === 'cir') {
+    if (K.run) $('x').value = C.x; else if (Math.abs($('x').value - C.x) > 0.6) $('x').value = C.x; show('xv', mn(C.x, 1));
+    show('s0', `${Math.round((((C.th / PI2) % 1) + 1) % 1 * 360)}°`); show('s1', `${mn(C.x, 1)} cm`); show('s2', `${mn(C.v, 1)} cm s⁻¹`); show('s3', `${mn(C.a, 1)} cm s⁻²`); show('s4', `${nf(C.A * C.w, 1)} cm s⁻¹`); show('s5', `${nf(C.A * C.w ** 2, 1)} cm s⁻²`); show('s6', `${nf(2 / C.w, 3)}π s`); show('s7', nf(Math.abs(C.v) / C.A / C.w, 2));
+    show('say', `වේගය = ω√(A² − x²) = ${nf(C.w, 1)} × √(${nf(C.A)}² − ${nf(Math.abs(C.x), 1)}²) = ${nf(Math.abs(C.v), 1)} cm s⁻¹`);
+  } else if (S.mode === 'tim') {
+    const f = frac(C.deg, 360, 'T'); show('t0', `${C.deg}°`); show('t1', f); show('t2', `${nf(C.t, 2)} s`); show('t3', `${nf(K.p / K.loop * C.t, 2)} s`);
+    show('say', C.deg ? `x = ${FN(S.x1)} සිට x = ${FN(S.x2)} දක්වා: අරය ${C.deg}° ක් හරහා භ්‍රමණය වේ. කාලය = ${C.deg}/360 × T = ${f} = ${nf(C.t, 2)} s` : 'වෙනස් පිහිටුම් දෙකක් තෝරන්න.');
+  } else {
+    show('h0', h(C.t)); show('h1', `${nf(C.d, 1)} m`); show('h2', h(C.up)); show('h3', h(C.top)); show('h4', h(C.stay));
+    show('say', C.d >= S.need - 1e-6 ? `ගැඹුර ${nf(S.need, 1)} m ට අඩු නැත: නැවට වරායේ රැඳී සිටිය හැක.` : `ගැඹුර ${nf(S.need, 1)} m ට අඩු ය: නැවට වරායේ රැඳී සිටිය නොහැක.`);
+  }
+}
+wireBar(() => { if (S.mode === 'tim' && K.p >= K.loop - 1e-9) K.p = 0; });
+rngs({ A: v => { const f = Math.sin(theta()); S.A = v; K.run = false; K.p = Math.asin(f) / PI2; }, w: v => { S.w = v; }, T: v => { S.T = v; }, A2: v => { S.A = v; }, need: v => { S.need = v; }, x: v => { K.run = false; K.p = Math.asin(v / S.A) / PI2; } });
+document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = { cir: 'nail', tim: 'times', har: 'harb' }[b.dataset.m]; K.run = false; K.p = 0; PRESETS[k](); window.CUR = k; syncUI(); }));
+document.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => { const [a, z] = b.dataset.tr.split(','), v = { m: -0.5, 0: 0, h: 0.5, r: R2, 1: 1 }; S.x1 = v[a]; S.x2 = v[z]; K.p = 0; K.run = true; syncUI(); }));
+$('cc').addEventListener('change', syncUI);
+drag(cS.cv, (x, y) => { if (S.mode === 'tim') return; const g = geo(); K.run = false; K.p = ((Math.atan2(g.cy - y, x - g.cx) / PI2) + 1) % 1; syncUI(); }, (x, y) => { if (S.mode === 'tim') return false; const g = geo(), d = Math.hypot(x - g.cx, y - g.cy) / g.r; return d > 0.5 && d < 1.35; });
+PRESETS.nail(); window.CUR = 'nail'; window.sim = { S, K, step, compute, draw, update, PRESETS };
+start(update);
+
+</script>
+</body>
+</html>
