@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ආවර්ත කාලය වෙනස් කරන්නේ කුමක් ද? (Q582, 589, 590, 593–595, 600) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .sq.tall { display: inline-flex; align-items: stretch; vertical-align: middle; } .sq.tall svg { width: 11px; height: auto; flex: none; } .sq.tall > span { margin-left: 0; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; } .trio > div { border: 2px solid #d6d2ff; border-radius: 10px; padding: 8px 6px; text-align: center; font-weight: 800; min-width: 0; } .trio b { display: block; font-size: 20px; color: #0878c9; } .trio small { display: block; font-size: 13px; color: #636e72; } .trio span { font-size: 15px; }
+  @media (max-width: 720px) { .trio { gap: 5px; } .trio b { font-size: 16px; } .trio small { font-size: 11px; } .trio span { font-size: 12.5px; } }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q582, 589, 590, 593–595, 600 · දෝලන</span></div>
+  <h1>ආවර්ත කාලය වෙනස් කරන්නේ කුමක් ද?</h1>
+  <p class="sub">පද්ධති තුනේම ආවර්ත කාලය පෘථිවිය මත දී <b>1 s</b> කි. දිග, ස්කන්ධය, g හෝ උත්තෝලකයේ ත්වරණය වෙනස් කරන්න. T වෙනස් වන්නේ කුමන පද්ධතියේ ද? පළමුව අනුමාන කරන්න.</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="moon">Q582</button><button data-preset="abc">Q589</button><button data-preset="planet">Q590</button><button data-preset="lift">Q593</button><button data-preset="lift3">Q594</button><button data-preset="water">Q595</button><button data-preset="three">Q600</button></div>
+  
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+<div class="btns"><span class="cap">ස්ථානය:</span><button data-g="e">පෘථිවිය</button><button data-g="m">චන්ද්‍රයා (g/6)</button><button data-g="p">ග්‍රහලෝකය (g/4)</button></div>      <div class="full "><label for="a">උත්තෝලකයේ ත්වරණය a = <span class="v" id="av"></span> </label><input type="range" id="a" min="-10" max="10" step="0.5"></div>
+<div class="btns"><label class="chk"><input type="checkbox" id="wat"> අවලම්බ ගෝලය ජලයේ</label></div>      <div class="full "><label for="l">අවලම්බයේ දිග (මුල් දිග මෙන්) = <span class="v" id="lv"></span> ගුණයක්</label><input type="range" id="l" min="0.25" max="3" step="0.25"></div>
+      <div class="full "><label for="m">ස්කන්ධය (මුල් අගය මෙන්) = <span class="v" id="mv"></span> ගුණයක්</label><input type="range" id="m" min="0.5" max="2" step="0.25"></div>
+      <div class="full "><label for="k">දුනු නියතය (මුල් අගය මෙන්) = <span class="v" id="kv"></span> ගුණයක්</label><input type="range" id="k" min="0.5" max="4" step="0.5"></div>
+      <div class="full "><label for="amp">විස්තාරය = <span class="v" id="ampv"></span> </label><input type="range" id="amp" min="1" max="3" step="1"></div>
+<div class="btns"><span class="cap">Q590:</span><button data-set="{&quot;l&quot;: 2.25, &quot;g&quot;: 10, &quot;a&quot;: 0}">l × 2.25</button><button data-set="{&quot;l&quot;: 1, &quot;g&quot;: 2.5, &quot;a&quot;: 0}">g = 2.5</button><button data-set="{&quot;l&quot;: 0.25, &quot;g&quot;: 2.5, &quot;a&quot;: 0}">g = 2.5, l × ¼</button></div><div class="btns"><label class="chk"><input type="checkbox" id="gh" checked> මුල් දෝලනය (අළු) පෙන්වන්න</label></div>
+      <div class="btns"><span class="note" style="margin:0">g = 10 m s⁻², π² = 10. මුල් අගයන්: l = 25 cm, e = 25 cm, නළයේ ගිලුණු ගැඹුර 25 cm. ජලයේ දී ගෝලයේ ඝනත්වය ජලයේ මෙන් 4 ගුණයක් ලෙස ගෙන, ජලයේ ප්‍රතිරෝධය නොසලකා ඇත. රූප පරිමාණයට නොවේ.</span></div>
+    </div>
+    <div class="status ok" id="status"><div><small>ගුරුත්වජ ත්වරණය g</small><span id="s0">–</span></div><div><small>උත්තෝලකය තුළ g′</small><span id="s1">–</span></div><div><small>ගෝලයට බලපාන g′</small><span id="s2">–</span></div><div><small>දුන්නේ විතතිය e</small><span id="s3">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="stick"><canvas id="cv" class="scene"></canvas><div class="bar"><button class="go" id="play"></button><button id="rst">⟲ මුලට</button><span style="flex:1"></span><button id="spd" title="වේගය"></button></div></div>
+    <div class="trio"><div><small>A · සරල අවලම්බය</small><b id="T0"></b><small id="F0"></small><span id="R0"></span></div><div><small>B · දුන්න</small><b id="T1"></b><small id="F1"></small><span id="R1"></span></div><div><small>C · පරීක්ෂා නළය</small><b id="T2"></b><small id="F2"></small><span id="R2"></span></div></div>
+    <div class="btns"><button class="solid" id="rev"></button></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q582</span>චන්ද්‍රයා මත විතතිය හා ආවර්ත කාලය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>සැහැල්ලු සිරස් දුන්නක එල්ලූ ස්කන්ධයක සමතුලිත විතතිය පෘථිවිය මත දී <span class="mt"><i>e</i></span> ද, දෝලනයේ ආවර්ත කාලය <span class="mt"><i>T</i></span> ද වේ. මෙම පද්ධතිය ගුරුත්වජ ත්වරණය <span class="mt"><span class="fr"><span><i>g</i></span><span>6</span></span></span> වන චන්ද්‍රයා මතට ගෙන ගිය විට විතතිය හා ආවර්ත කාලය පිළිවෙළින්,</p><p>(1) <span class="mt"><i>e</i></span> හා <span class="mt"><i>T</i></span>  (2) <span class="mt"><span class="fr"><span><i>e</i></span><span>6</span></span></span> හා <span class="mt"><i>T</i></span>  (3) <span class="mt"><span class="fr"><span><i>e</i></span><span>6</span></span></span> හා <span class="mt"><span class="sq">√<span>6</span></span>&nbsp;<i>T</i></span>  (4) <span class="mt">6<i>e</i></span> හා <span class="mt"><i>T</i></span>  (5) <span class="mt"><span class="fr"><span><i>e</i></span><span>6</span></span></span> හා <span class="mt"><span class="fr"><span><i>T</i></span><span><span class="sq">√<span>6</span></span></span></span></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="moon">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (2)</b></p><p>සමතුලිත විතතිය <span class="mt"><i>e</i> = <span class="fr"><span><i>m</i><i>g</i></span><span><i>k</i></span></span></span> නිසා එය <span class="mt"><i>g</i></span> ට සමානුපාතික වේ. එබැවින් චන්ද්‍රයා මත විතතිය <span class="mt"><span class="fr"><span><i>e</i></span><span>6</span></span></span> වේ.<br><span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> හි <span class="mt"><i>g</i></span> නොමැත. <span class="mt"><i>m</i></span> හා <span class="mt"><i>k</i></span> වෙනස් නොවන නිසා ආවර්ත කාලය <span class="mt"><i>T</i></span> ලෙසම පවතී.</p></div></details></div></details>
+<details><summary><span class="qtag">Q589</span>සරල අවලම්බය: ප්‍රකාශ තුන</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>කුඩා කෝණවලින් දෝලනය වන සරල අවලම්බයක් සම්බන්ධයෙන් පහත ප්‍රකාශ සලකන්න.<br>(A) අවලම්බයේ දිග දෙගුණ කළ විට ආවර්ත කාලය ද දෙගුණ වේ.<br>(B) ගෝලය වෙනුවට, එම විෂ්කම්භයම ඇති ස්කන්ධය දෙගුණයක් වූ ඒකාකාර ගෝලයක් යෙදූ විට ආවර්ත කාලය වෙනස් නොවේ.<br>(C) දෝලනයේ විස්තාරය තරමක් අඩු කළ විට ආවර්ත කාලය වෙනස් නොවේ.<br>ඉහත ප්‍රකාශවලින් සත්‍ය වන්නේ,</p><p>(1) A පමණි.  (2) C පමණි.</p><p>(3) A හා B පමණි.  (4) B හා C පමණි.</p><p>(5) A, B හා C සියල්ලම ය.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="abc">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><p>(A) අසත්‍ය ය. <span class="mt"><i>T</i> ∝ <span class="sq">√<span><i>l</i></span></span></span> නිසා දිග දෙගුණ වූ විට ආවර්ත කාලය <span class="mt"><span class="sq">√<span>2</span></span></span> ගුණයක් වේ.<br>(B) සත්‍ය ය. <span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>l</i></span><span><i>g</i></span></span></span></span></span> හි ස්කන්ධය නොමැත. විෂ්කම්භය සමාන නිසා <span class="mt"><i>l</i></span> ද වෙනස් නොවේ.<br>(C) සත්‍ය ය. කුඩා දෝලන සඳහා ආවර්ත කාලය විස්තාරය මත රඳා නොපවතී.</p></div></details></div></details>
+<details><summary><span class="qtag">Q590</span>අවලම්බයේ දිග හා ග්‍රහලෝකය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>පෘථිවිය මත දී සරල අවලම්බයක ආවර්ත කාලය <span class="mt">1<span class="tx">&nbsp;s</span></span> වේ. (පෘථිවිය මත <span class="mt"><i>g</i> = 10<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span>)<br>(i) අවලම්බයේ දිග මුල් දිග මෙන් <span class="mt">2.25</span> ගුණයක් කළ විට, පෘථිවිය මත ආවර්ත කාලය සොයන්න.<br>(ii) මුල් දිග ඇති අවලම්බය, ගුරුත්වජ ත්වරණය <span class="mt">2.5<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span> වූ ග්‍රහලෝකයකට ගෙන ගිය විට ආවර්ත කාලය සොයන්න.<br>(iii) එම ග්‍රහලෝකය මත දී ආවර්ත කාලය නැවත <span class="mt">1<span class="tx">&nbsp;s</span></span> වීමට, අවලම්බයේ දිග මුල් දිගෙන් කවර භාගයක් විය යුතු ද?</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="planet">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) <span class="mt"><i>g</i></span> නියත නිසා <span class="mt"><i>T</i> ∝ <span class="sq">√<span><i>l</i></span></span></span> වේ.</p><div class="l m"><span class="mt"><span class="fr"><span><i>T</i>&#x27;</span><span>1</span></span> = <span class="sq">√<span>2.25</span></span> = 1.5</span></div><div class="l m"><span class="mt"><i>T</i>&#x27; = 1.5<span class="tx">&nbsp;s</span></span></div>(ii) <span class="mt"><i>l</i></span> නියත නිසා <span class="mt"><i>T</i> ∝ <span class="fr"><span>1</span><span><span class="sq">√<span><i>g</i></span></span></span></span></span> වේ.<div class="l m"><span class="mt"><span class="fr"><span><i>T</i>&#x27;</span><span>1</span></span> = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>10</span><span>2.5</span></span></span></span> = 2</span></div><div class="l m"><span class="mt"><i>T</i>&#x27; = 2<span class="tx">&nbsp;s</span></span></div>(iii) ආවර්ත කාලය සමාන වීමට <span class="mt"><span class="fr"><span><i>l</i></span><span><i>g</i></span></span></span> සමාන විය යුතු ය. නව දිග <span class="mt"><i>l</i><sub>1</sub></span> නම්,<div class="l m"><span class="mt"><span class="fr"><span><i>l</i><sub>1</sub></span><span>2.5</span></span> = <span class="fr"><span><i>l</i></span><span>10</span></span></span></div><div class="l m"><span class="mt"><i>l</i><sub>1</sub> = <span class="fr"><span><i>l</i></span><span>4</span></span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q593</span>උත්තෝලකයක අවලම්බය හා දුන්න</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyOTAgMjYwIiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjI2MCI+PHJlY3QgeD0iNDAuMCIgeT0iMzIuMCIgd2lkdGg9IjE3MC4wIiBoZWlnaHQ9IjE5My4wIiByeD0iMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iMTI1LjAiIHkxPSIzMi4wIiB4Mj0iMTI1LjAiIHkyPSIxMC4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9Ijg4LjAiIHkxPSIzMi4wIiB4Mj0iMTExLjkiIHkyPSIxNDQuNSIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTExLjkiIGN5PSIxNDQuNSIgcj0iOS4wIiBmaWxsPSIjZjFlN2QxIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHRleHQgeD0iOTQuMCIgeT0iMjAwLjAiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC1zdHlsZT0iaXRhbGljIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj5BPC90ZXh0Pjxwb2x5bGluZSBwb2ludHM9IjE2NS4wLDMyLjAgMTY1LjAsNDAuMCAxNzQuMCw0Mi42IDE1Ni4wLDQ3LjkgMTc0LjAsNTMuMSAxNTYuMCw1OC40IDE3NC4wLDYzLjYgMTU2LjAsNjguOSAxNzQuMCw3NC4xIDE1Ni4wLDc5LjQgMTc0LjAsODQuNiAxNTYuMCw4OS45IDE3NC4wLDk1LjEgMTU2LjAsMTAwLjQgMTc0LjAsMTA1LjYgMTU2LjAsMTEwLjkgMTc0LjAsMTE2LjEgMTU2LjAsMTIxLjQgMTY1LjAsMTI0LjAgMTY1LjAsMTMyLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIxNDcuMCIgeT0iMTMyLjAiIHdpZHRoPSIzNi4wIiBoZWlnaHQ9IjI4LjAiIHJ4PSIwIiBmaWxsPSIjZjFlN2QxIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHRleHQgeD0iMTY1LjAiIHk9IjIwMC4wIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtc3R5bGU9Iml0YWxpYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+QjwvdGV4dD48bGluZSB4MT0iMjM4LjAiIHkxPSIxNTAuMCIgeDI9IjIzOC4wIiB5Mj0iMTAzLjgiIHN0cm9rZT0iIzYyMjVlNiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMjM4LjAsOTUuMCAyMzMuMSwxMDYuMCAyNDIuOSwxMDYuMCIgZmlsbD0iIzYyMjVlNiIvPjx0ZXh0IHg9IjI0OC4wIiB5PSIxMjIuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJzdGFydCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzYyMjVlNiI+YTwvdGV4dD48L3N2Zz4=" alt=""><p>නිසල උත්තෝලකයක වහලයේ <span class="mt"><i>A</i></span> සරල අවලම්බයක් හා <span class="mt"><i>B</i></span> සැහැල්ලු දුන්නකින් එල්ලූ ස්කන්ධයක් ඇත. ඒවායේ ආවර්ත කාල සමාන වේ. උත්තෝලකය <span class="mt"><i>a</i></span> නියත ත්වරණයෙන් ඉහළට ගමන් කරන විට, නිසල අවස්ථාවට සාපේක්ෂව,</p><p>(1) <span class="mt"><i>A</i></span> හා <span class="mt"><i>B</i></span> දෙකේම ආවර්ත කාල අඩු වේ.</p><p>(2) <span class="mt"><i>A</i></span> හා <span class="mt"><i>B</i></span> දෙකේම ආවර්ත කාල වැඩි වේ.</p><p>(3) <span class="mt"><i>A</i></span> හි ආවර්ත කාලය අඩු වන අතර <span class="mt"><i>B</i></span> හි ආවර්ත කාලය වෙනස් නොවේ.</p><p>(4) <span class="mt"><i>A</i></span> හි ආවර්ත කාලය වෙනස් නොවන අතර <span class="mt"><i>B</i></span> හි ආවර්ත කාලය අඩු වේ.</p><p>(5) <span class="mt"><i>A</i></span> හි ආවර්ත කාලය වැඩි වන අතර <span class="mt"><i>B</i></span> හි ආවර්ත කාලය වෙනස් නොවේ.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="lift">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (3)</b></p><p><span class="mt"><i>A</i></span> සඳහා <span class="mt"><i>g</i>&#x27; = <i>g</i> + <i>a</i></span> නිසා,<br></p><div class="l m"><span class="mt"><i>T</i><sub><i>A</i></sub> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>l</i></span><span><i>g</i> + <i>a</i></span></span></span></span></span></div>එබැවින් <span class="mt"><i>T</i><sub><i>A</i></sub></span> අඩු වේ.<br><span class="mt"><i>B</i></span> සඳහා <span class="mt"><i>T</i><sub><i>B</i></sub> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> වන අතර එය <span class="mt"><i>g</i></span> මත රඳා නොපවතී. දුන්නේ සමතුලිත විතතිය වැඩි වුවත් <span class="mt"><i>T</i><sub><i>B</i></sub></span> වෙනස් නොවේ.</div></details></div></details>
+<details><summary><span class="qtag">Q594</span>පහළට ත්වරණය වන උත්තෝලකය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>නිසල උත්තෝලකයක් තුළ දිග <span class="mt"><i>l</i></span> වූ සරල අවලම්බයක ආවර්ත කාලය <span class="mt"><i>T</i></span> වේ. උත්තෝලකය <span class="mt"><span class="fr"><span><i>g</i></span><span>4</span></span></span> නියත ත්වරණයෙන් පහළට ගමන් කරන විට, එහි දිග <span class="mt">3<i>l</i></span> වූ සරල අවලම්බයක ආවර්ත කාලය වන්නේ,</p><p>(1) <span class="mt">2<i>T</i></span>  (2) <span class="mt"><span class="sq">√<span>3</span></span>&nbsp;<i>T</i></span>  (3) <span class="mt"><span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>12</span><span>5</span></span></span></span>&nbsp;<i>T</i></span>  (4) <span class="mt"><span class="fr"><span>2<i>T</i></span><span><span class="sq">√<span>3</span></span></span></span></span>  (5) <span class="mt">4<i>T</i></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="lift3">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (1)</b></p><p>ත්වරණය පහළට නිසා සඵල ගුරුත්වජ ත්වරණය,</p><div class="l m"><span class="mt"><i>g</i>&#x27; = <i>g</i> − <span class="fr"><span><i>g</i></span><span>4</span></span> = <span class="fr"><span>3<i>g</i></span><span>4</span></span></span></div><span class="mt"><i>T</i> ∝ <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>l</i></span><span><i>g</i></span></span></span></span></span> නිසා,<div class="l m"><span class="mt"><span class="fr"><span><i>T</i>&#x27;</span><span><i>T</i></span></span> = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>3<i>l</i></span><span><i>l</i></span></span> × <span class="fr"><span>4</span><span>3</span></span></span></span> = <span class="sq">√<span>4</span></span> = 2</span></div><div class="l m"><span class="mt"><i>T</i>&#x27; = 2<i>T</i></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q595</span>ජලයේ ගිලුණු ගෝලය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>සරල අවලම්බයක ගෝලය සම්පූර්ණයෙන් ජලයේ ගිලී පවතින සේ දෝලනය වේ. ජලයේ ප්‍රතිරෝධය නොසලකා හැරිය විට, වාතයේ දීට සාපේක්ෂව සඵල ගුරුත්වජ ත්වරණය හා ආවර්ත කාලය පිළිවෙළින්,</p><p>(1) වැඩි වේ, අඩු වේ.  (2) වැඩි වේ, වැඩි වේ.</p><p>(3) අඩු වේ, අඩු වේ.  (4) වෙනස් නොවේ, වෙනස් නොවේ.</p><p>(5) අඩු වේ, වැඩි වේ.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="water">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (5)</b></p><p>උඩුකුරු තෙරපුම <span class="mt"><i>u</i></span> ඉහළට ක්‍රියා කරන නිසා,</p><div class="l m"><span class="mt"><i>g</i>&#x27; = <i>g</i> − <span class="fr"><span><i>u</i></span><span><i>m</i></span></span></span></div>එබැවින් <span class="mt"><i>g</i>&#x27;</span> අඩු වේ. <span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>l</i></span><span><i>g</i>&#x27;</span></span></span></span></span> නිසා ආවර්ත කාලය වැඩි වේ.</div></details></div></details>
+<details><summary><span class="qtag">Q600</span>ග්‍රහලෝකයක පද්ධති තුන</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>සරල අවලම්බයක්, සැහැල්ලු සිරස් දුන්නක එල්ලූ ස්කන්ධයක් හා ජලයේ සිරස්ව පාවෙන වැලි දැමූ පරීක්ෂා නළයක් ගුරුත්වජ ත්වරණය <span class="mt"><span class="fr"><span><i>g</i></span><span>4</span></span></span> වූ ග්‍රහලෝකයකට ගෙන යනු ලැබේ. ඒවායේ කුඩා දෝලන සම්බන්ධයෙන් පහත ප්‍රකාශ සලකන්න.<br>(A) අවලම්බයේ ආවර්ත කාලය දෙගුණ වේ.<br>(B) දුන්නේ එල්ලූ ස්කන්ධයේ ආවර්ත කාලය වෙනස් නොවේ.<br>(C) පරීක්ෂා නළයේ ආවර්ත කාලය වෙනස් නොවේ.<br>ඉහත ප්‍රකාශවලින් සත්‍ය වන්නේ,</p><p>(1) A පමණි.  (2) B පමණි.</p><p>(3) A හා B පමණි.  (4) B හා C පමණි.</p><p>(5) A, B හා C සියල්ලම ය.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="three">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (3)</b></p><p>(A) සත්‍ය ය. <span class="mt"><i>T</i> ∝ <span class="fr"><span>1</span><span><span class="sq">√<span><i>g</i></span></span></span></span></span> නිසා <span class="mt"><i>g</i></span> හතරෙන් එකක් වූ විට ආවර්ත කාලය දෙගුණ වේ.<br>(B) සත්‍ය ය. <span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> හි <span class="mt"><i>g</i></span> නොමැත.<br>(C) අසත්‍ය ය. <span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>A</i>ρ <i>g</i></span></span></span></span></span> හි <span class="mt"><i>g</i></span> ඇත. <span class="mt"><i>m</i></span>, <span class="mt"><i>A</i></span> හා <span class="mt">ρ</span> වෙනස් නොවන නිසා ආවර්ත කාලය දෙගුණ වේ.</p></div></details></div></details>
+</div>
+<script>
+const QN = {"moon": 582, "abc": 589, "planet": 590, "lift": 593, "lift3": 594, "water": 595, "three": 600};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// Day 23 additions to the Day 22 common.js. Pages supply advance(dt), reset(), syncUI(), draw(), update().
+const TT = q => Math.sqrt(40 * q);                       // T = 2π√q with π² = 10
+step = function (dt) { if (!K.run) return; dirty = true; advance(dt * K.speed); };
+const qm = v => S.rev ? v : '?';
+const MASS = '#f1e7d1', BOB = '#a29bfe', WAT = '#cfe6fa';
+function ceiling(c, x1, x2, y) { ln(c, x1, y, x2, y, '#2d3436', 3); for (let x = x1 + 5; x < x2; x += 11) ln(c, x, y, x + 7, y - 8, '#636e72', 1.3); }
+function zig(c, x1, y1, x2, y2, n = 10, r = 9, col = '#636e72', w = 2.3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = Math.min(8, L * 0.12);
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function block(c, x, y, w, h, t, fill = MASS) { c.fillStyle = fill; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - w / 2, y, w, h); c.strokeRect(x - w / 2, y, w, h); if (t) text(c, t, x, y + h / 2, '#2d3436', 14, 'center', 800); }
+function ball(c, x, y, r, fill = BOB, line = '#2d3436') { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function force(c, x, y, dy, col, t, side = 1) { if (Math.abs(dy) < 4) return; harrow(c, x, y, x, y + dy, col, 5); halo(c, t, x + side * 9, y + dy * 0.6, col, 16, side > 0 ? 'left' : 'right'); }
+// double arrow with a label; vertical when x1 === x2
+function dim(c, x1, y1, x2, y2, t, col, side = 1) { if (Math.hypot(x2 - x1, y2 - y1) < 5) return; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; arrow(c, mx, my, x1, y1, col, 2); arrow(c, mx, my, x2, y2, col, 2); if (x1 === x2) halo(c, t, x1 + side * 8, my, col, 15, side > 0 ? 'left' : 'right'); else halo(c, t, mx, my - 13, col, 15, 'center'); }
+// test tube floating upright: liquid surface at y = ys, depth d px below it
+function tube(c, x, ys, d, top, r, sand) {
+  const b = ys + d, path = () => { c.beginPath(); c.moveTo(x - r, ys - top); c.lineTo(x - r, b - r); c.arc(x, b - r, r, Math.PI, 0, true); c.lineTo(x + r, ys - top); };
+  path(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); c.save(); path(); c.clip(); c.fillStyle = '#d9c38a'; c.fillRect(x - r, b - sand, 2 * r, sand); c.restore(); path(); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.stroke();
+}
+const modes = m => { document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === m)); document.querySelectorAll('[class*="m-"]').forEach(e => { const l = [...e.classList].filter(k => k.startsWith('m-')); if (l.length) e.classList.toggle('hide', !l.includes('m-' + m)); }); };
+function wire2(first) {
+  wireBar(); if ($('rst')) $('rst').addEventListener('click', () => { K.run = false; reset(); syncUI(); });
+  if ($('rev')) $('rev').addEventListener('click', () => { S.rev = !S.rev; syncUI(); });
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = first[b.dataset.m]; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { Object.assign(S, JSON.parse(b.dataset.set)); K.run = false; reset(); syncUI(); }));
+}
+function syncRev() { if ($('rev')) { $('rev').textContent = S.rev ? 'පිළිතුර සඟවන්න' : '👁 පිළිතුර පෙන්වන්න'; $('rev').classList.toggle('solid', !S.rev); } }
+const pick = (at, v) => document.querySelectorAll(`[data-${at}]`).forEach(b => b.classList.toggle('on', b.dataset[at] === String(v)));
+
+// Three systems with T = 1 s on Earth: pendulum l = 25 cm, spring e = 25 cm, test tube h = 25 cm. l, m, k are multiples of the first values.
+const S = { l: 1, m: 1, k: 1, g: 10, a: 0, amp: 2, wat: false, rev: false, ph: [0, 0, 0], p0: 0 };
+function reset() { S.ph = [0, 0, 0]; S.p0 = 0; }
+const put = o => { Object.assign(S, { l: 1, m: 1, k: 1, g: 10, a: 0, amp: 2, wat: false, rev: false }, o); K.speed = 1; reset(); };
+const PRESETS = { moon: () => put({ g: 10 / 6 }), abc: () => put({ l: 2 }), planet: () => put({ l: 2.25 }), lift: () => put({ a: 4 }), lift3: () => put({ l: 3, a: -2.5 }), water: () => put({ wat: true }), three: () => put({ g: 2.5 }) };
+function compute() { const ge = Math.max(0, S.g + S.a), gp = ge * (S.wat ? 0.75 : 1), r = q => Math.sqrt(q); return { ge, gp, T: [gp > 1e-6 ? r(S.l * 10 / gp) : Infinity, r(S.m / S.k), ge > 1e-6 ? r(S.m * 10 / ge) : Infinity], e: S.m * ge / 10 / S.k, h: S.m }; }
+function advance(dt) { const C = compute(); C.T.forEach((T, i) => { S.ph[i] += isFinite(T) ? PI2 * dt / T : 0; }); S.p0 += PI2 * dt; }
+const cS = canvas('cv', w => w < 560 ? 330 : 430);
+function draw() {
+  const c = cS.ctx, { W, H } = cS, C = compute(), cw = W / 3, y0 = 34, ph = W < 560, gh = $('gh').checked, fs = ph ? 13 : 16, sc = (H - 120) / 300, th = S.amp * 0.075;
+  c.clearRect(0, 0, W, H); ceiling(c, 8, cw * 2 - 8, y0);
+  // pendulum
+  const x = cw / 2, L = l => (44 + 62 * l) * sc * 1.15, wl = y0 + 14;
+  if (S.wat) { c.fillStyle = WAT; c.fillRect(6, wl, cw - 12, H - 52 - wl); ln(c, 6, wl, cw - 6, wl, '#0878c9', 2); }
+  const pend = (l, ph, fill, soft) => { const a = th * Math.cos(ph), bx = x + L(l) * Math.sin(a), by = y0 + L(l) * Math.cos(a); ln(c, x, y0, bx, by, soft ? '#c8d0d6' : '#2d3436', soft ? 1.5 : 2); ball(c, bx, by, ph ? 9 + 2 * Math.cbrt(soft ? 1 : S.m) : 11, fill, soft ? '#c8d0d6' : '#2d3436'); };
+  if (gh) pend(1, S.p0, '#eef1f3', true); ln(c, x, y0, x, y0 + L(S.l) + 14, '#b2bec3', 1, [4, 4]); pend(S.l, S.ph[0], BOB);
+  // spring
+  const sx = cw * 1.5, nat = 64 * sc, ex = e => nat + Math.min(150, 46 * e) * sc, A = 11 * S.amp * sc, bw = m => 26 + 10 * Math.cbrt(m);
+  if (gh) { const y = y0 + ex(1) + A * Math.cos(S.p0); zig(c, sx + cw * 0.27, y0, sx + cw * 0.27, y, 10, 5, '#c8d0d6', 1.6); block(c, sx + cw * 0.27, y, 24, 24, '', '#eef1f3'); }
+  { const y = y0 + ex(C.e) + A * Math.cos(S.ph[1]), u = gh ? sx - cw * 0.12 : sx; ln(c, u - 26, y0 + ex(C.e), u + 26, y0 + ex(C.e), '#b2bec3', 1, [4, 4]); zig(c, u, y0, u, y, 10, 9, '#636e72', 1.2 + S.k * 0.9); block(c, u, y, bw(S.m), bw(S.m)); }
+  // tube
+  const tx = cw * 2.5, ys = y0 + 120 * sc, d = m => 58 * m * sc + 14; c.fillStyle = WAT; c.fillRect(cw * 2 + 6, ys, cw - 12, H - 52 - ys); ln(c, cw * 2 + 6, ys, W - 6, ys, '#0878c9', 2); for (const q of [cw * 2 + 6, W - 6]) ln(c, q, ys - 24, q, H - 52, '#2d3436', 2.5); ln(c, cw * 2 + 6, H - 52, W - 6, H - 52, '#2d3436', 2.5);
+  { const y = 9 * S.amp * sc * Math.cos(S.ph[2]); tube(c, tx, ys, d(S.m) + y, 62 * sc - y, ph ? 12 : 16, 16 + 20 * S.m * sc); }
+  ['සරල අවලම්බය', 'දුන්න සහ ස්කන්ධය', 'පරීක්ෂා නළය'].forEach((t, i) => { const k = cw * (i + .5); text(c, 'ABC'[i], k, H - 36, COL.x, 17, 'center', 800); text(c, t, k, H - 15, '#2c3e50', ph ? 11.5 : 15, 'center', 800); });
+  if (S.a) { const q = cw, s = -Math.sign(S.a), y = y0 + 62; arrow(c, q, y, q, y + s * (20 + 2.4 * Math.abs(S.a)), '#d63031', 5); halo(c, `a = ${nf(Math.abs(S.a), 1)}`, q, y - s * 13, '#d63031', fs, 'center'); }
+}
+function syncUI() {
+  for (const i of ['l', 'm', 'k', 'a', 'amp']) $(i).value = S[i]; show('lv', nf(S.l)); show('mv', nf(S.m)); show('kv', nf(S.k)); show('av', S.a ? `${nf(Math.abs(S.a), 1)} m s⁻² ${S.a > 0 ? 'ඉහළට' : 'පහළට'}` : '0'); show('ampv', ['', 'කුඩා', 'මධ්‍යම', 'වැඩි'][S.amp]); $('wat').checked = S.wat;
+  $('a').min = -Math.floor(S.g * 2) / 2; pick('g', S.g === 10 ? 'e' : S.g === 2.5 ? 'p' : 'm'); syncRev(); syncBar();
+}
+function update() {
+  const C = compute(), F = [S.wat || S.a ? 'T = 2π√(l/g′)' : 'T = 2π√(l/g)', 'T = 2π√(m/k)', S.a ? 'T = 2π√(m/Aρg′)' : 'T = 2π√(m/Aρg)'];
+  C.T.forEach((T, i) => { const f = !isFinite(T), d = Math.abs(T - 1) < 1e-3 ? 0 : T > 1 ? 1 : -1, e = $('R' + i); show('T' + i, qm(f ? 'දෝලනය නොවේ' : `${nf(T, 2)} s`)); show('F' + i, qm(F[i])); show('R' + i, S.rev ? (f ? '–' : d ? (d > 0 ? '▲ වැඩි වේ' : '▼ අඩු වේ') : '= වෙනස් නොවේ') : 'අනුමාන කරන්න'); e.className = S.rev && !f ? (d ? 'no' : 'yes') : ''; });
+  show('s0', `${nf(S.g, 2)} m s⁻²`); show('s1', `${nf(C.ge, 2)} m s⁻²`); show('s2', `${nf(C.gp, 2)} m s⁻²`); show('s3', `${nf(25 * C.e, 1)} cm`);
+  show('say', !S.rev ? 'වෙනස් කළ පසු එක් එක් ආවර්ත කාලය වැඩි වේ ද, අඩු වේ ද, නැතහොත් වෙනස් නොවේ ද? අනුමාන කර ධාවනය කරන්න.' : C.ge < 1e-6 ? 'නිදහසේ වැටෙන විට g′ = 0: අවලම්බය හා නළය දෝලනය නොවේ. දුන්න පමණක් දෝලනය වේ.' : 'දුන්නේ ආවර්ත කාලයට g බලපාන්නේ නැත. අවලම්බයට හා පරීක්ෂා නළයට g බලපායි. විස්තාරය (කුඩා නම්) කිසිවකට බලපාන්නේ නැත.');
+}
+wire2({}); rngs(Object.fromEntries(['l', 'm', 'k', 'a', 'amp'].map(i => [i, v => { S[i] = v; }])));
+document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { S.g = { e: 10, m: 10 / 6, p: 2.5 }[b.dataset.g]; S.a = Math.max(S.a, -S.g); syncUI(); }));
+$('wat').addEventListener('change', e => { S.wat = e.target.checked; syncUI(); }); $('gh').addEventListener('change', syncUI);
+PRESETS.moon(); window.CUR = 'moon'; window.sim = { S, K, advance, compute, draw, update, PRESETS }; start(update);
+
+</script>
+</body>
+</html>

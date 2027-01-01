@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>දුනු සම්බන්ධ කිරීම හා කැපීම (Q583–585, 588) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .sq.tall { display: inline-flex; align-items: stretch; vertical-align: middle; } .sq.tall svg { width: 11px; height: auto; flex: none; } .sq.tall > span { margin-left: 0; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; } .trio > div { border: 2px solid #d6d2ff; border-radius: 10px; padding: 8px 6px; text-align: center; font-weight: 800; min-width: 0; } .trio b { display: block; font-size: 20px; color: #0878c9; } .trio small { display: block; font-size: 13px; color: #636e72; } .trio span { font-size: 15px; }
+  @media (max-width: 720px) { .trio { gap: 5px; } .trio b { font-size: 16px; } .trio small { font-size: 11px; } .trio span { font-size: 12.5px; } }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q583–585, 588 · දෝලන</span></div>
+  <h1>දුනු කැපීම, ශ්‍රේණිගත හා සමාන්තරගත</h1>
+  <p class="sub">දුන්නක් කැපූ විට හෝ දුනු එකට සම්බන්ධ කළ විට දුනු නියතය හා ආවර්ත කාලය වෙනස් වන හැටි බලන්න.</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="cutp">Q583</button><button data-preset="car">Q584</button><button data-preset="trol">Q585</button><button data-preset="cut9">Q588</button></div>
+  <div class="modes"><button class="md" data-m="cut">දුන්න කැපීම</button><button class="md" data-m="sp">ශ්‍රේණිගත / සමාන්තරගත</button><button class="md" data-m="tro">ට්‍රොලිය</button><button class="md" data-m="car">මෝටර් රථය</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="full m-cut"><label for="n">සමාන කොටස් ගණන n = <span class="v" id="nv"></span> </label><input type="range" id="n" min="1" max="4" step="1"></div>
+<div class="btns m-cut"><button data-use="one">එක් කොටසක්</button><button data-use="par">සියල්ල සමාන්තරගතව</button></div>      <div class="full m-cut"><label for="mm">එල්ලූ ස්කන්ධය (m මෙන්) = <span class="v" id="mmv"></span> ගුණයක්</label><input type="range" id="mm" min="1" max="9" step="1"></div>
+      <div class="full m-sp"><label for="k1">k₁ = <span class="v" id="k1v"></span> N m⁻¹</label><input type="range" id="k1" min="50" max="400" step="50"></div>
+      <div class="full m-sp"><label for="k2">k₂ = <span class="v" id="k2v"></span> N m⁻¹</label><input type="range" id="k2" min="50" max="400" step="50"></div>
+      <div class="full m-sp"><label for="M">ස්කන්ධය = <span class="v" id="Mv"></span> kg</label><input type="range" id="M" min="1" max="3" step="1"></div>
+<div class="btns m-tro"><button data-one="0">දුනු දෙකම</button><button data-one="1">එක් දුන්නක් ඉවත් කරන්න</button></div>      <div class="full m-car"><label for="pas">මගීන්ගේ ස්කන්ධය = <span class="v" id="pasv"></span> kg</label><input type="range" id="pas" min="0" max="600" step="100"></div>
+
+      <div class="btns"><span class="note" style="margin:0">g = 10 m s⁻², π² = 10. දුනු සැහැල්ලු ය. විතති හා දෝලන පැහැදිලිව පෙනීමට විශාල කර ඇත.</span></div>
+    </div>
+    <div class="status ok" id="status"><div class="m-cut"><small>එක් කොටසක දුනු නියතය</small><span id="c0">–</span></div><div class="m-cut"><small>සමක දුනු නියතය</small><span id="c1">–</span></div><div class="m-cut"><small>නව ආවර්ත කාලය</small><span id="c2">–</span></div><div class="m-sp"><small>ශ්‍රේණිගත k</small><span id="p0">–</span></div><div class="m-sp"><small>සමාන්තරගත k</small><span id="p1">–</span></div><div class="m-sp"><small>ශ්‍රේණිගත T</small><span id="p2">–</span></div><div class="m-sp"><small>සමාන්තරගත T</small><span id="p3">–</span></div><div class="m-sp"><small>ශ්‍රේණිගත විතතිය</small><span id="p4">–</span></div><div class="m-sp"><small>සමාන්තරගත විතතිය</small><span id="p5">–</span></div><div class="m-tro"><small>දුනු දෙකේ සමක k</small><span id="o0">–</span></div><div class="m-tro"><small>දැන් සමක k</small><span id="o1">–</span></div><div class="m-tro"><small>නව ආවර්ත කාලය</small><span id="o2">–</span></div><div class="m-car"><small>දුනු හතරේ සමක k</small><span id="a0">–</span></div><div class="m-car"><small>එක් දුන්නක k</small><span id="a1">–</span></div><div class="m-car"><small>බඳ පහත් වන දුර</small><span id="a2">–</span></div><div class="m-car"><small>නව ආවර්ත කාලය</small><span id="a3">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="stick"><canvas id="cv" class="scene"></canvas><div class="bar"><button class="go" id="play"></button><button id="rst">⟲ මුලට</button><span style="flex:1"></span><button id="spd" title="වේගය"></button></div></div>
+    <div class="btns"><button class="solid" id="rev"></button></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q583</span>දුන්න කපා සමාන්තරගතව සම්බන්ධ කිරීම</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ඒකාකාර සැහැල්ලු දුන්නක <span class="mt"><i>m</i></span> ස්කන්ධයක් එල්ලූ විට ආවර්ත කාලය <span class="mt"><i>T</i></span> වේ. දුන්න සමාන කොටස් දෙකකට කපා, එම කොටස් දෙක සමාන්තරගතව සම්බන්ධ කර එම <span class="mt"><i>m</i></span> ස්කන්ධයම එල්ලූ විට ආවර්ත කාලය වන්නේ,</p><p>(1) <span class="mt"><span class="fr"><span><i>T</i></span><span>4</span></span></span>  (2) <span class="mt"><span class="fr"><span><i>T</i></span><span>2</span></span></span>  (3) <span class="mt"><span class="fr"><span><i>T</i></span><span><span class="sq">√<span>2</span></span></span></span></span>  (4) <span class="mt"><i>T</i></span>  (5) <span class="mt">2<i>T</i></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="cutp">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (2)</b></p><p>මුල් දුන්නේ දුනු නියතය <span class="mt"><i>k</i></span> නම්, එක් කොටසක දුනු නියතය <span class="mt">2<i>k</i></span> වේ.<br>කොටස් දෙක සමාන්තරගතව ඇති විට,<br></p><div class="l m"><span class="mt"><i>k</i>&#x27; = 2<i>k</i> + 2<i>k</i> = 4<i>k</i></span></div><div class="l m"><span class="mt"><i>T</i>&#x27; = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span>4<i>k</i></span></span></span></span> = <span class="fr"><span><i>T</i></span><span>2</span></span></span></div>එනම් <span class="mt"><i>m</i></span> නියත විට <span class="mt"><i>T</i> ∝ <span class="fr"><span>1</span><span><span class="sq">√<span><i>k</i></span></span></span></span></span> වේ. <span class="mt"><i>k</i></span> හතර ගුණයක් වූ විට <span class="mt"><i>T</i></span> අඩක් වේ.</div></details></div></details>
+<details><summary><span class="qtag">Q584</span>දුනු හතරක් මත මෝටර් රථ බඳ</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ස්කන්ධය <span class="mt">900<span class="tx">&nbsp;kg</span></span> වූ මෝටර් රථ බඳක් සර්වසම සිරස් දුනු හතරක් මත සමව රඳවා ඇත. බඳ මඳක් පහළට තල්ලු කර මුදා හළ විට එය ආවර්ත කාලය <span class="mt">0.6<span class="tx">&nbsp;s</span></span> වූ සිරස් දෝලනයක යෙදේ. (දුනුවල ස්කන්ධය හා ශක්ති හානි නොසලකන්න. <span class="mt">π<sup>2</sup> = 10</span>)<br>(i) දුනු හතරේ සමක දුනු නියතය සොයන්න.<br>(ii) එක් දුන්නක දුනු නියතය සොයන්න.<br>(iii) මුළු ස්කන්ධය <span class="mt">300<span class="tx">&nbsp;kg</span></span> වූ මගීන් පිරිසක් නැග්ග විට දුනු හතරටම භාරය සමව බෙදේ නම්, බඳ පහත් වන දුර සොයන්න.<br>(iv) මගීන් සිටින විට ආවර්ත කාලය වැඩි වේ ද, අඩු වේ ද? හේතුව ලියන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="car">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i)<br></p><div class="l m"><span class="mt"><i>k</i> = <span class="fr"><span>4π<sup>2</sup> <i>m</i></span><span><i>T</i><sup>2</sup></span></span> = <span class="fr"><span>4 × 10 × 900</span><span>(0.6)<sup>2</sup></span></span></span></div><div class="l m"><span class="mt"><i>k</i> = 1 × 10<sup>5</sup><span class="tx">&nbsp;N&nbsp;m</span><sup>−1</sup></span></div>(ii) දුනු හතර සමාන්තරගත නිසා,<div class="l m"><span class="mt">4<i>k</i><sub>1</sub> = 1 × 10<sup>5</sup></span></div><div class="l m"><span class="mt"><i>k</i><sub>1</sub> = 2.5 × 10<sup>4</sup><span class="tx">&nbsp;N&nbsp;m</span><sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><i>x</i> = <span class="fr"><span>300 × 10</span><span>1 × 10<sup>5</sup></span></span> = 0.03<span class="tx">&nbsp;m</span> = 3<span class="tx">&nbsp;cm</span></span></div>(iv) වැඩි වේ. <span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> හි <span class="mt"><i>k</i></span> නියතව පවතින අතර දෝලනය වන ස්කන්ධය <span class="mt"><i>m</i></span> වැඩි වන නිසා ය.</div></details></div></details>
+<details><summary><span class="qtag">Q585</span>ට්‍රොලියේ එක් දුන්නක් ඉවත් කිරීම</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>සුමට තිරස් තලයක් මත ඇති ට්‍රොලියක් සර්වසම සැහැල්ලු තිරස් දුනු දෙකක් අතර සම්බන්ධ කර ඇති විට ආවර්ත කාලය <span class="mt"><i>T</i></span> වේ. එක් දුන්නක් ඉවත් කළ විට ට්‍රොලියේ ආවර්ත කාලය වන්නේ,</p><p>(1) <span class="mt"><span class="fr"><span><i>T</i></span><span>2</span></span></span>  (2) <span class="mt"><span class="fr"><span><i>T</i></span><span><span class="sq">√<span>2</span></span></span></span></span>  (3) <span class="mt"><i>T</i></span>  (4) <span class="mt"><span class="sq">√<span>2</span></span>&nbsp;<i>T</i></span>  (5) <span class="mt">2<i>T</i></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="trol">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><p>දුනු දෙකක් අතර ඇති විට,<br></p><div class="l m"><span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span>2<i>k</i></span></span></span></span></span></div>එක් දුන්නක් ඉවත් කළ විට,<div class="l m"><span class="mt"><i>T</i>&#x27; = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span> = <span class="sq">√<span>2</span></span>&nbsp;<i>T</i></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q588</span>දුන්නේ කොටසක 9m ස්කන්ධයක්</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ඒකාකාර සැහැල්ලු දුන්නක <span class="mt"><i>m</i></span> ස්කන්ධයක් එල්ලූ විට ආවර්ත කාලය <span class="mt"><i>T</i></span> වේ. දුන්න සමාන කොටස් හතරකට කපා, ඉන් එක් කොටසක <span class="mt">9<i>m</i></span> ස්කන්ධයක් එල්ලූ විට ආවර්ත කාලය වන්නේ,</p><p>(1) <span class="mt"><span class="fr"><span><i>T</i></span><span>2</span></span></span>  (2) <span class="mt"><span class="fr"><span>3<i>T</i></span><span>2</span></span></span>  (3) <span class="mt"><span class="fr"><span>9<i>T</i></span><span>4</span></span></span>  (4) <span class="mt">3<i>T</i></span>  (5) <span class="mt">6<i>T</i></span></p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="cut9">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (2)</b></p><p>මුල් දුන්නේ දුනු නියතය <span class="mt"><i>k</i></span> නම්, එක් කොටසක දුනු නියතය <span class="mt">4<i>k</i></span> වේ.<br><span class="mt"><i>T</i> ∝ <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> නිසා,</p><div class="l m"><span class="mt"><span class="fr"><span><i>T</i>&#x27;</span><span><i>T</i></span></span> = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>9<i>m</i></span><span>4<i>k</i></span></span> × <span class="fr"><span><i>k</i></span><span><i>m</i></span></span></span></span> = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>9</span><span>4</span></span></span></span> = <span class="fr"><span>3</span><span>2</span></span></span></div><div class="l m"><span class="mt"><i>T</i>&#x27; = <span class="fr"><span>3<i>T</i></span><span>2</span></span></span></div></div></details></div></details>
+</div>
+<script>
+const QN = {"cutp": 583, "car": 584, "trol": 585, "cut9": 588};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// Day 23 additions to the Day 22 common.js. Pages supply advance(dt), reset(), syncUI(), draw(), update().
+const TT = q => Math.sqrt(40 * q);                       // T = 2π√q with π² = 10
+step = function (dt) { if (!K.run) return; dirty = true; advance(dt * K.speed); };
+const qm = v => S.rev ? v : '?';
+const MASS = '#f1e7d1', BOB = '#a29bfe', WAT = '#cfe6fa';
+function ceiling(c, x1, x2, y) { ln(c, x1, y, x2, y, '#2d3436', 3); for (let x = x1 + 5; x < x2; x += 11) ln(c, x, y, x + 7, y - 8, '#636e72', 1.3); }
+function zig(c, x1, y1, x2, y2, n = 10, r = 9, col = '#636e72', w = 2.3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = Math.min(8, L * 0.12);
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function block(c, x, y, w, h, t, fill = MASS) { c.fillStyle = fill; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - w / 2, y, w, h); c.strokeRect(x - w / 2, y, w, h); if (t) text(c, t, x, y + h / 2, '#2d3436', 14, 'center', 800); }
+function ball(c, x, y, r, fill = BOB, line = '#2d3436') { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function force(c, x, y, dy, col, t, side = 1) { if (Math.abs(dy) < 4) return; harrow(c, x, y, x, y + dy, col, 5); halo(c, t, x + side * 9, y + dy * 0.6, col, 16, side > 0 ? 'left' : 'right'); }
+// double arrow with a label; vertical when x1 === x2
+function dim(c, x1, y1, x2, y2, t, col, side = 1) { if (Math.hypot(x2 - x1, y2 - y1) < 5) return; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; arrow(c, mx, my, x1, y1, col, 2); arrow(c, mx, my, x2, y2, col, 2); if (x1 === x2) halo(c, t, x1 + side * 8, my, col, 15, side > 0 ? 'left' : 'right'); else halo(c, t, mx, my - 13, col, 15, 'center'); }
+// test tube floating upright: liquid surface at y = ys, depth d px below it
+function tube(c, x, ys, d, top, r, sand) {
+  const b = ys + d, path = () => { c.beginPath(); c.moveTo(x - r, ys - top); c.lineTo(x - r, b - r); c.arc(x, b - r, r, Math.PI, 0, true); c.lineTo(x + r, ys - top); };
+  path(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); c.save(); path(); c.clip(); c.fillStyle = '#d9c38a'; c.fillRect(x - r, b - sand, 2 * r, sand); c.restore(); path(); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.stroke();
+}
+const modes = m => { document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === m)); document.querySelectorAll('[class*="m-"]').forEach(e => { const l = [...e.classList].filter(k => k.startsWith('m-')); if (l.length) e.classList.toggle('hide', !l.includes('m-' + m)); }); };
+function wire2(first) {
+  wireBar(); if ($('rst')) $('rst').addEventListener('click', () => { K.run = false; reset(); syncUI(); });
+  if ($('rev')) $('rev').addEventListener('click', () => { S.rev = !S.rev; syncUI(); });
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = first[b.dataset.m]; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { Object.assign(S, JSON.parse(b.dataset.set)); K.run = false; reset(); syncUI(); }));
+}
+function syncRev() { if ($('rev')) { $('rev').textContent = S.rev ? 'පිළිතුර සඟවන්න' : '👁 පිළිතුර පෙන්වන්න'; $('rev').classList.toggle('solid', !S.rev); } }
+const pick = (at, v) => document.querySelectorAll(`[data-${at}]`).forEach(b => b.classList.toggle('on', b.dataset[at] === String(v)));
+
+// left = first system, right = changed system; T of each from its equivalent spring constant
+const S = { mode: 'cut', n: 2, use: 'par', mm: 1, k1: 100, k2: 400, M: 2, one: false, pas: 0, ph: [0, 0], rev: false };
+function reset() { S.ph = [0, 0]; }
+const put = o => { Object.assign(S, { rev: false }, o); K.speed = 1; reset(); };
+const PRESETS = { cutp: () => put({ mode: 'cut', n: 2, use: 'par', mm: 1 }), cut9: () => put({ mode: 'cut', n: 4, use: 'one', mm: 9 }), car: () => put({ mode: 'car', pas: 300 }), trol: () => put({ mode: 'tro', one: true }), sp: () => put({ mode: 'sp', k1: 100, k2: 400, M: 2, rev: true }) };
+function compute() {
+  if (S.mode === 'cut') { const k = 40, kk = S.use === 'one' ? S.n * k : S.n * S.n * k; return { k: [k, kk], T: [1, TT(S.mm / kk)] }; }
+  if (S.mode === 'tro') { const kk = S.one ? 40 : 80; return { k: [80, kk], T: [TT(2 / 80), TT(2 / kk)] }; }
+  if (S.mode === 'sp') { const s = S.k1 * S.k2 / (S.k1 + S.k2), p = S.k1 + S.k2; return { k: [s, p], T: [TT(S.M / s), TT(S.M / p)] }; }
+  return { k: [1e5, 1e5], T: [0.6, TT((900 + S.pas) / 1e5)], d: S.pas * 10 / 1e5 * 100 };
+}
+function advance(dt) { compute().T.forEach((T, i) => { S.ph[i] += PI2 * dt / T; }); }
+const cS = canvas('cv', w => w < 560 ? 330 : 400);
+function draw() {
+  const c = cS.ctx, { W, H } = cS, ph = W < 560, C = compute(), y0 = 52, osc = S.ph.map(Math.cos), cap = (t, x, col = '#2c3e50') => text(c, t, x, 20, col, ph ? 13 : 16, 'center', 800), foot = (t, x) => halo(c, t, x, H - 16, COL.x, ph ? 14 : 17, 'center');
+  c.clearRect(0, 0, W, H); ln(c, W / 2, 10, W / 2, H - 8, '#dfe6e9', 2);
+  const kt = i => S.rev ? nf(C.k[i], 1) : '?';
+  if (S.mode === 'cut') {
+    const N = 16, len = (H - 190) * 0.72, ex = 34, x = W / 4, a = 15, y = y0 + len + ex + a * osc[0]; cap('මුල් දුන්න', x); ceiling(c, x - 46, x + 46, y0); zig(c, x, y0, x, y, N, 10); block(c, x, y, 42, 36, 'm'); foot('k, T', x);
+    const X = W * 0.75, pl = len / S.n, cnt = S.use === 'one' ? 1 : S.n, e2 = ex * Math.min(2.2, 40 * S.mm / C.k[1]), Y = y0 + pl + e2 + Math.min(a, pl * 0.25) * osc[1], gap = ph ? 24 : 34, bw = 42 + (Math.cbrt(S.mm) - 1) * 26;
+    cap(S.use === 'one' ? `කොටස් ${S.n} න් එකක්` : `කොටස් ${S.n} සමාන්තරගතව`, X); ceiling(c, X - 62, X + 62, y0); for (let i = 0; i < cnt; i++) zig(c, X + (i - (cnt - 1) / 2) * gap, y0, X + (i - (cnt - 1) / 2) * gap, Y, Math.round(N / S.n), 9); if (cnt > 1) ln(c, X - (cnt - 1) / 2 * gap - 8, Y, X + (cnt - 1) / 2 * gap + 8, Y, '#2d3436', 4); block(c, X, Y + (cnt > 1 ? 2 : 0), bw, bw * 0.85, S.mm > 1 ? nf(S.mm) + 'm' : 'm');
+    if (S.use === 'one') for (let i = 1; i < S.n; i++) { const q = y0 + 26 + (i - 1) * (pl * 0.5 + 12); zig(c, W - 16, q, W - 16, q + pl * 0.5, 4, 6, '#c8d0d6'); }
+    foot(S.rev ? `${nf(C.k[1] / 40)}k, ${frT(C.T[1])}` : 'T′ = ?', X);
+  } else if (S.mode === 'sp') {
+    const x = W / 4, e1 = S.M * 1000 / S.k1, e2 = S.M * 1000 / S.k2, p = Math.min(2.4, 90 / (e1 + e2)), n = ph ? 62 : 82, d = 12 * osc[0], t1 = e1 / (e1 + e2), yj = y0 + n * .8 + e1 * p + d * t1, y = yj + n * .8 + e2 * p + d * (1 - t1); cap('ශ්‍රේණිගත', x); ceiling(c, x - 46, x + 46, y0); zig(c, x, y0, x, yj, 8, 10, '#0878c9'); dot(c, x, yj, 5, '#2d3436'); zig(c, x, yj, x, y, 8, 10, '#c2185b'); halo(c, 'k_1', x + 17, (y0 + yj) / 2, '#0878c9', 16); halo(c, 'k_2', x + 17, (yj + y) / 2, '#c2185b', 16); block(c, x, y, 46, 34, `${S.M} kg`); foot(S.rev ? `k = ${kt(0)}, T = ${nf(C.T[0], 2)} s` : 'T = ?', x);
+    const X = W * 0.75, ep = S.M * 1000 / C.k[1], Y = y0 + n * 1.2 + ep * p + 12 * osc[1]; cap('සමාන්තරගත', X); ceiling(c, X - 58, X + 58, y0); zig(c, X - 32, y0, X - 32, Y, 9, 10, '#0878c9'); zig(c, X + 32, y0, X + 32, Y, 9, 10, '#c2185b'); halo(c, 'k_1', X - 48, y0 + 44, '#0878c9', 16, 'right'); halo(c, 'k_2', X + 47, y0 + 44, '#c2185b', 16); ln(c, X - 44, Y, X + 44, Y, '#2d3436', 4); block(c, X, Y + 2, 46, 34, `${S.M} kg`); foot(S.rev ? `k = ${kt(1)}, T = ${nf(C.T[1], 2)} s` : 'T = ?', X);
+  } else if (S.mode === 'tro') {
+    c.clearRect(0, 0, W, H); [[0, false, H * 0.4, 'දුනු දෙකක් අතර'], [1, S.one, H * 0.86, S.one ? 'එක් දුන්නක් ඉවත් කළ විට' : 'දුනු දෙකක් අතර']].forEach(([i, one, fl, t]) => { const x = W / 2 + osc[i] * W * 0.09; text(c, t, W / 2, fl - 102, '#2c3e50', 15, 'center', 800); ln(c, 16, fl, W - 16, fl, '#2d3436', 3); ln(c, 18, fl, 18, fl - 60, '#2d3436', 4); ln(c, W - 18, fl, W - 18, fl - 60, '#2d3436', 4); zig(c, 18, fl - 32, x - 34, fl - 32, 13, 10); if (!one) zig(c, x + 34, fl - 32, W - 18, fl - 32, 13, 10); block(c, x, fl - 50, 68, 36, 'm'); for (const d of [-20, 20]) ball(c, x + d, fl - 8, 7, '#fff'); ln(c, W / 2, fl, W / 2, fl + 9, COL.x, 2.5); halo(c, i === 0 ? 'T' : S.rev ? frT(C.T[1] / C.T[0]) : '?', W / 2, fl + 23, COL.x, 17, 'center'); });
+  } else {
+    [0, 1].forEach(i => { const x = W * (i ? .75 : .25), fl = H - 50, p = ph ? 7 : 9, dy = (i ? C.d : 0) * p + 9 * osc[i], top = fl - 62 + dy, w = W * 0.2; cap(i ? `මගීන් ${S.pas} kg` : 'මගීන් නැත', x); ln(c, x - W * .24, fl, x + W * .24, fl, '#2d3436', 3); for (let j = 0; j < 4; j++) zig(c, x + (j - 1.5) * w * 0.5, fl, x + (j - 1.5) * w * 0.5, top, 7, 7);
+      c.fillStyle = '#a9cfe9'; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - w * .62, top - 44); c.lineTo(x - w * .38, top - 84); c.lineTo(x + w * .42, top - 84); c.lineTo(x + w * .68, top - 44); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#6c5ce7'; c.beginPath(); c.roundRect(x - w, top - 46, 2 * w, 46, 9); c.fill(); c.stroke(); if (i) for (let j = 0; j < Math.round(S.pas / 100); j++) ball(c, x - w * .32 + j * w * .125, top - 58, ph ? 4 : 7, '#f1c27d'); text(c, i ? `${900 + S.pas} kg` : '900 kg', x, top - 23, '#fff', 15, 'center', 800);
+      foot(i ? (S.rev ? `T = ${nf(C.T[1], 2)} s` : 'T = ?') : 'T = 0.6 s', x); });
+  }
+}
+const frT = r => { for (const [v, t] of [[1, 'T'], [.5, 'T/2'], [.25, 'T/4'], [1 / 3, 'T/3'], [1.5, '3T/2'], [2, '2T'], [3, '3T'], [.75, '3T/4'], [Math.SQRT2, '√2 T'], [Math.SQRT1_2, 'T/√2']]) if (Math.abs(r - v) < 1e-3) return t; return nf(r, 2) + ' T'; };
+function syncUI() { modes(S.mode); for (const i of ['n', 'mm', 'k1', 'k2', 'M', 'pas']) { $(i).value = S[i]; show(i + 'v', nf(S[i])); } pick('use', S.use); pick('one', S.one ? 1 : 0); syncRev(); syncBar(); }
+function update() {
+  const C = compute(), r = C.T[1] / C.T[0];
+  if (S.mode === 'cut') { show('c0', qm(`${S.n}k`)); show('c1', qm(`${nf(C.k[1] / 40)}k`)); show('c2', qm(frT(r))); show('say', S.rev ? (S.use === 'one' ? `එක් කොටසක දුනු නියතය ${S.n}k. T′/T = √(${nf(S.mm)}/${S.n}) = ${nf(r, 2)}` : `එක් කොටසක දුනු නියතය ${S.n}k. සමාන්තරගතව ${S.n} × ${S.n}k = ${S.n * S.n}k. T′/T = √(${nf(S.mm)}/${S.n * S.n}) = ${nf(r, 2)}`) : 'දුන්න කෙටි කළ විට එහි දුනු නියතය වැඩි වේ ද, අඩු වේ ද? නව ආවර්ත කාලය අනුමාන කරන්න.'); }
+  else if (S.mode === 'sp') { show('p0', qm(`${nf(C.k[0], 1)} N m⁻¹`)); show('p1', qm(`${nf(C.k[1], 1)} N m⁻¹`)); show('p2', qm(`${nf(C.T[0], 2)} s`)); show('p3', qm(`${nf(C.T[1], 2)} s`)); show('p4', qm(`${nf(S.M * 1000 / C.k[0], 1)} cm`)); show('p5', qm(`${nf(S.M * 1000 / C.k[1], 1)} cm`)); show('say', S.rev ? 'ශ්‍රේණිගත: 1/k = 1/k₁ + 1/k₂, k අඩු වේ. සමාන්තරගත: k = k₁ + k₂, k වැඩි වේ.' : 'වඩා සෙමින් දෝලනය වන්නේ කුමන පද්ධතිය ද?'); }
+  else if (S.mode === 'tro') { show('o0', '2k'); show('o1', qm(S.one ? 'k' : '2k')); show('o2', qm(frT(r))); show('say', S.rev ? (S.one ? 'සමක දුනු නියතය 2k සිට k දක්වා අඩු වේ. T ∝ 1/√k නිසා T′ = √2 T.' : 'දුනු දෙකම ට්‍රොලිය එකම දිශාවට තල්ලු කරයි හා අදියි: k + k = 2k.') : 'එක් දුන්නක් ඉවත් කළ විට ට්‍රොලිය වේගයෙන් ද, සෙමින් ද දෝලනය වන්නේ?'); }
+  else { show('a0', '1 × 10⁵ N m⁻¹'); show('a1', qm('2.5 × 10⁴ N m⁻¹')); show('a2', qm(`${nf(C.d, 1)} cm`)); show('a3', qm(`${nf(C.T[1], 2)} s`)); show('say', S.rev ? (S.pas ? 'k නියත ය. දෝලනය වන ස්කන්ධය වැඩි නිසා T වැඩි වේ.' : 'මගීන් එකතු කරන්න.') : 'මගීන් සිටින විට T වැඩි වේ ද, අඩු වේ ද?'); }
+}
+wire2({ cut: 'cutp', sp: 'sp', tro: 'trol', car: 'car' }); rngs(Object.fromEntries(['n', 'mm', 'k1', 'k2', 'M', 'pas'].map(i => [i, v => { S[i] = v; }])));
+document.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => { S.use = b.dataset.use; syncUI(); })); document.querySelectorAll('[data-one]').forEach(b => b.addEventListener('click', () => { S.one = b.dataset.one === '1'; reset(); syncUI(); }));
+PRESETS.cutp(); window.CUR = 'cutp'; window.sim = { S, K, advance, compute, draw, update, PRESETS }; start(update);
+
+</script>
+</body>
+</html>

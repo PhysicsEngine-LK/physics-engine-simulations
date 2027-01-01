@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>විශේෂ අවලම්බ (Q591, 592, 598) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .sq.tall { display: inline-flex; align-items: stretch; vertical-align: middle; } .sq.tall svg { width: 11px; height: auto; flex: none; } .sq.tall > span { margin-left: 0; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; } .trio > div { border: 2px solid #d6d2ff; border-radius: 10px; padding: 8px 6px; text-align: center; font-weight: 800; min-width: 0; } .trio b { display: block; font-size: 20px; color: #0878c9; } .trio small { display: block; font-size: 13px; color: #636e72; } .trio span { font-size: 15px; }
+  @media (max-width: 720px) { .trio { gap: 5px; } .trio b { font-size: 16px; } .trio small { font-size: 11px; } .trio span { font-size: 12.5px; } }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q591, 592, 598 · දෝලන</span></div>
+  <h1>විශේෂ අවලම්බ – ඇණය, කාන්දු වන ගෝලය සහ ශක්තිය</h1>
+  <p class="sub">තන්තුව ඇණයේ ගැටෙන විට හා ගෝලයෙන් ජලය කාන්දු වන විට ආවර්ත කාලයට කුමක් වේ ද?</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="sho">Q591</button><button data-preset="nail">Q592</button><button data-preset="leak">Q598</button></div>
+  <div class="modes"><button class="md" data-m="nail">ඇණයේ ගැටෙන අවලම්බය</button><button class="md" data-m="leak">ජලය කාන්දු වන ගෝලය</button><button class="md" data-m="sho">වේගය හා ශක්තිය</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="full m-nail"><label for="l">අවලම්බයේ දිග = <span class="v" id="lv"></span> cm</label><input type="range" id="l" min="40" max="100" step="4"></div>
+      <div class="full m-nail"><label for="d">P සිට ඇණයට දුර = <span class="v" id="dv"></span> cm</label><input type="range" id="d" min="0" max="90" step="4"></div>
+      <div class="full m-leak"><label for="lev">ඉවත් වූ ජලය (ගෝලයේ උසින්) = <span class="v" id="levv"></span> %</label><input type="range" id="lev" min="0" max="100" step="1"></div>
+      <div class="full m-sho"><label for="L">දිග l = <span class="v" id="Lv"></span> m</label><input type="range" id="L" min="0.4" max="2.5" step="0.1"></div>
+      <div class="full m-sho"><label for="m">ගෝලයේ ස්කන්ධය = <span class="v" id="mv"></span> kg</label><input type="range" id="m" min="0.1" max="0.5" step="0.1"></div>
+      <div class="full m-sho"><label for="A">විස්තාරය A = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="1" max="6" step="1"></div>
+
+      <div class="btns"><span class="note" style="margin:0">g = 10 m s⁻², π² = 10. දෝලන කුඩා ය; පැහැදිලිව පෙනීමට විශාල කර ඇත. කුහර ගෝලය: අරය 5 cm, පිරී ඇති විට ජලයේ ස්කන්ධය ගෝලයේ ස්කන්ධය මෙන් 4 ගුණයකි.</span></div>
+    </div>
+    <div class="status ok" id="status"><div class="m-nail"><small>සම්පූර්ණ දිගට T₁</small><span id="n0">–</span></div><div class="m-nail"><small>ඇණයට පහළ දිග</small><span id="n1">–</span></div><div class="m-nail"><small>එම දිගට T₂</small><span id="n2">–</span></div><div class="m-nail"><small>එක් සම්පූර්ණ දෝලනයක කාලය</small><span id="n3">–</span></div><div class="m-leak"><small>G, කේන්ද්‍රයට පහළින්</small><span id="k0">–</span></div><div class="m-leak"><small>අවලම්බයේ දිග l</small><span id="k1">–</span></div><div class="m-leak"><small>ආවර්ත කාලය T</small><span id="k2">–</span></div><div class="m-sho"><small>ω = √(g/l)</small><span id="e0">–</span></div><div class="m-sho"><small>ආවර්ත කාලය T</small><span id="e1">–</span></div><div class="m-sho"><small>දැන් වේගය</small><span id="e2">–</span></div><div class="m-sho"><small>උපරිම වේගය</small><span id="e3">–</span></div><div class="m-sho"><small>උපරිම චා.ශ.</small><span id="e4">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="duo"><canvas id="cv" class="scene"></canvas><canvas id="cg" class="scene"></canvas></div>
+    <div class="bar"><button class="go" id="play"></button><button id="rst">⟲ මුලට</button><span style="flex:1"></span><button id="spd" title="වේගය"></button></div>
+    <div class="btns"><button class="solid" id="rev"></button></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q591</span>ගෝලයේ උපරිම වේගය හා චා.ශ.</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>දිග <span class="mt">2.5<span class="tx">&nbsp;m</span></span> වූ සරල අවලම්බයක ගෝලයේ ස්කන්ධය <span class="mt">0.2<span class="tx">&nbsp;kg</span></span> කි. ගෝලය සමතුලිතතා පිහිටුමේ සිට <span class="mt">5<span class="tx">&nbsp;cm</span></span> ක් පැත්තකට ගෙන මුදා හරිනු ලැබේ. එහි චලිතය ස.අ.ච.යක් ලෙස සලකන්න.<br>(i) කෝණික සංඛ්‍යාතය සොයන්න.<br>(ii) ගෝලයේ උපරිම වේගය සොයන්න.<br>(iii) ගෝලයේ උපරිම චාලක ශක්තිය සොයන්න. එය ලැබෙන්නේ කුමන පිහිටුමේ දී ද?</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="sho">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) සරල අවලම්බයක් සඳහා <span class="mt">ω<sup>2</sup> = <span class="fr"><span><i>g</i></span><span><i>l</i></span></span></span> වේ.</p><div class="l m"><span class="mt">ω<sup>2</sup> = <span class="fr"><span>10</span><span>2.5</span></span> = 4</span></div><div class="l m"><span class="mt">ω = 2<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup></span></div>(ii)<div class="l m"><span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> = <i>A</i>ω = 0.05 × 2 = 0.1<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span></div>(iii)<div class="l m"><span class="mt"><span class="tx">චා.ශ.</span> = <span class="fr"><span>1</span><span>2</span></span> × 0.2 × (0.1)<sup>2</sup> = 1 × 10<sup>−3</sup><span class="tx">&nbsp;J</span></span></div>එය ලැබෙන්නේ ගෝලය සමතුලිතතා පිහිටුම පසු කරන විට ය.</div></details></div></details>
+<details><summary><span class="qtag">Q592</span>ඇණයේ ගැටෙන අවලම්බය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><img class="qi" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMzAgMzEwIiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjMxMCI+PGxpbmUgeDE9IjkwLjAiIHkxPSIzNS4wIiB4Mj0iMjEwLjAiIHkyPSIzNS4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjkwLjAiIHkxPSIzNS4wIiB4Mj0iOTguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMDAuMCIgeTE9IjM1LjAiIHgyPSIxMDguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMTAuMCIgeTE9IjM1LjAiIHgyPSIxMTguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMjAuMCIgeTE9IjM1LjAiIHgyPSIxMjguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxMzAuMCIgeTE9IjM1LjAiIHgyPSIxMzguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNDAuMCIgeTE9IjM1LjAiIHgyPSIxNDguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNTAuMCIgeTE9IjM1LjAiIHgyPSIxNTguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNjAuMCIgeTE9IjM1LjAiIHgyPSIxNjguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNzAuMCIgeTE9IjM1LjAiIHgyPSIxNzguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxODAuMCIgeTE9IjM1LjAiIHgyPSIxODguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxOTAuMCIgeTE9IjM1LjAiIHgyPSIxOTguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyMDAuMCIgeTE9IjM1LjAiIHgyPSIyMDguMCIgeTI9IjI3LjAiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNTAuMCIgeTE9IjM1LjAiIHgyPSIxMDAuNSIgeTI9IjI0OS40IiBzdHJva2U9IiM4YThhOGEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtZGFzaGFycmF5PSI2LDUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIxNTAuMCIgeTE9IjM1LjAiIHgyPSIxNTAuMCIgeTI9IjI1NS4wIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTUwLjAiIHkxPSIxNzUuOCIgeDI9IjE3OS4zIiB5Mj0iMjQ5LjQiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYsNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTAwLjUiIGN5PSIyNDkuNCIgcj0iOS4wIiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjOGE4YThhIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxjaXJjbGUgY3g9IjE3OS4zIiBjeT0iMjQ5LjQiIHI9IjkuMCIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48Y2lyY2xlIGN4PSIxNTAuMCIgY3k9IjI1NS4wIiByPSIxMC4wIiBmaWxsPSIjZjFlN2QxIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS44Ii8+PGNpcmNsZSBjeD0iMTU1LjAiIGN5PSIxNzUuOCIgcj0iNSIgZmlsbD0iIzYyMjVlNiIvPjx0ZXh0IHg9IjE2Ni4wIiB5PSIxNzUuOCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJzdGFydCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzYyMjVlNiI+TjwvdGV4dD48dGV4dCB4PSIxNjQuMCIgeT0iNDkuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXN0eWxlPSJpdGFsaWMiIHRleHQtYW5jaG9yPSJzdGFydCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+UDwvdGV4dD48bGluZSB4MT0iMjEyLjAiIHkxPSIzNS4wIiB4Mj0iMjUzLjAiIHkyPSIzNS4wIiBzdHJva2U9IiM4YThhOGEiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNiw1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMTkwLjAiIHkxPSIxNzUuOCIgeDI9IjI1My4wIiB5Mj0iMTc1LjgiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIyNDUuMCIgeTE9IjEwNS40IiB4Mj0iMjQ1LjAiIHkyPSI0Mi4yIiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjI0NS4wLDM1LjAgMjQwLjksNDQuMCAyNDkuMSw0NC4wIiBmaWxsPSIjMWExYTFhIi8+PGxpbmUgeDE9IjI0NS4wIiB5MT0iMTA1LjQiIHgyPSIyNDUuMCIgeTI9IjE2OC42IiBzdHJva2U9IiMxYTFhMWEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cG9seWdvbiBwb2ludHM9IjI0NS4wLDE3NS44IDI0OS4xLDE2Ni44IDI0MC45LDE2Ni44IiBmaWxsPSIjMWExYTFhIi8+PHRleHQgeD0iMjUzLjAiIHk9IjEwNS40IiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIHRleHQtYW5jaG9yPSJzdGFydCIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgZmlsbD0iIzFhMWExYSI+NjQgY208L3RleHQ+PGxpbmUgeDE9IjQyLjAiIHkxPSIzNS4wIiB4Mj0iODguMCIgeTI9IjM1LjAiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI0Mi4wIiB5MT0iMjU1LjAiIHgyPSI4Ni41IiB5Mj0iMjU1LjAiIHN0cm9rZT0iIzhhOGE4YSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI2LDUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI1MC4wIiB5MT0iMTQ1LjAiIHgyPSI1MC4wIiB5Mj0iNDIuMiIgc3Ryb2tlPSIjMWExYTFhIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI1MC4wLDM1LjAgNDYuMCw0NC4wIDU0LjAsNDQuMCIgZmlsbD0iIzFhMWExYSIvPjxsaW5lIHgxPSI1MC4wIiB5MT0iMTQ1LjAiIHgyPSI1MC4wIiB5Mj0iMjQ3LjgiIHN0cm9rZT0iIzFhMWExYSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iNTAuMCwyNTUuMCA1NC4wLDI0Ni4wIDQ2LjAsMjQ2LjAiIGZpbGw9IiMxYTFhMWEiLz48dGV4dCB4PSI0NC4wIiB5PSIxNDUuMCIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmIiBmb250LXNpemU9IjE1IiB0ZXh0LWFuY2hvcj0iZW5kIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiBmaWxsPSIjMWExYTFhIj4xIG08L3RleHQ+PC9zdmc+" alt=""><p>දිග <span class="mt">1<span class="tx">&nbsp;m</span></span> වූ සරල අවලම්බයක් <span class="mt"><i>P</i></span> ලක්ෂ්‍යයෙන් එල්ලා ඇත. <span class="mt"><i>P</i></span> ට <span class="mt">64<span class="tx">&nbsp;cm</span></span> ක් සිරස්ව පහළින් <span class="mt"><i>N</i></span> කුඩා ඇණයක් සවි කර ඇත. ගෝලය මඳක් වමට ගෙන මුදා හළ විට, එය සිරස් පිහිටුම පසු කරන විට තන්තුව ඇණයේ ගැටී, ඉන්පසු ගෝලය <span class="mt"><i>N</i></span> වටා දකුණු පැත්තට පැද්දේ. දෝලන කුඩා බව සලකන්න. (<span class="mt">π<sup>2</sup> = 10</span>)<br>(i) ඇණය නොතිබුණේ නම් අවලම්බයේ ආවර්ත කාලය සොයන්න.<br>(ii) ගෝලය <span class="mt"><i>N</i></span> වටා පැද්දෙන විට අවලම්බයේ දිග සොයා, එම දිග ඇති සරල අවලම්බයක ආවර්ත කාලය සොයන්න.<br>(iii) ඇණය ඇති විට ගෝලයේ එක් සම්පූර්ණ දෝලනයකට ගතවන කාලය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="nail">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) </p><div class="l m"><span class="mt"><i>T</i><sub>1</sub><sup>2</sup> = <span class="fr"><span>4π<sup>2</sup> <i>l</i></span><span><i>g</i></span></span> = <span class="fr"><span>4 × 10 × 1</span><span>10</span></span> = 4</span></div><div class="l m"><span class="mt"><i>T</i><sub>1</sub> = 2<span class="tx">&nbsp;s</span></span></div>(ii)<div class="l m"><span class="mt"><i>l</i>&#x27; = 100 − 64 = 36<span class="tx">&nbsp;cm</span></span></div><div class="l m"><span class="mt"><i>T</i><sub>2</sub><sup>2</sup> = <span class="fr"><span>4 × 10 × 0.36</span><span>10</span></span> = 1.44</span></div><div class="l m"><span class="mt"><i>T</i><sub>2</sub> = 1.2<span class="tx">&nbsp;s</span></span></div>(iii) වම් පැත්තේ චලිතය, දිග <span class="mt">1<span class="tx">&nbsp;m</span></span> අවලම්බයේ දෝලනයකින් අඩකි. දකුණු පැත්තේ චලිතය, දිග <span class="mt">36<span class="tx">&nbsp;cm</span></span> අවලම්බයේ දෝලනයකින් අඩකි.<div class="l m"><span class="mt"><i>T</i> = <span class="fr"><span><i>T</i><sub>1</sub></span><span>2</span></span> + <span class="fr"><span><i>T</i><sub>2</sub></span><span>2</span></span> = 1 + 0.6 = 1.6<span class="tx">&nbsp;s</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q598</span>ජලය කාන්දු වන ගෝලය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>ජලයෙන් සම්පූර්ණයෙන් පිරවූ කුහර ගෝලයක් සරල අවලම්බයක ගෝලය ලෙස යොදා ඇත. ගෝලයේ පතුලේ ඇති කුඩා සිදුරකින් ජලය සෙමින් ඉවත් වේ. ජලය සම්පූර්ණයෙන්ම ඉවත් වන තෙක් අවලම්බයේ ආවර්ත කාලය,</p><p>(1) නියතව පවතී.  (2) දිගටම වැඩි වේ.</p><p>(3) දිගටම අඩු වේ.  (4) පළමුව වැඩි වී පසුව අඩු වේ.</p><p>(5) පළමුව අඩු වී පසුව වැඩි වේ.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="leak">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (4)</b></p><p>අවලම්බයේ දිග මනින්නේ එල්ලුම් ලක්ෂ්‍යයේ සිට ගෝලයේ හා ජලයේ පොදු ගුරුත්ව කේන්ද්‍රයට ය.<br>ගෝලය ජලයෙන් පිරී ඇති විට ගුරුත්ව කේන්ද්‍රය ගෝලයේ කේන්ද්‍රයේ ඇත. ජල මට්ටම පහළ යන විට ගුරුත්ව කේන්ද්‍රය පළමුව පහළට ගමන් කරයි. එබැවින් <span class="mt"><i>l</i></span> හා <span class="mt"><i>T</i></span> වැඩි වේ.<br>ජලය ඉතා සුළු ප්‍රමාණයක් ඉතිරි වූ විට ගුරුත්ව කේන්ද්‍රය නැවත ඉහළට ගමන් කර, ජලය සම්පූර්ණයෙන් ඉවත් වූ විට ගෝලයේ කේන්ද්‍රයට පැමිණේ. එබැවින් <span class="mt"><i>l</i></span> හා <span class="mt"><i>T</i></span> අඩු වේ.</p></div></details></div></details>
+</div>
+<script>
+const QN = {"sho": 591, "nail": 592, "leak": 598};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// Day 23 additions to the Day 22 common.js. Pages supply advance(dt), reset(), syncUI(), draw(), update().
+const TT = q => Math.sqrt(40 * q);                       // T = 2π√q with π² = 10
+step = function (dt) { if (!K.run) return; dirty = true; advance(dt * K.speed); };
+const qm = v => S.rev ? v : '?';
+const MASS = '#f1e7d1', BOB = '#a29bfe', WAT = '#cfe6fa';
+function ceiling(c, x1, x2, y) { ln(c, x1, y, x2, y, '#2d3436', 3); for (let x = x1 + 5; x < x2; x += 11) ln(c, x, y, x + 7, y - 8, '#636e72', 1.3); }
+function zig(c, x1, y1, x2, y2, n = 10, r = 9, col = '#636e72', w = 2.3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = Math.min(8, L * 0.12);
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function block(c, x, y, w, h, t, fill = MASS) { c.fillStyle = fill; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - w / 2, y, w, h); c.strokeRect(x - w / 2, y, w, h); if (t) text(c, t, x, y + h / 2, '#2d3436', 14, 'center', 800); }
+function ball(c, x, y, r, fill = BOB, line = '#2d3436') { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function force(c, x, y, dy, col, t, side = 1) { if (Math.abs(dy) < 4) return; harrow(c, x, y, x, y + dy, col, 5); halo(c, t, x + side * 9, y + dy * 0.6, col, 16, side > 0 ? 'left' : 'right'); }
+// double arrow with a label; vertical when x1 === x2
+function dim(c, x1, y1, x2, y2, t, col, side = 1) { if (Math.hypot(x2 - x1, y2 - y1) < 5) return; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; arrow(c, mx, my, x1, y1, col, 2); arrow(c, mx, my, x2, y2, col, 2); if (x1 === x2) halo(c, t, x1 + side * 8, my, col, 15, side > 0 ? 'left' : 'right'); else halo(c, t, mx, my - 13, col, 15, 'center'); }
+// test tube floating upright: liquid surface at y = ys, depth d px below it
+function tube(c, x, ys, d, top, r, sand) {
+  const b = ys + d, path = () => { c.beginPath(); c.moveTo(x - r, ys - top); c.lineTo(x - r, b - r); c.arc(x, b - r, r, Math.PI, 0, true); c.lineTo(x + r, ys - top); };
+  path(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); c.save(); path(); c.clip(); c.fillStyle = '#d9c38a'; c.fillRect(x - r, b - sand, 2 * r, sand); c.restore(); path(); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.stroke();
+}
+const modes = m => { document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === m)); document.querySelectorAll('[class*="m-"]').forEach(e => { const l = [...e.classList].filter(k => k.startsWith('m-')); if (l.length) e.classList.toggle('hide', !l.includes('m-' + m)); }); };
+function wire2(first) {
+  wireBar(); if ($('rst')) $('rst').addEventListener('click', () => { K.run = false; reset(); syncUI(); });
+  if ($('rev')) $('rev').addEventListener('click', () => { S.rev = !S.rev; syncUI(); });
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = first[b.dataset.m]; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { Object.assign(S, JSON.parse(b.dataset.set)); K.run = false; reset(); syncUI(); }));
+}
+function syncRev() { if ($('rev')) { $('rev').textContent = S.rev ? 'පිළිතුර සඟවන්න' : '👁 පිළිතුර පෙන්වන්න'; $('rev').classList.toggle('solid', !S.rev); } }
+const pick = (at, v) => document.querySelectorAll(`[data-${at}]`).forEach(b => b.classList.toggle('on', b.dataset[at] === String(v)));
+
+// nail: half a swing with length l and half with l − d. leak: water drains from a hollow bob. sho: speed and energy of a small swing.
+const S = { mode: 'nail', l: 100, d: 64, lev: 1, L: 250, m: 0.2, A: 5, t: 0, ph: 0, rev: false };
+function reset() { S.t = 0; S.ph = 0; if (S.mode === 'leak') S.lev = 1; }
+const put = o => { Object.assign(S, { rev: false }, o); K.speed = 1; reset(); };
+const PRESETS = { nail: () => put({ mode: 'nail', l: 100, d: 64 }), leak: () => put({ mode: 'leak' }), sho: () => put({ mode: 'sho', L: 250, m: 0.2, A: 5, rev: true }) };
+const Tl = cm => TT(cm / 1000), R = 5, L0 = 30, RATIO = 4;      // leak: sphere radius 5 cm, 30 cm to its centre, full water = 4 × shell mass
+// depth of the common centre of gravity below the centre of the sphere, for a water level f (0 to 1) of the diameter
+function cg(f) { const h = 2 * R * f; if (h < 1e-9) return 0; const v = h * h * (3 * R - h) / (4 * R ** 3), z = 3 * (2 * R - h) ** 2 / (4 * (3 * R - h)), mw = RATIO * v; return mw * z / (1 + mw); }
+function compute() {
+  if (S.mode === 'nail') { const T1 = Tl(S.l), T2 = Tl(S.l - S.d); return { T1, T2, T: (T1 + T2) / 2 }; }
+  if (S.mode === 'leak') { const y = cg(S.lev); return { y, l: L0 + y, T: Tl(L0 + y) }; }
+  const w2 = 1000 / S.L, w = Math.sqrt(w2); return { w, T: Tl(S.L), vm: w * S.A / 100, v: w * S.A / 100 * Math.abs(Math.sin(S.ph)), x: S.A * Math.cos(S.ph), ke: 0.5 * S.m * (w * S.A / 100) ** 2 };
+}
+function advance(dt) { const C = compute(); if (S.mode === 'nail') S.t += dt; else { S.ph += PI2 * dt / C.T; if (S.mode === 'leak') S.lev = Math.max(0, S.lev - dt / 16); } }
+function nailState() { const C = compute(), t = S.t % C.T, a = C.T1 / 4, b = a + C.T2 / 2; return t < a ? { s: -Math.cos(PI2 * t / C.T1), r: 0 } : t < b ? { s: Math.sin(PI2 * (t - a) / C.T2), r: 1 } : { s: -Math.sin(PI2 * (t - b) / C.T1), r: 0 }; }
+const cS = canvas('cv', () => S.mode === 'sho' ? 360 : 420), cG = canvas('cg', () => $('cg').parentNode.clientWidth < 692 ? 280 : S.mode === 'sho' ? 360 : 420);
+function draw() {
+  cS.fit(); cG.fit(); const c = cS.ctx, g = cG.ctx, C = compute(), { W, H } = cS, GW = cG.W, GH = cG.H, x = W / 2, y0 = 30; c.clearRect(0, 0, W, H); g.clearRect(0, 0, GW, GH);
+  if (S.mode === 'nail') {
+    const p = (H - 84) / 100, L = S.l * p, n = S.nail, d = S.d * p, l2 = L - d, th1 = 0.2, th2 = Math.min(1.2, th1 * Math.sqrt(L / l2)), q = nailState(), yb = y0 + L, hh = L * (1 - Math.cos(th1));
+    ceiling(c, x - 62, x + 62, y0); halo(c, 'P', x + 12, y0 + 15, '#2d3436', 17); ln(c, x, y0, x, yb, '#b2bec3', 1.2, [4, 4]); ln(c, 24, yb - hh, W - 24, yb - hh, '#e17055', 1.6, [6, 4]); halo(c, 'එකම උස', W - 24, yb - hh - 13, '#d35400', 13, 'right');
+    c.strokeStyle = '#d6d2ff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y0, L, Math.PI / 2, Math.PI / 2 + th1); c.stroke(); c.beginPath(); c.arc(x, y0 + d, l2, Math.PI / 2 - th2, Math.PI / 2); c.stroke();
+    let bx, by; if (!q.r) { bx = x + L * Math.sin(th1 * q.s); by = y0 + L * Math.cos(th1 * q.s); ln(c, x, y0, bx, by, '#2d3436', 2.4); } else { bx = x + l2 * Math.sin(th2 * q.s); by = y0 + d + l2 * Math.cos(th2 * q.s); ln(c, x, y0, x, y0 + d, '#2d3436', 2.4); ln(c, x, y0 + d, bx, by, '#2d3436', 2.4); }
+    if (S.d) { dot(c, x + 4, y0 + d, 6, COL.x); halo(c, 'N', x + 15, y0 + d - 4, COL.x, 17); dim(c, x + 62, y0, x + 62, y0 + d, `${S.d} cm`, COL.g); } dim(c, 30, y0, 30, yb, `${S.l} cm`, COL.g); ball(c, bx, by, 13);
+    const ts = [], b = { x: 40, y: 34, w: GW - 82, h: GH - 34 - 62 }, F = frame(g, b, { x0: 0, x1: C.T, y0: -1.1, y1: Math.max(1.1, 1.1), xt: S.rev ? [[0, '0'], [C.T1 / 4, nf(C.T1 / 4, 2)], [C.T1 / 4 + C.T2 / 2, nf(C.T1 / 4 + C.T2 / 2, 2)], [C.T, nf(C.T, 2)]] : [[0, '0']], yt: [], xl: 't (s)', yl: 'x (දකුණට)' }), r = Math.sqrt(l2 / L), f = t => { const o = S.t; S.t = t; const q = nailState(); S.t = o; return q.r ? q.s * r : q.s; };
+    curve(g, f, 0, C.T * 0.99999, F.X, F.Y, COL.x, 3); dot(g, F.X(S.t % C.T), F.Y(f(S.t)), 8, COL.x); text(g, S.rev ? `T = ${nf(C.T1 / 2, 2)} + ${nf(C.T2 / 2, 2)} = ${nf(C.T, 2)} s` : 'T = T₁/2 + T₂/2 = ?', GW / 2, GH - 18, COL.x, 16, 'center', 800);
+  } else if (S.mode === 'leak') {
+    const rr = Math.min(92, W * 0.25), cy = H - rr - 58, a = 0.1 * Math.cos(S.ph), k = rr / R; ceiling(c, x - 62, x + 62, y0); c.save(); c.translate(x, y0); c.rotate(-a); c.translate(-x, -y0); ln(c, x, y0, x, cy - rr, '#2d3436', 2.5);
+    c.save(); c.beginPath(); c.arc(x, cy, rr, 0, 7); c.fillStyle = '#fff'; c.fill(); c.clip(); c.fillStyle = '#7fc0f0'; c.fillRect(x - rr, cy + rr - 2 * rr * S.lev, 2 * rr, 2 * rr); c.restore(); c.strokeStyle = '#2d3436'; c.lineWidth = 4; c.beginPath(); c.arc(x, cy, rr, 0, 7); c.stroke(); ln(c, x - 5, cy + rr, x + 5, cy + rr, '#fff', 6);
+    if (K.run && S.lev > 0) for (let i = 0; i < 4; i++) dot(c, x, cy + rr + 8 + ((S.ph * 9 + i * 12) % 46), 3, '#0878c9'); ln(c, x - 12, cy, x + 12, cy, '#95a5a6', 2); ln(c, x, cy - 12, x, cy + 12, '#95a5a6', 2); dot(c, x, cy + C.y * k, 8, '#d63031'); halo(c, 'G', x + 14, cy + C.y * k, '#d63031', 19); c.restore(); text(c, 'G = ගෝලයේ හා ජලයේ පොදු ගුරුත්ව කේන්ද්‍රය', W / 2, H - 10, '#d63031', W < 400 ? 11.5 : 14, 'center', 700);
+    const b = { x: 50, y: 34, w: GW - 76, h: GH - 34 - 50 }, t0 = Tl(L0), tm = Tl(L0 + 2.3), F = frame(g, b, { x0: 0, x1: 1, y0: t0 - 0.006, y1: tm, xt: [[0, 'පිරී ඇත'], [1, 'හිස්']], yt: S.rev ? [[t0, nf(t0, 2)]] : [], xl: '', yl: 'T (s)', col: COL.x }), f = q => Tl(L0 + cg(1 - q));
+    text(g, 'ඉවත් වූ ජලය →', b.x + b.w / 2, GH - 14, COL.g, 13, 'center', 700); if (S.rev) curve(g, f, 0, 1, F.X, F.Y, '#d6d2ff', 2.5); if (S.lev < 1) curve(g, f, 0, 1 - S.lev, F.X, F.Y, COL.x, 3.6); dot(g, F.X(1 - S.lev), F.Y(C.T), 8, COL.x); if (!S.rev && S.lev === 1) halo(g, 'T කෙසේ වෙනස් වේ ද?', b.x + b.w / 2, b.y + b.h / 2, '#a29bfe', 17, 'center');
+  } else {
+    const L = H - 110, a = 0.045 * S.A * Math.cos(S.ph), bx = x + L * Math.sin(a), by = y0 + L * Math.cos(a); ceiling(c, x - 62, x + 62, y0); ln(c, x, y0, x, y0 + L + 20, '#b2bec3', 1.2, [4, 4]); ln(c, x, y0, bx, by, '#2d3436', 2.4); ball(c, bx, by, 14); halo(c, `l = ${nf(S.L / 100, 2)} m`, x - 76, y0 + L * .45, COL.g, 15, 'right');
+    const q = -Math.sin(S.ph); if (Math.abs(q) > 0.05) { arrow(c, bx, by + 27, bx + q * 62, by + 27, COL.v, 4); text(c, 'v', bx + q * 62 + Math.sign(q) * 11, by + 26, COL.v, 17, 'center', 800); } text(c, '(කෝණය විශාල කර ඇත)', x, H - 12, COL.g, 12, 'center', 600);
+    const b0 = GH - 36, h = GH - 84; ln(g, 20, b0, GW - 14, b0, '#2d3436', 2.5); [['චා.ශ.', C.ke * Math.sin(S.ph) ** 2, COL.k], ['වි.ශ.', C.ke * Math.cos(S.ph) ** 2, COL.p], ['මු.ශ.', C.ke, COL.e]].forEach(([n, v, col], i) => { const X = GW * (i + .5) / 3, t = h * v / hold('E', C.ke); g.fillStyle = col; g.fillRect(X - 27, b0 - t, 54, t); text(g, n, X, b0 + 18, col, 16, 'center', 800); halo(g, S.rev ? `${nf(v * 1000, 2)} mJ` : '?', X, b0 - t - 13, col, 14, 'center'); });
+  }
+}
+function syncUI() { modes(S.mode); $('d').max = S.l - 10; S.d = Math.min(S.d, S.l - 10); for (const i of ['l', 'd', 'm', 'A']) { $(i).value = S[i]; show(i + 'v', nf(S[i], 1)); } $('L').value = S.L / 100; show('Lv', nf(S.L / 100, 2)); $('lev').value = 100 * (1 - S.lev); syncRev(); cS.fit(); syncBar(); }
+function update() {
+  const C = compute();
+  if (S.mode === 'nail') { show('n0', qm(`${nf(C.T1, 2)} s`)); show('n1', qm(`${S.l - S.d} cm`)); show('n2', qm(`${nf(C.T2, 2)} s`)); show('n3', qm(`${nf(C.T, 2)} s`)); show('say', nailState().r ? 'දකුණු පැත්ත: තන්තුව ඇණයේ ගැටී ඇත. දිග කෙටි නිසා මෙම අඩ දෝලනය ඉක්මනින් අවසන් වේ.' : 'වම් පැත්ත: සම්පූර්ණ දිගෙන් පැද්දේ.'); }
+  else if (S.mode === 'leak') { const s = C.y < 0.02, pk = cg(S.lev + 0.01 > 1 ? 1 : S.lev + 0.01); $('lev').value = 100 * (1 - S.lev); show('levv', nf(100 * (1 - S.lev), 0)); show('k0', `${nf(C.y, 2)} cm`); show('k1', `${nf(C.l, 2)} cm`); show('k2', qm(`${nf(C.T, 3)} s`)); show('say', S.lev === 1 ? 'ජලයෙන් පිරී ඇත: G ගෝලයේ කේන්ද්‍රයේ ඇත.' : S.lev < 0.005 ? 'හිස් ය: G නැවත ගෝලයේ කේන්ද්‍රයේ ඇත. T මුල් අගයට පැමිණේ.' : C.y >= pk ? 'G පහළට යයි: l වැඩි වේ, T වැඩි වේ.' : 'G නැවත ඉහළට යයි: l අඩු වේ, T අඩු වේ.'); }
+  else { show('e0', `${nf(C.w, 2)} rad s⁻¹`); show('e1', `${nf(C.T, 2)} s`); show('e2', `${nf(C.v, 3)} m s⁻¹`); show('e3', qm(`${nf(C.vm, 3)} m s⁻¹`)); show('e4', qm(`${nf(C.ke * 1000, 2)} × 10⁻³ J`)); show('say', Math.abs(C.x) < 0.06 * S.A ? 'සමතුලිතතා පිහිටුම පසු කරන විට වේගය හා චා.ශ. උපරිම වේ.' : 'සමතුලිතතා පිහිටුමේ දී වේගය උපරිම ය. අන්තවල දී වේගය ශුන්‍ය ය.'); }
+}
+wire2({ nail: 'nail', leak: 'leak', sho: 'sho' }); rngs({ l: v => { S.l = v; S.t = 0; }, d: v => { S.d = v; S.t = 0; }, L: v => { S.L = v * 100; }, m: v => { S.m = v; }, A: v => { S.A = v; }, lev: v => { K.run = false; S.lev = 1 - v / 100; } });
+PRESETS.nail(); window.CUR = 'nail'; window.sim = { S, K, advance, compute, cg, nailState, draw, update, PRESETS }; start(update);
+
+</script>
+</body>
+</html>

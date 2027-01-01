@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>දුන්නක එල්ලූ ස්කන්ධය (Q581, 586, 587, 599) - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .sq.tall { display: inline-flex; align-items: stretch; vertical-align: middle; } .sq.tall svg { width: 11px; height: auto; flex: none; } .sq.tall > span { margin-left: 0; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; } .trio > div { border: 2px solid #d6d2ff; border-radius: 10px; padding: 8px 6px; text-align: center; font-weight: 800; min-width: 0; } .trio b { display: block; font-size: 20px; color: #0878c9; } .trio small { display: block; font-size: 13px; color: #636e72; } .trio span { font-size: 15px; }
+  @media (max-width: 720px) { .trio { gap: 5px; } .trio b { font-size: 16px; } .trio small { font-size: 11px; } .trio span { font-size: 12.5px; } }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">Q581, 586, 587, 599 · දෝලන</span></div>
+  <h1>දුන්නකට සම්බන්ධ ස්කන්ධය – බල සහ ශක්තිය</h1>
+  <p class="sub">ස්කන්ධය දෝලනය වන විට mg හා දුන්නේ බලය F බලන්න. විස්තාරය සමතුලිත විතතිය e ට වඩා වැඩි කළ විට දුන්නට කුමක් වේ ද?</p>
+  <div class="modes pre"><span class="cap">ප්‍රශ්නය:</span><button data-preset="osc">Q581</button><button data-preset="ener">Q586</button><button data-preset="dbl">Q587</button><button data-preset="ten">Q599</button></div>
+  <div class="modes"><button class="md" data-m="ver">සිරස් දුන්න – ආතතිය</button><button class="md" data-m="hor">තිරස් දුන්න – ශක්තිය</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+      <div class="full "><label for="k">දුනු නියතය k = <span class="v" id="kv"></span> N m⁻¹</label><input type="range" id="k" min="30" max="200" step="5"></div>
+      <div class="full "><label for="m">ස්කන්ධය m = <span class="v" id="mv"></span> kg</label><input type="range" id="m" min="0.1" max="0.6" step="0.1"></div>
+      <div class="full "><label for="A">විස්තාරය A = <span class="v" id="Av"></span> cm</label><input type="range" id="A" min="1" max="10" step="0.5"></div>
+<div class="btns"><span class="cap">පිහිටුම:</span><button data-x="1">පහළම / දකුණු අන්තය</button><button data-x="0">O</button><button data-x="-1">ඉහළම / වම් අන්තය</button></div><div class="btns m-hor"><button data-x="3">x = 3 cm</button><button class="warnb" id="dbl">විස්තාරය A ↔ 2A</button></div>
+      <div class="btns"><span class="note" style="margin:0">g = 10 m s⁻², π² = 10. දුන්න සැහැල්ලු ය. තිරස් තලය සුමට ය. O යනු සමතුලිතතා පිහිටුමයි.</span></div>
+    </div>
+    <div class="status ok" id="status"><div><small>ආවර්ත කාලය T</small><span id="s0">–</span></div><div><small>ω² = k/m</small><span id="s1">–</span></div><div><small>උපරිම ත්වරණය ω²A</small><span id="s2">–</span></div><div class="m-ver"><small>සමතුලිත විතතිය e</small><span id="v0">–</span></div><div class="m-ver"><small>දුන්නේ බලය F</small><span id="v1">–</span></div><div class="m-ver"><small>බර mg</small><span id="v2">–</span></div><div class="m-ver"><small>උපරිම ආතතිය</small><span id="v3">–</span></div><div class="m-ver"><small>අවම ආතතිය</small><span id="v4">–</span></div><div class="m-ver"><small>නොහැකිළීමට උපරිම A</small><span id="v5">–</span></div><div class="m-hor"><small>විස්ථාපනය x</small><span id="h0">–</span></div><div class="m-hor"><small>වේගය</small><span id="h1">–</span></div><div class="m-hor"><small>උපරිම වේගය</small><span id="h2">–</span></div><div class="m-hor"><small>චා.ශ.</small><span id="h3">–</span></div><div class="m-hor"><small>වි.ශ.</small><span id="h4">–</span></div><div class="m-hor"><small>මු.ශ.</small><span id="h5">–</span></div></div>
+   </aside>
+   <div class="main">
+    <div class="duo"><canvas id="cv" class="scene"></canvas><canvas id="cg" class="scene"></canvas></div>
+    <div class="bar"><button class="go" id="play"></button><button id="rst">⟲ මුලට</button><span style="flex:1"></span><button id="spd" title="වේගය"></button></div>
+    <div class="btns"><button class="solid" id="rev"></button></div>
+    <div class="say" id="say"></div>
+
+   </div>
+  </div>
+  <h2>ගැටලු සහ විසඳුම්</h2>
+<details><summary><span class="qtag">Q581</span>සිරස් දුන්නක එල්ලූ ස්කන්ධය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>සැහැල්ලු සිරස් දුන්නක <span class="mt">0.5<span class="tx">&nbsp;kg</span></span> ස්කන්ධයක් එල්ලූ විට දුන්න <span class="mt">4<span class="tx">&nbsp;cm</span></span> ක් දිග් වී සමතුලිත වේ. ඉන්පසු ස්කන්ධය තවත් <span class="mt">2<span class="tx">&nbsp;cm</span></span> ක් පහළට ඇද මුදා හරිනු ලැබේ. (<span class="mt">π<sup>2</sup> = 10</span>)<br>(i) දුන්නේ දුනු නියතය සොයන්න.<br>(ii) සමතුලිතතා පිහිටුමේ සිට පහළට විස්ථාපනය <span class="mt"><i>x</i></span> වන විට ස්කන්ධයේ ත්වරණය <span class="mt"><i>a</i> = −250<i>x</i></span> බව පෙන්වන්න.<br>(iii) ආවර්ත කාලය සොයන්න.<br>(iv) ස්කන්ධයේ උපරිම ත්වරණයේ විශාලත්වය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="osc">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) </p><div class="l m"><span class="mt"><i>k</i><i>e</i> = <i>m</i><i>g</i></span></div><div class="l m"><span class="mt"><i>k</i> × 0.04 = 0.5 × 10</span></div><div class="l m"><span class="mt"><i>k</i> = 125<span class="tx">&nbsp;N&nbsp;m</span><sup>−1</sup></span></div>(ii) පහළට <span class="mt"><i>F</i> = <i>m</i><i>a</i></span> යෙදීමෙන්,<div class="l m"><span class="mt"><i>m</i><i>g</i> − <i>k</i>(<i>e</i> + <i>x</i>) = <i>m</i><i>a</i></span></div><div class="l m"><span class="mt">−<i>k</i><i>x</i> = <i>m</i><i>a</i></span></div><div class="l m"><span class="mt"><i>a</i> = −(<span class="fr"><span><i>k</i></span><span><i>m</i></span></span>)<i>x</i> = −(<span class="fr"><span>125</span><span>0.5</span></span>)<i>x</i> = −250<i>x</i></span></div>(iii) <span class="mt">ω<sup>2</sup> = 250</span> නිසා,<div class="l m"><span class="mt"><i>T</i><sup>2</sup> = <span class="fr"><span>4π<sup>2</sup></span><span>ω<sup>2</sup></span></span> = <span class="fr"><span>4 × 10</span><span>250</span></span> = 0.16</span></div><div class="l m"><span class="mt"><i>T</i> = 0.4<span class="tx">&nbsp;s</span></span></div>(iv) මුදා හරින පිහිටුම අන්තයක් නිසා විස්තාරය <span class="mt"><i>A</i> = 2<span class="tx">&nbsp;cm</span></span> වේ.<div class="l m"><span class="mt">|<i>a</i>|<sub><span class="tx">උපරිම</span></sub> = ω<sup>2</sup> <i>A</i> = 250 × 0.02 = 5<span class="tx">&nbsp;m&nbsp;s</span><sup>−2</sup></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q586</span>දුන්නකට සම්බන්ධ ස්කන්ධයක ශක්තිය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>දුනු නියතය <span class="mt">40<span class="tx">&nbsp;N&nbsp;m</span><sup>−1</sup></span> වූ සැහැල්ලු තිරස් දුන්නකට සම්බන්ධ <span class="mt">0.4<span class="tx">&nbsp;kg</span></span> ස්කන්ධයක් සුමට තිරස් තලයක් මත ඇත. ස්කන්ධය දෝලන කේන්ද්‍රයේ සිට <span class="mt">5<span class="tx">&nbsp;cm</span></span> ක් ඇද, නිශ්චලතාවයෙන් මුදා හරිනු ලැබේ.<br>(i) කෝණික සංඛ්‍යාතය <span class="mt">ω</span> සොයා, <span class="mt"><i>m</i>ω<sup>2</sup> = <i>k</i></span> බව පෙන්වන්න.<br>(ii) මුදා හරින මොහොතේ දුන්නේ ගබඩා වී ඇති ශක්තිය සොයන්න. දෝලනයේ මුළු ශක්තිය එයට සමාන වන්නේ ඇයි?<br>(iii) ස්කන්ධය දෝලන කේන්ද්‍රය පසු කරන වේගය, ශක්ති සංස්ථිතිය භාවිතයෙන් සොයන්න.<br>(iv) දෝලන කේන්ද්‍රයේ සිට <span class="mt">3<span class="tx">&nbsp;cm</span></span> ක් දුරින් දී විභව ශක්තිය හා චාලක ශක්තිය සොයන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="ener">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) </p><div class="l m"><span class="mt">ω = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>k</i></span><span><i>m</i></span></span></span></span> = <span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span>40</span><span>0.4</span></span></span></span> = 10<span class="tx">&nbsp;rad&nbsp;s</span><sup>−1</sup></span></div><div class="l m"><span class="mt"><i>m</i>ω<sup>2</sup> = 0.4 × 10<sup>2</sup> = 40 = <i>k</i></span></div>(ii) මුදා හරින විට විස්ථාපනය <span class="mt"><i>A</i> = 5<span class="tx">&nbsp;cm</span></span> වේ.<div class="l m"><span class="mt"><span class="fr"><span>1</span><span>2</span></span><i>k</i><i>A</i><sup>2</sup> = <span class="fr"><span>1</span><span>2</span></span> × 40 × (0.05)<sup>2</sup> = 0.05<span class="tx">&nbsp;J</span></span></div>එම මොහොතේ ස්කන්ධය නිශ්චල නිසා චාලක ශක්තිය ශුන්‍ය වේ. එබැවින් මුළු ශක්තිය, ගබඩා වී ඇති විභව ශක්තියට සමාන වේ.<br><b>පොදුවේ:</b><div class="l m"><span class="mt"><span class="tx">මු.ශ.</span> = <span class="fr"><span>1</span><span>2</span></span><i>m</i>ω<sup>2</sup> <i>A</i><sup>2</sup> = <span class="fr"><span>1</span><span>2</span></span><i>k</i><i>A</i><sup>2</sup></span></div>(iii) දෝලන කේන්ද්‍රයේ දී විභව ශක්තිය ශුන්‍ය නිසා,<div class="l m"><span class="mt"><span class="fr"><span>1</span><span>2</span></span> × 0.4 × <i>v</i><sup>2</sup> = 0.05</span></div><div class="l m"><span class="mt"><i>v</i><sup>2</sup> = 0.25</span></div><div class="l m"><span class="mt"><i>v</i> = 0.5<span class="tx">&nbsp;m&nbsp;s</span><sup>−1</sup></span></div>(iv)<div class="l m"><span class="mt"><span class="tx">වි.ශ.</span> = <span class="fr"><span>1</span><span>2</span></span><i>k</i><i>x</i><sup>2</sup> = <span class="fr"><span>1</span><span>2</span></span> × 40 × (0.03)<sup>2</sup> = 0.018<span class="tx">&nbsp;J</span></span></div><div class="l m"><span class="mt"><span class="tx">චා.ශ.</span> = 0.05 − 0.018 = 0.032<span class="tx">&nbsp;J</span></span></div></div></details></div></details>
+<details><summary><span class="qtag">Q587</span>විස්තාරය දෙගුණ කළ විට</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>දුන්නකට සම්බන්ධ ස්කන්ධයක් සුමට තිරස් තලයක් මත ස.අ.ච.යක යෙදේ. දෝලනයේ විස්තාරය දෙගුණ කළ විට,</p><p>(1) ආවර්ත කාලය, උපරිම වේගය හා මුළු ශක්තිය යන තුනම දෙගුණ වේ.</p><p>(2) ආවර්ත කාලය වෙනස් නොවේ. උපරිම වේගය හා මුළු ශක්තිය දෙගුණ වේ.</p><p>(3) ආවර්ත කාලය වෙනස් නොවේ. උපරිම වේගය දෙගුණ වන අතර මුළු ශක්තිය හතර ගුණයක් වේ.</p><p>(4) ආවර්ත කාලය දෙගුණ වේ. උපරිම වේගය වෙනස් නොවන අතර මුළු ශක්තිය හතර ගුණයක් වේ.</p><p>(5) ආවර්ත කාලය වෙනස් නොවේ. උපරිම වේගය හා මුළු ශක්තිය හතර ගුණයක් වේ.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="dbl">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p><b>නිවැරදි පිළිතුර: (3)</b></p><p><span class="mt"><i>T</i> = 2π<span class="sq tall"><svg viewBox="0 0 10 24" preserveAspectRatio="none"><path d="M0 14 L2.5 12.5 L5.5 23 L10 .8" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span></span> නිසා ආවර්ත කාලය විස්තාරය මත රඳා නොපවතී.<br><span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> = <i>A</i>ω</span> නිසා උපරිම වේගය දෙගුණ වේ.<br><span class="mt"><span class="tx">මු.ශ.</span> = <span class="fr"><span>1</span><span>2</span></span><i>k</i><i>A</i><sup>2</sup></span> නිසා මුළු ශක්තිය <span class="mt">2<sup>2</sup> = 4</span> ගුණයක් වේ.<br>එනම් <span class="mt">ω</span> නියත විට <span class="mt"><i>v</i><sub><span class="tx">උපරිම</span></sub> ∝ <i>A</i></span> ද, <span class="mt"><span class="tx">මු.ශ.</span> ∝ <i>A</i><sup>2</sup></span> ද වේ.</p></div></details></div></details>
+<details><summary><span class="qtag">Q599</span>දුන්නේ ආතතිය හා උපරිම විස්තාරය</summary><div class="dbox" style="margin:4px 12px 12px"><div class="qtext"><p>දුනු නියතය <span class="mt">50<span class="tx">&nbsp;N&nbsp;m</span><sup>−1</sup></span> වූ සැහැල්ලු සිරස් දුන්නක එල්ලූ <span class="mt">0.3<span class="tx">&nbsp;kg</span></span> ස්කන්ධයක්, විස්තාරය <span class="mt">4<span class="tx">&nbsp;cm</span></span> වන සේ සිරස්ව ස.අ.ච.යක යෙදේ.<br>(i) සමතුලිතතා පිහිටුමේ දී දුන්නේ විතතිය සොයන්න.<br>(ii) දුන්නේ ආතතිය උපරිම වන්නේ කුමන පිහිටුමේ දී ද? එම ආතතිය සොයන්න.<br>(iii) දුන්නේ අවම ආතතිය සොයන්න.<br>(iv) දෝලනය වන විට කිසිම මොහොතක දුන්න හැකිළීමට ලක් නොවීමට, තිබිය හැකි උපරිම විස්තාරය සොයන්න. හේතුව ලියන්න.</p></div>
+<div class="btns" style="margin:0 0 6px"><button data-preset="ten">▶ සිමියුලේෂනයේ බලන්න</button></div><details class="ans"><summary>විසඳුම පෙන්වන්න</summary><div class="l"><p>(i) </p><div class="l m"><span class="mt"><i>e</i> = <span class="fr"><span><i>m</i><i>g</i></span><span><i>k</i></span></span> = <span class="fr"><span>0.3 × 10</span><span>50</span></span> = 0.06<span class="tx">&nbsp;m</span> = 6<span class="tx">&nbsp;cm</span></span></div>(ii) විතතිය වැඩිම වන්නේ පහළම පිහිටුමේ දී ය. එහි දී විතතිය <span class="mt">6 + 4 = 10<span class="tx">&nbsp;cm</span></span> වේ.<div class="l m"><span class="mt"><i>F</i> = 50 × 0.1 = 5<span class="tx">&nbsp;N</span></span></div>(iii) ඉහළම පිහිටුමේ දී විතතිය <span class="mt">6 − 4 = 2<span class="tx">&nbsp;cm</span></span> වේ.<div class="l m"><span class="mt"><i>F</i> = 50 × 0.02 = 1<span class="tx">&nbsp;N</span></span></div>(iv) ඉහළම පිහිටුමේ දී විතතිය <span class="mt"><i>e</i> − <i>A</i></span> වේ. දුන්න නොහැකිළීමට එය ශුන්‍යයට වඩා අඩු නොවිය යුතු ය. එබැවින් <span class="mt"><i>A</i> ≤ <i>e</i></span> විය යුතු ය.<div class="l m"><span class="mt"><i>A</i><sub><span class="tx">උපරිම</span></sub> = <i>e</i> = 6<span class="tx">&nbsp;cm</span></span></div></div></details></div></details>
+</div>
+<script>
+const QN = {"osc": 581, "ener": 586, "dbl": 587, "ten": 599};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// Day 23 additions to the Day 22 common.js. Pages supply advance(dt), reset(), syncUI(), draw(), update().
+const TT = q => Math.sqrt(40 * q);                       // T = 2π√q with π² = 10
+step = function (dt) { if (!K.run) return; dirty = true; advance(dt * K.speed); };
+const qm = v => S.rev ? v : '?';
+const MASS = '#f1e7d1', BOB = '#a29bfe', WAT = '#cfe6fa';
+function ceiling(c, x1, x2, y) { ln(c, x1, y, x2, y, '#2d3436', 3); for (let x = x1 + 5; x < x2; x += 11) ln(c, x, y, x + 7, y - 8, '#636e72', 1.3); }
+function zig(c, x1, y1, x2, y2, n = 10, r = 9, col = '#636e72', w = 2.3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = Math.min(8, L * 0.12);
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function block(c, x, y, w, h, t, fill = MASS) { c.fillStyle = fill; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - w / 2, y, w, h); c.strokeRect(x - w / 2, y, w, h); if (t) text(c, t, x, y + h / 2, '#2d3436', 14, 'center', 800); }
+function ball(c, x, y, r, fill = BOB, line = '#2d3436') { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function force(c, x, y, dy, col, t, side = 1) { if (Math.abs(dy) < 4) return; harrow(c, x, y, x, y + dy, col, 5); halo(c, t, x + side * 9, y + dy * 0.6, col, 16, side > 0 ? 'left' : 'right'); }
+// double arrow with a label; vertical when x1 === x2
+function dim(c, x1, y1, x2, y2, t, col, side = 1) { if (Math.hypot(x2 - x1, y2 - y1) < 5) return; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; arrow(c, mx, my, x1, y1, col, 2); arrow(c, mx, my, x2, y2, col, 2); if (x1 === x2) halo(c, t, x1 + side * 8, my, col, 15, side > 0 ? 'left' : 'right'); else halo(c, t, mx, my - 13, col, 15, 'center'); }
+// test tube floating upright: liquid surface at y = ys, depth d px below it
+function tube(c, x, ys, d, top, r, sand) {
+  const b = ys + d, path = () => { c.beginPath(); c.moveTo(x - r, ys - top); c.lineTo(x - r, b - r); c.arc(x, b - r, r, Math.PI, 0, true); c.lineTo(x + r, ys - top); };
+  path(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); c.save(); path(); c.clip(); c.fillStyle = '#d9c38a'; c.fillRect(x - r, b - sand, 2 * r, sand); c.restore(); path(); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.stroke();
+}
+const modes = m => { document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === m)); document.querySelectorAll('[class*="m-"]').forEach(e => { const l = [...e.classList].filter(k => k.startsWith('m-')); if (l.length) e.classList.toggle('hide', !l.includes('m-' + m)); }); };
+function wire2(first) {
+  wireBar(); if ($('rst')) $('rst').addEventListener('click', () => { K.run = false; reset(); syncUI(); });
+  if ($('rev')) $('rev').addEventListener('click', () => { S.rev = !S.rev; syncUI(); });
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = first[b.dataset.m]; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { Object.assign(S, JSON.parse(b.dataset.set)); K.run = false; reset(); syncUI(); }));
+}
+function syncRev() { if ($('rev')) { $('rev').textContent = S.rev ? 'පිළිතුර සඟවන්න' : '👁 පිළිතුර පෙන්වන්න'; $('rev').classList.toggle('solid', !S.rev); } }
+const pick = (at, v) => document.querySelectorAll(`[data-${at}]`).forEach(b => b.classList.toggle('on', b.dataset[at] === String(v)));
+
+// ver: mass on a vertical spring, x downwards from equilibrium. hor: smooth horizontal table, energy.
+const S = { mode: 'ver', k: 50, m: 0.3, A: 4, ph: 0, rev: true, A0: 5 };
+function reset() { S.ph = 0; }
+const put = (mode, k, m, A, o = {}) => { Object.assign(S, { mode, k, m, A, rev: true, A0: A }, o); K.speed = 0.5; reset(); };
+const PRESETS = { osc: () => put('ver', 125, 0.5, 2), ten: () => put('ver', 50, 0.3, 4, { rev: false }), ener: () => put('hor', 40, 0.4, 5), dbl: () => put('hor', 40, 0.4, 5, { rev: false }) };
+const COMP = () => S.mode === 'hor';
+function compute() { const w2 = S.k / S.m, T = TT(S.m / S.k), x = S.A * Math.cos(S.ph), z = q => Math.abs(q) < 1e-9 ? 0 : q, e = S.m * 1000 / S.k, E = 0.5 * S.k * S.A ** 2 / 1e4; return { w2, w: Math.sqrt(w2), T, x: z(x), e, ext: z(e + x), F: z(S.k * (e + x) / 100), mg: S.m * 10, a: z(-w2 * x / 100), E, pe: 0.5 * S.k * x * x / 1e4, v: z(-Math.sqrt(w2) * S.A / 100 * Math.sin(S.ph)), Fx: S.k * (e + S.A) / 100, Fn: S.k * (e - S.A) / 100 }; }
+function advance(dt) { S.ph += PI2 * dt / compute().T; }
+const cS = canvas('cv', w => COMP() ? (w < 560 ? 200 : 250) : 420), cG = canvas('cg', () => $('cg').parentNode.clientWidth < 692 ? 290 : COMP() ? 250 : 420);
+function draw() {
+  cS.fit(); cG.fit(); const c = cS.ctx, g = cG.ctx, C = compute(), { W, H } = cS, GW = cG.W, GH = cG.H; c.clearRect(0, 0, W, H); g.clearRect(0, 0, GW, GH);
+  if (!COMP()) {
+    const p = 8, y0 = 30, nat = 106, x1 = W * 0.17, x = W * 0.56, yn = y0 + nat, ye = yn + C.e * p, y = ye + C.x * p;
+    ceiling(c, 10, W - 10, y0); zig(c, x1, y0, x1, yn, 11, 8, '#b2bec3'); text(c, 'ස්වාභාවික දිග', 8, yn + 14, COL.g, 12, 'left', 700);
+    ln(c, 10, yn, W - 10, yn, '#b2bec3', 1.4, [5, 5]); ln(c, W * 0.32, ye, W - 10, ye, COL.x, 1.6, [6, 5]); halo(c, 'O', W - 12, ye, COL.x, 17, 'right');
+    for (const s of [1, -1]) ln(c, x - 42, ye + s * S.A * p, x + 42, ye + s * S.A * p, '#95a5a6', 1.3, [3, 4]);
+    dim(c, W * 0.34, yn, W * 0.34, ye, 'e', '#636e72', -1); if (Math.abs(C.x) > 0.3) dim(c, x + 78, ye, x + 78, y, 'x', COL.x, -1);
+    zig(c, x, y0, x, y, 12, 11, C.ext < -0.02 ? '#d63031' : '#636e72'); block(c, x, y, 52, 42, `${nf(S.m, 1)} kg`, C.ext < -0.02 ? '#ffd8d0' : MASS); ln(c, x - 32, y, x + 32, y, '#2d3436', 2);
+    const u = 30 / C.mg; force(c, x - 36, y + 21, 30, COL.a, 'mg', -1); force(c, x + 36, y + 21, -C.F * u, COL.k, 'F', 1);
+    const ext0 = Math.min(0, C.e - S.A), em = hold('e', Math.max(C.e + S.A, 8)) * 1.08, fm = S.k * em / 100, lo = Math.min(-em * 0.06, ext0 * 1.15), b = { x: 50, y: 34, w: GW - 50 - 36, h: GH - 34 - 50 };
+    const F = frame(g, b, { x0: lo, x1: em, y0: Math.min(0, S.k * ext0 / 100 * 1.15), y1: fm, xt: S.rev ? [[C.e - S.A, mn(C.e - S.A, 1)], [C.e, nf(C.e, 1)], [C.e + S.A, nf(C.e + S.A, 1)]] : [[C.e, 'e']], yt: S.rev ? [[C.Fn, mn(C.Fn, 1)], [C.mg, nf(C.mg, 1)], [C.Fx, nf(C.Fx, 1)]].filter((q, i, a) => i === 1 || Math.abs(q[0] - a[1][0]) > fm * 0.06) : [[C.mg, 'mg']], xl: '', yl: 'F (N)', col: COL.k, xlUp: 1 });
+    text(g, 'දුන්නේ විතතිය (cm)', b.x + b.w / 2, GH - 15, '#2c3e50', 14, 'center', 800);
+    ln(g, F.X(Math.min(0, ext0)), F.Y(S.k * Math.min(0, ext0) / 100), F.X(em), F.Y(fm), '#a9cfe9', 2, [5, 4]); ln(g, F.X(C.e - S.A), F.Y(C.Fn), F.X(C.e + S.A), F.Y(C.Fx), COL.k, 4); ln(g, F.X(lo), F.Y(C.mg), F.X(em), F.Y(C.mg), COL.a, 1.8, [7, 5]); dot(g, F.X(C.ext), F.Y(C.F), 8, C.ext < -0.02 ? '#d63031' : COL.k);
+  } else {
+    const fl = H - 62, p = (W - 190) / 22, ox = 100 + 11 * p, x = ox + C.x * p; ln(c, 14, fl, W - 10, fl, '#2d3436', 3); ln(c, 16, fl, 16, fl - 92, '#2d3436', 4); zig(c, 16, fl - 25, x - 27, fl - 25, 14, 11); block(c, x, fl - 50, 54, 50, `${nf(S.m, 1)} kg`);
+    for (const [q, n] of [[-S.A, mn(-S.A)], [0, 'O'], [S.A, nf(S.A)]]) { ln(c, ox + q * p, fl, ox + q * p, fl + 9, q ? '#2d3436' : COL.x, 2.5); text(c, n + (q ? ' cm' : ''), ox + q * p, fl + 23, q ? '#2d3436' : COL.x, 14, 'center', 800); }
+    const q = C.v / (C.w * S.A / 100); if (Math.abs(q) > 0.05) { arrow(c, x, fl - 72, x + q * 60, fl - 72, COL.v, 4); text(c, 'v', x + q * 60 + Math.sign(q) * 11, fl - 73, COL.v, 17, 'center', 800); }
+    if (Math.abs(C.x) > 0.3) { arrow(c, ox, fl + 42, x, fl + 42, COL.x, 3); text(c, 'x', (ox + x) / 2, fl + 53, COL.x, 14, 'center', 800); }
+    const Em = hold('E', C.E) * 1.12, b0 = GH - 34, h = GH - 78, cols = [['චා.ශ.', C.E - C.pe, COL.k], ['වි.ශ.', C.pe, COL.p], ['මු.ශ.', C.E, COL.e]]; ln(g, 20, b0, GW - 14, b0, '#2d3436', 2.5);
+    cols.forEach(([n, v, col], i) => { const x = GW * (i + .5) / 3, t = h * v / Em; g.fillStyle = col; g.fillRect(x - 27, b0 - t, 54, t); text(g, n, x, b0 + 17, col, 16, 'center', 800); halo(g, S.rev ? `${nf(v, 3)} J` : '?', x, b0 - t - 13, col, 14, 'center'); }); ln(g, 20, b0 - h * C.E / Em, GW - 14, b0 - h * C.E / Em, '#636e72', 1.3, [5, 4]);
+  }
+}
+function syncUI() { modes(S.mode); for (const i of ['k', 'm', 'A']) $(i).value = S[i]; $('m').step = 0.1; show('kv', S.k); show('mv', nf(S.m, 1)); show('Av', nf(S.A, 1)); syncRev(); cS.fit(); syncBar(); }
+function update() {
+  const C = compute(), f = v => nf(v, 3); show('s0', `${nf(C.T, 2)} s`); show('s1', `${nf(C.w2, 1)} s⁻²`); show('s2', qm(`${nf(C.w2 * S.A / 100, 2)} m s⁻²`));
+  if (S.mode === 'ver') {
+    show('v0', qm(`${nf(C.e, 1)} cm`)); show('v1', qm(`${mn(C.F, 2)} N`)); show('v2', `${nf(C.mg, 1)} N`); show('v3', qm(`${nf(C.Fx, 2)} N`)); show('v4', qm(C.Fn < -1e-9 ? 'දුන්න හැකිළේ' : `${nf(C.Fn, 2)} N`)); show('v5', qm(`${nf(C.e, 1)} cm`));
+    const d = S.A - C.e; show('say', d > 1e-6 ? 'විස්තාරය A, සමතුලිත විතතිය e ට වඩා වැඩි ය: ඉහළ අන්තය අසල දී දුන්න හැකිළේ.' : Math.abs(d) < 1e-6 ? 'A = e: ඉහළ අන්තයේ දී පමණක් දුන්නේ විතතිය හා ආතතිය ශුන්‍ය වේ.' : C.x > 0.1 ? 'O ට පහළින්: F > mg. සම්ප්‍රයුක්ත බලය ඉහළට, O දෙසට.' : C.x < -0.1 ? 'O ට ඉහළින්: F < mg. සම්ප්‍රයුක්ත බලය පහළට, O දෙසට.' : 'O හි දී: F = mg. සම්ප්‍රයුක්ත බලය ශුන්‍ය වේ.');
+  } else {
+    const r = S.A / S.A0; show('h0', `${mn(C.x, 1)} cm`); show('h1', qm(`${nf(Math.abs(C.v), 2)} m s⁻¹`)); show('h2', qm(`${nf(C.w * S.A / 100, 2)} m s⁻¹`)); show('h3', qm(`${f(C.E - C.pe)} J`)); show('h4', qm(`${f(C.pe)} J`)); show('h5', qm(`${f(C.E)} J`));
+    show('say', Math.abs(r - 1) < 1e-6 ? 'චා.ශ. + වි.ශ. = මු.ශ. සෑම පිහිටුමක දී ම නියත වේ.' : S.rev ? `විස්තාරය ${nf(r, 2)} ගුණයක්: T වෙනස් නොවේ, උපරිම වේගය ${nf(r, 2)} ගුණයක්, මු.ශ. ${nf(r * r, 2)} ගුණයක් වේ.` : `විස්තාරය ${nf(r, 2)} ගුණයක් කළ විට T, උපරිම වේගය හා මු.ශ. කී ගුණයක් වේ ද?`);
+  }
+}
+wire2({ ver: 'ten', hor: 'ener' }); rngs({ k: v => { S.k = v; }, m: v => { S.m = v; }, A: v => { S.A = v; } });
+document.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { K.run = false; S.ph = Math.acos(Math.max(-1, Math.min(1, b.dataset.x === '3' ? 3 / S.A : +b.dataset.x))); syncUI(); }));
+$('dbl').addEventListener('click', () => { S.A = S.A === S.A0 ? Math.min(10, 2 * S.A0) : S.A0; syncUI(); });
+PRESETS.ten(); window.CUR = 'ten'; window.sim = { S, K, advance, compute, draw, update, PRESETS }; start(update);
+
+</script>
+</body>
+</html>

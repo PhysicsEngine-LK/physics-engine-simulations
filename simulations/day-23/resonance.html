@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>අනුනාදය සහ බාටන් අවලම්බය - Physics Engine</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f6f9; color: #2c3e50; font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; margin: 0; padding: 20px 16px 40px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border: 2px solid #6c5ce7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.08); padding: 22px; }
+  .back { display: inline-block; color: #6c5ce7; font-weight: 700; text-decoration: none; font-size: 14px; margin-bottom: 8px; }
+  .qtags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .qtag { background: #6c5ce7; color: #fff; font-weight: 800; border-radius: 6px; padding: 3px 9px; font-size: 13px; }
+  h1 { font-size: 23px; margin: 4px 0 6px; }
+  .sub { color: #636e72; font-size: 15px; margin: 0 0 14px; line-height: 1.6; }
+  .controls { background: #e0e7ff; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  .controls label { font-weight: 700; font-size: 15px; }
+  .controls .v { color: #0984e3; font-size: 19px; }
+  input[type=range] { width: 100%; accent-color: #0984e3; margin: 8px 0 4px; cursor: pointer; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; grid-column: 1 / -1; margin-top: 4px; }
+  button { font: inherit; font-weight: 700; font-size: 14px; border: 2px solid #6c5ce7; background: #fff; color: #6c5ce7; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: #f1efff; }
+  button.solid, button.on { background: #6c5ce7; color: #fff; }
+  button.go { background: #00b894; border-color: #00b894; color: #fff; font-size: 16px; padding: 8px 18px; }
+  button.warnb { border-color: #e17055; color: #d35400; }
+  .chk { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; accent-color: #6c5ce7; }
+  .chk.warn { background: #fff; border: 2px dashed #e17055; border-radius: 8px; padding: 5px 10px; color: #d35400; }
+  .hide { display: none !important; }
+  canvas { width: 100%; display: block; border-radius: 10px; }
+  .scene { background: linear-gradient(#f0f7ff, #fff); border: 1px solid #dfe6e9; }
+  .status { margin-top: 14px; border-left: 6px solid #6c5ce7; background: #f1efff; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+  .status.ok { border-left-color: #27ae60; background: #eafaf1; }
+  .status.limit { border-left-color: #f39c12; background: #fef5e7; }
+  .status.move { border-left-color: #e74c3c; background: #fdedec; }
+  .status small { display: block; font-size: 13px; color: #636e72; font-weight: 600; }
+  h2 { font-size: 19px; margin: 24px 0 10px; }
+  details { border: 1px solid #d6d2ff; border-radius: 10px; margin-bottom: 10px; background: #fbfaff; }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 700; }
+  summary .qtag { margin-right: 8px; }
+  .note { font-size: 13px; color: #636e72; margin-top: 8px; line-height: 1.5; }
+  .cvs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dbox { background: #fbfaff; border: 1px solid #d6d2ff; border-left: 6px solid #6c5ce7; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; }
+  .dbox .dh { font-weight: 800; font-size: 16px; color: #6c5ce7; margin: 6px 0; }
+  .dbox .l { padding: 5px 0 5px 6px; line-height: 1.6; font-size: 15px; }
+  .dbox .l.m { padding-left: 34px; font-family: 'Cambria', 'Times New Roman', serif; font-size: 19px; white-space: nowrap; }
+  .dbox .l.m .si { font-family: 'Segoe UI', 'Iskoola Pota', 'Noto Sans Sinhala', sans-serif; font-size: 15px; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; line-height: 1.25; }
+  .fr > span:first-child { border-bottom: 1.6px solid currentColor; padding: 0 4px 2px; }
+  .fr > span:last-child { padding: 2px 4px 0; }
+  .sq { white-space: nowrap; }
+  .sq > span { border-top: 1.6px solid currentColor; padding: 2px 3px 0; margin-left: 1px; display: inline-block; }
+  .tg { color: #6c5ce7; font-weight: 700; margin-left: 22px; font-family: 'Segoe UI', sans-serif; font-size: 15px; }
+  .res { display: inline-block; border: 2px solid #6c5ce7; border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .extra { background: #fdcb6e; color: #2d3436; }
+  .rail { margin-top: 18px; border: 2px dashed #a29bfe; border-radius: 12px; padding: 14px; background: #fcfbff; }
+  .rail h3 { margin: 0 0 10px; font-size: 18px; }
+  .big { font-size: 22px; font-weight: 800; color: #6c5ce7; }
+  .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .cvs canvas { min-width: 660px; } .controls { grid-template-columns: 1fr; } .wrap { padding: 14px; } h1 { font-size: 19px; } .status { font-size: 14px; } .dbox .l.m { font-size: 17px; padding-left: 14px; } }
+  .layout { display: block; }
+  @media (min-width: 1100px) {
+    .wrap { max-width: 1480px; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .side .controls { grid-template-columns: 1fr; margin-bottom: 12px; }
+    .side .status { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; font-size: 15px; }
+    .side .status > div:first-child { grid-column: 1 / -1; }
+  }
+
+  .top { margin-bottom: 8px; } .top .back { margin: 0; }
+  .qtext { background: #fff; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; line-height: 1.8; } .qtext p { margin: 4px 0; }
+  .dbox p { margin: 0; } .dbox .l { line-height: 1.8; } .dbox ul { margin: 4px 0; padding-left: 22px; } .mt { font-family: 'Cambria','Times New Roman',serif; font-size: 1.1em; } .tx { font-style: normal; }
+  .dbox .l.m .mt { font-size: 1em; } .dbox .l.m { overflow-x: auto; overflow-y: hidden; } sup, sub { line-height: 0; } .sq > span { padding-top: 2px; line-height: 1.15; }
+  .qi { display: block; max-width: min(100%, 560px); max-height: 300px; margin: 6px auto; }
+  .ans { margin: 0; background: #fff; } .ans > .l { padding: 4px 12px 10px; }
+  .full { grid-column: 1 / -1; } .cap { font-weight: 700; font-size: 14px; color: #636e72; margin-right: 2px; }
+  .pre { margin-bottom: 8px; align-items: center; } .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px; } .chips button { padding: 5px 11px; }
+  .stick { position: sticky; top: 0; z-index: 3; background: #fff; padding: 4px 0 8px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; } .bar input { flex: 1; min-width: 60px; margin: 0; } .bar button { white-space: nowrap; } .bar .go { min-width: 132px; } #spd { min-width: 52px; }
+  .say { margin-top: 8px; background: #fff8e1; border-left: 5px solid #fdcb6e; border-radius: 6px; padding: 7px 12px; font-weight: 700; font-size: 15px; line-height: 1.5; min-height: 38px; }
+  #gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 8px; }
+  .gc { border: 1px solid #dfe6e9; border-radius: 10px; padding: 8px 10px; min-width: 0; } .gh { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .gh button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  .key { white-space: nowrap; margin-left: 6px; } .key i { font-style: normal; margin-right: 5px; }
+  .sq.tall { display: inline-flex; align-items: stretch; vertical-align: middle; } .sq.tall svg { width: 11px; height: auto; flex: none; } .sq.tall > span { margin-left: 0; }
+  .trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; } .trio > div { border: 2px solid #d6d2ff; border-radius: 10px; padding: 8px 6px; text-align: center; font-weight: 800; min-width: 0; } .trio b { display: block; font-size: 20px; color: #0878c9; } .trio small { display: block; font-size: 13px; color: #636e72; } .trio span { font-size: 15px; }
+  @media (max-width: 720px) { .trio { gap: 5px; } .trio b { font-size: 16px; } .trio small { font-size: 11px; } .trio span { font-size: 12.5px; } }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .yes { color: #00856a; } .no { color: #d63031; } #chkrow { flex-direction: column; align-items: flex-start; font-weight: 800; }
+  .status > div { min-width: 0; }
+  @media (max-width: 1099px) { .layout { display: flex; flex-direction: column; } .main { order: 1; width: 100%; } .side { order: 2; margin-top: 12px; } }
+  @media (max-width: 720px) { body { padding: 8px 6px 30px; } .wrap { padding: 12px 10px; } .bar .go { min-width: 118px; font-size: 14px; padding: 8px 10px; } .status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } .status > div:first-child { grid-column: 1 / -1; } .say { font-size: 14px; } .dbox { padding: 10px; } details > .dbox { margin: 4px 4px 8px !important; } .dbox .l.m { padding-left: 4px; font-size: 16px; } }
+  @media (max-height: 520px) { .stick { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../index.html">← Simulations</a></div>
+  <div class="qtags"><span class="qtag">අනුනාදය · කම්පන</span></div>
+  <h1>අනුනාදය – බාටන් අවලම්බය</h1>
+  <p class="sub">A අවලම්බය පැද්දූ විට එයට සමාන දිග ඇති අවලම්බය පමණක් විශාල විස්තාරයකින් දෝලනය වේ. A හි දිග වෙනස් කර බලන්න.</p>
+  
+  <div class="modes"><button class="md" data-m="bar">බාටන් අවලම්බය</button><button class="md" data-m="res">විස්තාරය – සංඛ්‍යාතය</button><button class="md" data-m="dam">නිදහස් හා පරිමන්දිත දෝලන</button></div>
+  <div class="layout">
+   <aside class="side">
+    <div class="controls">
+<div class="full m-bar"><div class="btns"><span class="cap">A හි දිග:</span><button data-la="20">P ට සමාන</button><button data-la="36">B ට සමාන</button><button data-la="50">Q ට සමාන</button><button data-la="66">R ට සමාන</button></div></div>      <div class="full m-bar"><label for="lA">A හි දිග = <span class="v" id="lAv"></span> cm</label><input type="range" id="lA" min="16" max="72" step="1"></div>
+      <div class="full m-res"><label for="f">කෘත සංඛ්‍යාතය f = <span class="v" id="fv"></span> Hz</label><input type="range" id="f" min="0.3" max="2" step="0.05"></div>
+      <div class="full m-res"><label for="z">පරිමන්දනය = <span class="v" id="zv"></span> </label><input type="range" id="z" min="0.06" max="0.4" step="0.02"></div>
+      <div class="full m-dam"><label for="d">පරිමන්දනය = <span class="v" id="dv"></span> </label><input type="range" id="d" min="0" max="0.12" step="0.01"></div>
+
+      <div class="btns"><span class="note" style="margin:0">දිග: P = 20 cm, B = 36 cm, Q = 50 cm, R = 66 cm. දෝලන පැහැදිලිව පෙනීමට විශාල කර ඇත. ප්‍රස්තාරයේ තිතෙන් පෙන්වන්නේ ටික වේලාවකට පසු ලැබෙන ස්ථාවර විස්තාරයයි.</span></div>
+    </div>
+    <div class="status ok" id="status"><div class="m-bar"><small>A හි සංඛ්‍යාතය</small><span id="b0">–</span></div><div class="m-bar"><small>අනුනාද වන අවලම්බය</small><span id="b1">–</span></div><div class="m-bar"><small>ගත වූ කාලය</small><span id="b2">–</span></div><div class="m-res"><small>කෘත සංඛ්‍යාතය</small><span id="r0">–</span></div><div class="m-res"><small>ස්වභාවික සංඛ්‍යාතය</small><span id="r1">–</span></div><div class="m-res"><small>විස්තාරය (ආධාරකයේ විස්තාරය මෙන්)</small><span id="r2">–</span></div><div class="m-dam"><small>කාලය</small><span id="d0">–</span></div><div class="m-dam"><small>පරිමන්දිත විස්තාරය (මුල් අගයෙන්)</small><span id="d1">–</span></div></div>
+   </aside>
+   <div class="main">
+    <canvas id="cv" class="scene"></canvas><div class="bar"><button class="go" id="play"></button><button id="rst">⟲ මුලට</button><span style="flex:1"></span><button id="spd" title="වේගය"></button></div>
+    <div class="say" id="say"></div>
+    <canvas id="cg" class="scene" style="margin-top:10px"></canvas>
+
+   </div>
+  </div>
+
+</div>
+<script>
+const QN = {};
+// ===================== shared drawing helpers =====================
+const $ = id => document.getElementById(id);
+function stage(cv, W, H) {
+  const s = { cv, W, H, ctx: cv.getContext('2d') };
+  const fit = () => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+    if (!w) return;
+    cv.style.height = (w * H / W) + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+    s.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  };
+  new ResizeObserver(fit).observe(cv); fit();
+  return s;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (!(L >= 2)) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.min(14, L * 0.6);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h * 0.8 * Math.cos(a), y2 - h * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.42), y2 - h * Math.sin(a - 0.42));
+  ctx.lineTo(x2 - h * Math.cos(a + 0.42), y2 - h * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+}
+function harrow(ctx, x1, y1, x2, y2, col, lw = 4, dash) { arrow(ctx, x1, y1, x2, y2, 'rgba(255,255,255,.85)', lw + 4, dash); arrow(ctx, x1, y1, x2, y2, col, lw, dash); }
+// Draws text; "x_abc" is drawn with "abc" as a real subscript.
+function text(ctx, t, x, y, col = '#2c3e50', size = 16, align = 'left', weight = 700) {
+  t = String(t);
+  const font = s => `${weight} ${s}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`;
+  ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const parts = t.split(/_([A-Za-z0-9]+)/);
+  if (parts.length === 1) { ctx.font = font(size); ctx.textAlign = align; ctx.fillText(t, x, y); return; }
+  const ss = Math.round(size * 0.68);
+  let w = 0;
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); w += ctx.measureText(p).width; });
+  let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  parts.forEach((p, i) => { ctx.font = font(i % 2 ? ss : size); ctx.fillText(p, cx, i % 2 ? y + size * 0.3 : y); cx += ctx.measureText(p).width; });
+}
+// number with at most d decimals, trailing zeros trimmed
+const nf = (x, d = 2) => { const r = +(+x).toFixed(d); return String(Object.is(r, -0) ? 0 : r); };
+
+// Day 22 shared code. Canvases are drawn at real CSS pixels, so text keeps its size on a phone.
+function show(id, t) { const e = $(id); if (e && e.textContent !== String(t)) e.textContent = t; }
+const mn = (x, d = 2) => nf(x, d).replace('-', '−');
+const COL = { x: '#6c5ce7', v: '#00856a', a: '#d35400', k: '#0878c9', p: '#c2185b', e: '#2d3436', g: '#636e72' };
+const PI2 = 2 * Math.PI, R2 = Math.SQRT1_2;
+let dirty = true;
+function canvas(id, hf) {
+  const cv = $(id), s = { cv, ctx: cv.getContext('2d'), W: 0, H: 0 };
+  s.fit = () => {
+    const w = cv.clientWidth, d = window.devicePixelRatio || 1; if (!w) return;
+    const h = Math.round(hf(w)); if (w === s.W && h === s.H && d === s.d) return;
+    s.W = w; s.H = h; s.d = d; cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    s.ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); dirty = true;
+  };
+  new ResizeObserver(s.fit).observe(cv); s.fit(); return s;
+}
+// ===================== clock: p = number of turns since t = 0 =====================
+const K = { p: 0, run: false, speed: 1, rate: () => 0.2, loop: 1, stop: null };
+const SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.1, '⅒×']];
+function step(dt) {
+  if (!K.run) return; dirty = true; K.p += dt * K.speed * K.rate();
+  if (K.stop !== null && K.p >= K.stop) { K.p = K.stop; K.run = false; syncUI(); }
+}
+function syncBar() {
+  show('play', K.run ? '⏸ නවත්වන්න' : '▶ ධාවනය'); show('spd', SPEEDS.find(s => s[0] === K.speed)[1]); dirty = true;
+}
+function wireBar(onPlay) {
+  $('play').addEventListener('click', () => { K.run = !K.run; if (K.run && onPlay) onPlay(); syncUI(); });
+  $('spd').addEventListener('click', () => { K.speed = SPEEDS[(SPEEDS.findIndex(s => s[0] === K.speed) + 1) % 4][0]; syncUI(); });
+  if ($('ts')) $('ts').addEventListener('input', e => { K.run = false; K.stop = null; K.p = Math.min(e.target.value, 999.99) / 1000 * K.loop; syncUI(); });
+}
+function tickBar() { if ($('ts')) $('ts').value = Math.round(1000 * (((K.p % K.loop) + K.loop) % K.loop) / K.loop); }
+// Drag on a canvas. On touch, a vertical swipe scrolls the page and does not move the graph, unless hit(x, y) says the finger is on a handle.
+function drag(cv, fn, hit) {
+  let on = false, sx = 0, held = false; const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+  if (hit) cv.addEventListener('touchstart', e => { if (hit(...xy(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const q = xy(e); if (hit && !hit(...q)) return; on = true; sx = q[0]; held = !!hit || e.pointerType === 'mouse'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (held) fn(...q); });
+  cv.addEventListener('pointermove', e => { if (!on) return; const q = xy(e); if (!held && Math.abs(q[0] - sx) < 7) return; held = true; fn(...q); });
+  cv.addEventListener('pointerup', e => { if (on && !held) fn(...xy(e)); on = false; });
+  cv.addEventListener('pointercancel', () => { on = false; });
+}
+// ===================== drawing =====================
+function ln(c, x1, y1, x2, y2, col = '#2d3436', w = 2, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); }
+function dot(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function curve(c, f, a, b, X, Y, col, w = 2.6, dash) { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); for (let i = 0; i <= 240; i++) { const q = a + (b - a) * i / 240; c[i ? 'lineTo' : 'moveTo'](X(q), Y(f(q))); } c.stroke(); c.setLineDash([]); }
+function halo(c, t, x, y, col, size, align = 'left', weight = 800) { c.save(); c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = `${weight} ${size}px 'Segoe UI','Iskoola Pota','Noto Sans Sinhala',sans-serif`; c.textAlign = align; c.textBaseline = 'middle'; if (!/_/.test(t)) c.strokeText(t, x, y); c.restore(); text(c, t, x, y, col, size, align, weight); }
+// angle th is measured anticlockwise from the right
+function wedge(c, x, y, r, a, b, fill, stroke) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -a, -b, b > a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -a, -b, b > a); c.stroke(); } }
+// keeps an axis fixed while a slider moves, so the curve itself is seen to change
+const held = {};
+function hold(k, v) { if (!held[k] || v > held[k] * 1.001 || v < held[k] * 0.3) held[k] = v; return held[k]; }
+function unhold() { for (const k in held) delete held[k]; }
+// graph frame: tick labels sit along the left and bottom edges, clear of the curves
+function frame(c, b, o) {
+  const X = q => b.x + (q - o.x0) / (o.x1 - o.x0) * b.w, Y = q => b.y + b.h - (q - o.y0) / (o.y1 - o.y0) * b.h, fs = 13;
+  let last = -99;
+  for (const [q, t] of o.xt) { const x = X(q); ln(c, x, b.y, x, b.y + b.h, '#ccd3d8', 1, [4, 4]); c.font = `600 ${fs}px 'Segoe UI'`; const w = c.measureText(t).width / 2; if (x - w > last + 5) { text(c, t, x, b.y + b.h + 13, COL.g, fs, 'center', 600); last = x + w; } }
+  for (const [q, t] of o.yt) { const y = Y(q); ln(c, b.x, y, b.x + b.w, y, '#ccd3d8', 1, [4, 4]); text(c, t, b.x - 7, y, COL.g, fs, 'right', 600); }
+  arrow(c, b.x, Y(0), b.x + b.w + 14, Y(0), '#2d3436', 1.8); arrow(c, X(0), b.y + b.h, X(0), b.y - 14, '#2d3436', 1.8);
+  text(c, o.xl, b.x + b.w + 5, Y(0) - 16, '#2c3e50', 14, 'left', 800); halo(c, o.yl, X(0) + 10, b.y - 11, o.col || '#2c3e50', 14, 'left');
+  return { X, Y };
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function frac(n, d, sym) { if (!n) return '0'; const s = n < 0 ? '−' : ''; n = Math.abs(n); const g = gcd(n, d); n /= g; d /= g; return s + (n === 1 ? '' : n) + sym + (d === 1 ? '' : '/' + d); }
+const piW = w => (nf(w, 2) === '1' ? '' : nf(w, 2)) + 'π';
+const piDeg = d => frac(Math.round(d), 180, 'π');
+function rngs(map) { for (const i in map) $(i).addEventListener('input', e => { map[i](+e.target.value); syncUI(); }); }
+function start(upd) {
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    if (QN[b.dataset.preset]) b.dataset.q = 'Q' + QN[b.dataset.preset];
+    b.addEventListener('click', () => { K.run = false; K.stop = null; K.p = 0; unhold(); PRESETS[b.dataset.preset](); window.CUR = b.dataset.preset; syncUI(); if (b.closest('details')) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  const mark = () => document.querySelectorAll('.pre [data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset === window.CUR));
+  const base = syncUI; syncUI = () => { base(); mark(); dirty = true; }; syncUI();
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+  let last = performance.now();
+  const loop = now => { step(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; if (dirty) { dirty = false; draw(); upd(); tickBar(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// Day 23 additions to the Day 22 common.js. Pages supply advance(dt), reset(), syncUI(), draw(), update().
+const TT = q => Math.sqrt(40 * q);                       // T = 2π√q with π² = 10
+step = function (dt) { if (!K.run) return; dirty = true; advance(dt * K.speed); };
+const qm = v => S.rev ? v : '?';
+const MASS = '#f1e7d1', BOB = '#a29bfe', WAT = '#cfe6fa';
+function ceiling(c, x1, x2, y) { ln(c, x1, y, x2, y, '#2d3436', 3); for (let x = x1 + 5; x < x2; x += 11) ln(c, x, y, x + 7, y - 8, '#636e72', 1.3); }
+function zig(c, x1, y1, x2, y2, n = 10, r = 9, col = '#636e72', w = 2.3) {
+  const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = Math.min(8, L * 0.12);
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 + ux * a, y1 + uy * a);
+  for (let i = 0; i < n; i++) { const s = a + (i + .5) * (L - 2 * a) / n, q = i % 2 ? -r : r; c.lineTo(x1 + ux * s - uy * q, y1 + uy * s + ux * q); }
+  c.lineTo(x2 - ux * a, y2 - uy * a); c.lineTo(x2, y2); c.stroke();
+}
+function block(c, x, y, w, h, t, fill = MASS) { c.fillStyle = fill; c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.fillRect(x - w / 2, y, w, h); c.strokeRect(x - w / 2, y, w, h); if (t) text(c, t, x, y + h / 2, '#2d3436', 14, 'center', 800); }
+function ball(c, x, y, r, fill = BOB, line = '#2d3436') { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); }
+function force(c, x, y, dy, col, t, side = 1) { if (Math.abs(dy) < 4) return; harrow(c, x, y, x, y + dy, col, 5); halo(c, t, x + side * 9, y + dy * 0.6, col, 16, side > 0 ? 'left' : 'right'); }
+// double arrow with a label; vertical when x1 === x2
+function dim(c, x1, y1, x2, y2, t, col, side = 1) { if (Math.hypot(x2 - x1, y2 - y1) < 5) return; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; arrow(c, mx, my, x1, y1, col, 2); arrow(c, mx, my, x2, y2, col, 2); if (x1 === x2) halo(c, t, x1 + side * 8, my, col, 15, side > 0 ? 'left' : 'right'); else halo(c, t, mx, my - 13, col, 15, 'center'); }
+// test tube floating upright: liquid surface at y = ys, depth d px below it
+function tube(c, x, ys, d, top, r, sand) {
+  const b = ys + d, path = () => { c.beginPath(); c.moveTo(x - r, ys - top); c.lineTo(x - r, b - r); c.arc(x, b - r, r, Math.PI, 0, true); c.lineTo(x + r, ys - top); };
+  path(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); c.save(); path(); c.clip(); c.fillStyle = '#d9c38a'; c.fillRect(x - r, b - sand, 2 * r, sand); c.restore(); path(); c.strokeStyle = '#2d3436'; c.lineWidth = 2; c.stroke();
+}
+const modes = m => { document.querySelectorAll('.md').forEach(b => b.classList.toggle('on', b.dataset.m === m)); document.querySelectorAll('[class*="m-"]').forEach(e => { const l = [...e.classList].filter(k => k.startsWith('m-')); if (l.length) e.classList.toggle('hide', !l.includes('m-' + m)); }); };
+function wire2(first) {
+  wireBar(); if ($('rst')) $('rst').addEventListener('click', () => { K.run = false; reset(); syncUI(); });
+  if ($('rev')) $('rev').addEventListener('click', () => { S.rev = !S.rev; syncUI(); });
+  document.querySelectorAll('.md').forEach(b => b.addEventListener('click', () => { const k = first[b.dataset.m]; K.run = false; unhold(); PRESETS[k](); window.CUR = k; syncUI(); }));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { Object.assign(S, JSON.parse(b.dataset.set)); K.run = false; reset(); syncUI(); }));
+}
+function syncRev() { if ($('rev')) { $('rev').textContent = S.rev ? 'පිළිතුර සඟවන්න' : '👁 පිළිතුර පෙන්වන්න'; $('rev').classList.toggle('solid', !S.rev); } }
+const pick = (at, v) => document.querySelectorAll(`[data-${at}]`).forEach(b => b.classList.toggle('on', b.dataset[at] === String(v)));
+
+// bar: Barton's pendulums. res: mass on a spring driven at f (natural 1 Hz). dam: free and damped oscillation.
+const S = { mode: 'bar', lA: 36, z: 0.05, f: 0.5, d: 0.06, t: 0, rev: true };
+const PL = [['P', 20], ['B', 36], ['Q', 50], ['R', 66]]; let X = [], D = { x: 0, v: 0, p: 0 }, peak = 0;
+function reset() { S.t = 0; X = PL.map(() => [0, 0]); D = { x: 0, v: 0, p: 0 }; }
+const om = l => PI2 / TT(l / 100 / 10), KAP = 0.055, Z = 0.028;
+const PRESETS = { bar: () => { S.mode = 'bar'; S.lA = 36; K.speed = 1; reset(); }, res: () => { S.mode = 'res'; S.f = 0.5; S.z = 0.06; K.speed = 1; reset(); }, dam: () => { S.mode = 'dam'; S.d = 0.06; K.speed = 1; reset(); } };
+const xA = () => Math.cos(om(S.lA) * S.t) * Math.exp(-0.004 * S.t);
+function advance(dt) {
+  let t = dt; while (t > 1e-9) {
+    const h = Math.min(t, 0.004); t -= h; S.t += h;
+    if (S.mode === 'bar') PL.forEach(([, l], i) => { const w = om(l), a = w * w * (KAP * xA() - X[i][0]) - 2 * Z * w * X[i][1]; X[i][1] += a * h; X[i][0] += X[i][1] * h; });
+    if (S.mode === 'res') { const w = PI2; D.p += PI2 * S.f * h; const a = w * w * (Math.sin(D.p) - D.x) - 2 * S.z * w * D.v; D.v += a * h; D.x += D.v * h; }
+  }
+  if (S.mode === 'dam' && S.t > 8) S.t -= 8;
+}
+const env = i => Math.hypot(X[i][0], X[i][1] / om(PL[i][1])), gain = f => 1 / Math.hypot(1 - f * f, 2 * S.z * f);
+const cS = canvas('cv', w => w < 560 ? 330 : 350), cG = canvas('cg', w => w < 560 ? 260 : 270);
+function draw() {
+  const c = cS.ctx, { W, H } = cS, ph = W < 560; c.clearRect(0, 0, W, H); cG.fit(); const g = cG.ctx; g.clearRect(0, 0, cG.W, cG.H);
+  if (S.mode === 'bar') {
+    const x0 = 22, x1 = W - 22, k = (H - 122) / 76, xa = x0 + (x1 - x0) * 0.17, yT = 26, ya = 92, hang = x => ya + (yT - ya) * (x - xa) / (x1 - xa);
+    ln(c, x0, yT - 12, x0, yT + 26, '#2d3436', 4); ln(c, x1, yT - 12, x1, yT + 26, '#2d3436', 4); ln(c, x0, yT, xa, ya, '#8d6e63', 2.5); ln(c, xa, ya, x1, yT, '#8d6e63', 2.5);
+    const px = i => xa + (x1 - xa) * (0.2 + 0.215 * i), one = (x, l, s, n, big, hot) => { const y = hang(x), L = l * k, q = s * L * 0.42, bx = x + q * 0.9, by = y + L - q * 0.32; ln(c, x, y, x, y + L, '#dfe6e9', 1.2, [4, 4]); ln(c, x, y, bx, by, '#2d3436', 1.8); ball(c, bx, by, big ? 13 : 9, big ? COL.x : hot ? '#ffb347' : '#fff'); halo(c, n, x, y + L + (big ? 30 : 26), big ? COL.x : '#2d3436', 16, 'center'); };
+    PL.forEach(([n, l], i) => one(px(i), l, X[i][0], n, false, env(i) > 0.45)); one(xa, S.lA, xA(), 'A', true);
+    text(c, ph ? 'ගෝල ඉදිරියට හා පසුපසට පැද්දේ' : 'ගෝල රූපයේ තලයට ලම්බකව (ඉදිරියට හා පසුපසට) පැද්දේ', W / 2, H - 12, COL.g, 13, 'center', 600);
+    // seen from above
+    const GW = cG.W, GH = cG.H, m = GH / 2 + 8, sc = GH / 2 - 42; text(g, 'ඉහළින් බැලූ විට: එක් එක් ගෝලයේ විස්ථාපනය', GW / 2, 15, '#2c3e50', 14, 'center', 800); ln(g, 14, m, GW - 14, m, '#8d6e63', 2, [6, 5]);
+    [['A', xA(), Math.exp(-0.004 * S.t), 1], ...PL.map(([n], i) => [n, X[i][0], env(i), 0])].forEach(([n, s, e, big], i) => { const x = GW * (i + .5) / 5; g.fillStyle = big ? 'rgba(108,92,231,.15)' : e > 0.45 ? 'rgba(255,160,50,.28)' : 'rgba(99,110,114,.14)'; g.fillRect(x - 15, m - e * sc, 30, 2 * e * sc); dot(g, x, m - s * sc, big ? 12 : 9, big ? COL.x : e > 0.45 ? '#e67e22' : COL.g); text(g, n, x, GH - 12, '#2d3436', 16, 'center', 800); });
+  } else if (S.mode === 'res') {
+    const x = W / 2, amp = ph ? 9 : 11, y0 = 46 - amp * Math.sin(D.p), eq = H * 0.52, y = eq - amp * Math.max(-15, Math.min(15, D.x));
+    ln(c, x - 60, 46, x + 60, 46, '#b2bec3', 1, [4, 4]); block(c, x, y0 - 12, 90, 12, '', '#dfe6e9'); halo(c, 'බාහිර ආවර්තීය බලය', x + (ph ? 0 : 60), ph ? 11 : 24, '#d63031', ph ? 13 : 14, ph ? 'center' : 'left'); arrow(c, x - 62, 46, x - 62, 46 - amp * Math.cos(D.p) * 1.8, '#d63031', 4);
+    zig(c, x, y0, x, y, 11, 12); block(c, x, y, 54, 42, 'm'); ln(c, x - 90, eq + 21, x + 90, eq + 21, '#b2bec3', 1, [5, 5]);
+    const G = amp * Math.min(15, gain(S.f)); dim(c, x + 72, eq + 21, x + 72, eq + 21 - G, 'විස්තාරය', COL.x);
+    text(c, `කෘත සංඛ්‍යාතය ${nf(S.f, 2)} Hz`, x, H - 14, '#2c3e50', 15, 'center', 800);
+    const b = { x: 40, y: 34, w: cG.W - 40 - 50, h: cG.H - 34 - 52 }, ym = 9, F = frame(g, b, { x0: 0, x1: 2, y0: 0, y1: ym, xt: [[0, '0'], [0.5, '0.5'], [1, '1'], [1.5, '1.5'], [2, '2']], yt: [], xl: 'f (Hz)', yl: 'විස්තාරය', col: COL.x, xlUp: 1 });
+    ln(g, F.X(1), b.y, F.X(1), b.y + b.h, '#d63031', 1.8, [6, 4]); text(g, 'ස්වභාවික සංඛ්‍යාතය = 1 Hz', F.X(1), b.y + b.h + 34, '#d63031', 13, 'center', 800); curve(g, f => Math.min(ym, gain(f)), 0.02, 2, F.X, F.Y, COL.x, 3); ln(g, F.X(S.f), F.Y(0), F.X(S.f), F.Y(gain(S.f)), COL.x, 1.5, [4, 4]); dot(g, F.X(S.f), F.Y(gain(S.f)), 8, COL.x);
+  } else {
+    const am = ph ? 60 : 80, fx = (t, d) => Math.exp(-d * PI2 * t) * Math.cos(PI2 * t);
+    [[0.27, 0, 'නිදහස් දෝලනය', COL.k], [0.73, S.d, 'පරිමන්දිත දෝලනය', '#d35400']].forEach(([q, d, n, col]) => { const x = W * q, eq = H * 0.47; ceiling(c, x - 46, x + 46, 30); const y = eq + am * fx(S.t, d); if (d || q > .5) { c.fillStyle = WAT; c.fillRect(x - 56, eq - am - 4, 112, 2 * am + 62); } zig(c, x, 30, x, y, 11, 11); block(c, x, y, 50, 38, 'm'); text(c, n, x, H - 16, col, ph ? 13 : 16, 'center', 800); });
+    const b = { x: 34, y: 30, w: cG.W - 34 - 40, h: cG.H - 30 - 30 }, F = frame(g, b, { x0: 0, x1: 8, y0: -1.05, y1: 1.05, xt: [0, 2, 4, 6, 8].map(i => [i, i ? i + 'T' : '0']), yt: [[1, 'A'], [-1, '−A']], xl: 't', yl: 'x' });
+    curve(g, t => fx(t, 0), 0, 8, F.X, F.Y, '#9cc7e8', 1.8); for (const s of [1, -1]) curve(g, t => s * Math.exp(-S.d * PI2 * t), 0, 8, F.X, F.Y, '#f0b48c', 1.6, [6, 4]); curve(g, t => fx(t, S.d), 0, 8, F.X, F.Y, '#d35400', 2.8); dot(g, F.X(S.t), F.Y(fx(S.t, 0)), 6, COL.k); dot(g, F.X(S.t), F.Y(fx(S.t, S.d)), 7, '#d35400');
+  }
+}
+function syncUI() { modes(S.mode); $('lA').value = S.lA; $('f').value = S.f; $('z').value = S.z; $('d').value = S.d; show('lAv', S.lA); show('fv', nf(S.f, 2)); show('zv', S.z < 0.08 ? 'අඩු' : S.z < 0.2 ? 'මධ්‍යම' : 'වැඩි'); show('dv', S.d < 0.005 ? 'නැත' : S.d < 0.05 ? 'අඩු' : S.d < 0.1 ? 'මධ්‍යම' : 'වැඩි'); pick('la', S.lA); syncBar(); }
+function update() {
+  const hit = PL.find(p => p[1] === S.lA);
+  if (S.mode === 'bar') { show('b0', `${nf(1 / TT(S.lA / 1000), 2)} Hz`); show('b1', S.t < 6 ? '?' : hit ? hit[0] : 'කිසිවක් නැත'); show('b2', `${nf(S.t, 0)} s`); show('say', S.t < 0.05 ? `A අවලම්බය මුදා හරින්න. අනෙක් අවලම්බවලින් වැඩිම විස්තාරය ලබන්නේ කුමක් ද?` : hit ? `සියල්ල A ගේ සංඛ්‍යාතයෙන් දෝලනය වේ. A ට සමාන දිග ඇති ${hit[0]} අනුනාද වී වැඩිම විස්තාරය ලබයි.` : 'A ට සමාන දිග ඇති අවලම්බයක් නැත: කිසිවක් අනුනාද නොවේ.'); }
+  else if (S.mode === 'res') { const n = Math.abs(S.f - 1) < 0.03; show('r0', `${nf(S.f, 2)} Hz`); show('r1', '1 Hz'); show('r2', `${nf(gain(S.f), 1)} ගුණයක්`); show('say', n ? 'අනුනාදය: කෘත සංඛ්‍යාතය = ස්වභාවික සංඛ්‍යාතය. විස්තාරය ක්‍රමයෙන් වැඩි වී උපරිම වේ.' : S.f < 1 ? 'කෘත සංඛ්‍යාතය ස්වභාවික සංඛ්‍යාතයට වඩා අඩු ය: විස්තාරය උපරිම අගයට වඩා අඩු ය.' : 'කෘත සංඛ්‍යාතය ස්වභාවික සංඛ්‍යාතයට වඩා වැඩි ය: විස්තාරය නැවත අඩු වේ.'); }
+  else { show('d0', `${nf(S.t, 1)} T`); show('d1', `${nf(100 * Math.exp(-S.d * PI2 * S.t), 0)}%`); show('say', S.d < 0.005 ? 'පරිමන්දනය නැත: විස්තාරය නොවෙනස්ව පවතී.' : 'විස්තාරය කාලය සමඟ ක්‍රමයෙන් අඩු වේ. නමුත් ආවර්ත කාලය T නියත වේ (කුඩා පරිමන්දනය සඳහා).'); }
+}
+wire2({ bar: 'bar', res: 'res', dam: 'dam' }); rngs({ lA: v => { S.lA = v; reset(); }, f: v => { S.f = v; }, z: v => { S.z = v; }, d: v => { S.d = v; } });
+document.querySelectorAll('[data-la]').forEach(b => b.addEventListener('click', () => { S.lA = +b.dataset.la; reset(); K.run = true; syncUI(); }));
+PRESETS.bar(); window.CUR = 'bar'; window.sim = { S, K, advance, env, gain, draw, update, PRESETS, D: () => D }; start(update);
+
+</script>
+</body>
+</html>
